@@ -17,6 +17,10 @@ export interface McpToolResult {
  *
  * - lexq serve --mcp (stdio): createCallApiFromConfig() reads ~/.lexq/config.json.
  * - A host serving these tools over HTTP passes its own CallApi.
+ *
+ * A CallApi should tell a file from an envelope with isFileResponse, read JSON bodies with
+ * parseJson, and build its successes with successResult. One that passes successResult the same
+ * data, meta, and status as the local server returns the same text for each success.
  */
 export type CallApi = (
   method: string,
@@ -96,22 +100,13 @@ export function createCallApiFromConfig(): CallApi {
         form.append(opts.upload.fieldName, blob, opts.upload.filename);
       }
 
-      const { data, meta } = await apiRequestWithMeta(method, path, {
+      const { data, meta, status } = await apiRequestWithMeta(method, path, {
         ...localApiOptions(),
         body: opts?.body,
         form,
         params: opts?.params,
       });
-      // A file (an export or a dataset template) is the only response whose data is a string.
-      // It goes back as its text. Written as JSON, it would arrive as one quoted line with its
-      // line breaks and quotes escaped.
-      const text = typeof data === 'string' ? data : (stringifyJson(data, 2) ?? '');
-      const content: Array<{ type: 'text'; text: string }> = [{ type: 'text', text }];
-      const warning = formatUnregisteredFactWarning(meta);
-      if (warning) content.push({ type: 'text', text: warning });
-      const domainWarning = formatValueDomainMismatchWarning(meta);
-      if (domainWarning) content.push({ type: 'text', text: domainWarning });
-      return { content };
+      return successResult(data, meta, status);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       return {
@@ -120,6 +115,31 @@ export function createCallApiFromConfig(): CallApi {
       };
     }
   };
+}
+
+/**
+ * The tool result for a request the API accepted. The stdio server's CallApi builds its successes
+ * with this, and a host serving these tools should too.
+ *
+ * `data` is the response's `data` without the envelope around it, or the text of a file (an
+ * export or a dataset template). A string goes back as it came: written as JSON, a file would
+ * arrive as one quoted line with its line breaks and quotes escaped. A success without data, such
+ * as a publish or a rollback, returns its HTTP status. Each warning that `meta` carries follows as
+ * its own text block.
+ */
+export function successResult(data: unknown, meta: unknown, status: number): McpToolResult {
+  const text =
+    data === undefined
+      ? JSON.stringify({ status, message: 'No content.' }, null, 2)
+      : typeof data === 'string'
+        ? data
+        : (stringifyJson(data, 2) ?? '');
+  const content: McpToolResult['content'] = [{ type: 'text', text }];
+  const warning = formatUnregisteredFactWarning(meta);
+  if (warning) content.push({ type: 'text', text: warning });
+  const domainWarning = formatValueDomainMismatchWarning(meta);
+  if (domainWarning) content.push({ type: 'text', text: domainWarning });
+  return { content };
 }
 
 export function paginationParams(page?: number, size?: number): Record<string, string> {

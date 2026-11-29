@@ -1,6 +1,6 @@
 {
   "name": "@lexq/cli",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "mcpName": "io.lexq/lexq",
   "description": "The Decision Operations Platform for engineering teams",
   "type": "module",
@@ -49,6 +49,7 @@
     "test:export-limit": "pnpm build && node tests/export-limit.mjs",
     "test:format-options": "pnpm build && node tests/format-options.mjs",
     "test:dry-run-contexts": "pnpm build && node tests/dry-run-contexts.mjs",
+    "test:tool-result": "pnpm build && node tests/tool-result.mjs",
     "prepublishOnly": "pnpm build",
     "knip": "knip",
     "format": "prettier --write \"src/**/*.ts\"",

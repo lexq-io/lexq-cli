@@ -243,7 +243,7 @@ check(
   !/registerTool\(\s*["'`]lexq_dataset_upload_file/.test(readFileSync(TOOLS, 'utf8')),
 );
 
-/* The hosted server answers with the whole response, so the stored path sits under `data`. */
+/* A host whose CallApi returns the whole response puts the stored path under `data`. */
 {
   const { client, server } = await connectInMemory(async () => ({
     content: [

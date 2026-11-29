@@ -116,3 +116,6 @@ jobs:
 
       - name: Dry run contexts
         run: node tests/dry-run-contexts.mjs
+
+      - name: Tool result
+        run: node tests/tool-result.mjs

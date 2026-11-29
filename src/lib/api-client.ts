@@ -97,8 +97,11 @@ async function doFetch(method: string, path: string, options: RequestOptions): P
  *
  * Export endpoints set `Content-Disposition: attachment` for every format they emit.
  * Everything else on this API is enveloped.
+ *
+ * Exported so that a host serving the MCP tools can tell a file from an envelope the same way the
+ * local server does.
  */
-function isFileResponse(response: Response): boolean {
+export function isFileResponse(response: Response): boolean {
   const disposition = response.headers.get('content-disposition') ?? '';
   if (disposition.toLowerCase().includes('attachment')) return true;
 
@@ -151,7 +154,7 @@ export async function apiRequestWithMeta<T>(
   method: string,
   path: string,
   options: RequestOptions = {},
-): Promise<{ data: T; meta: ResponseMeta | null }> {
+): Promise<{ data: T; meta: ResponseMeta | null; status: number }> {
   const response = await doFetch(method, path, options);
 
   // Status first. Read as a file, as no content or as an envelope, a proxy's error page or an
@@ -168,18 +171,18 @@ export async function apiRequestWithMeta<T>(
   // The body is read here rather than handed back as a Response. A Response has no own
   // enumerable properties, so a caller that stringifies it writes `{}` to the file.
   if (isFileResponse(response)) {
-    return { data: (await response.text()) as unknown as T, meta: null };
+    return { data: (await response.text()) as unknown as T, meta: null, status: response.status };
   }
 
   const contentType = response.headers.get('content-type') ?? '';
 
   // No-content responses (DELETE 204 and friends) — no envelope, no meta.
   if (response.status === 204 || contentType === '') {
-    return { data: undefined as T, meta: null };
+    return { data: undefined as T, meta: null, status: response.status };
   }
 
   // response.json() would round long decimals; every enveloped response passes through here.
   const json = parseJson(await response.text()) as ApiResponse<T>;
   assertOk(response, json);
-  return { data: json.data, meta: json.meta ?? null };
+  return { data: json.data, meta: json.meta ?? null, status: response.status };
 }
