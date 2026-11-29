@@ -188,8 +188,9 @@ export function limitExport(
  * rules reference but the schema does not define. Returns null when there is nothing to warn.
  *
  * Shared by every CallApi (the stdio server here, and any host through @lexq/cli/mcp) so the
- * agent-facing text is identical on every surface. The API only populates
- * meta.unregisteredFacts on rule create/update, so this only ever fires there.
+ * agent-facing text is identical on every server. A publish and a deploy return
+ * meta.unregisteredFacts as a rule save does, so the text must not assume that a rule was just
+ * saved.
  */
 export function formatUnregisteredFactWarning(meta: unknown): string | null {
   const facts = (meta as ResponseMeta | null | undefined)?.unregisteredFacts ?? [];
@@ -204,8 +205,8 @@ export function formatUnregisteredFactWarning(meta: unknown): string | null {
   });
 
   return [
-    `⚠ The saved rule references ${facts.length} fact(s) not defined in the schema. The rule was saved, but the engine does not check request values for these keys against a type or value domain, and lexq_requirements lists them with type UNKNOWN.`,
+    `⚠ The rules this call examined reference ${facts.length} fact(s) not defined in the schema. The call succeeded, but the engine does not check request values for these keys against a type or value domain, and lexq_requirements lists them with type UNKNOWN.`,
     ...lines,
-    `Register them before the version is published to have those values checked, or call lexq_facts_unregistered to review the version's full list.`,
+    `A published version checks request values against the facts that were registered when it was published. To have values for these keys checked, register these facts, then publish and deploy this version, or a clone of it if it is already published. Call lexq_facts_unregistered to review the version's full list.`,
   ].join('\n');
 }
