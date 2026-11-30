@@ -67,9 +67,9 @@ export const SERVER_INSTRUCTIONS = [
 
 // Re-exports for hosts that serve these tools
 export type { CallApi, McpToolResult } from './tools/_shared';
-export { paginationParams, formatUnregisteredFactWarning } from './tools/_shared';
+export { paginationParams, formatUnregisteredFactWarning, successResult } from './tools/_shared';
 export { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
-export { ApiError } from '@/lib/api-client';
+export { ApiError, isFileResponse } from '@/lib/api-client';
 
 /**
  * JSON helpers that preserve long decimals. Exported so a host embedding these tools

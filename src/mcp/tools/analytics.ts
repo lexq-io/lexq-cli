@@ -289,8 +289,8 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
 
       if (!result.isError) {
         try {
-          // The local server returns the upload itself. The hosted server returns the whole
-          // response, with the upload under `data`.
+          // A CallApi that uses successResult returns the upload itself. `data.path` is read
+          // too, for a host whose CallApi returns the whole response.
           const uploaded = parseJson(result.content[0]?.text ?? '{}') as {
             path?: unknown;
             data?: { path?: unknown };

@@ -183,8 +183,8 @@ The MCP toolset mirrors the CLI command inventory one-to-one.
   else. That includes removing or renaming a tool, command, option or parameter, changing a parameter's type,
   adding a required parameter or making an optional one required, and narrowing the values a parameter accepts.
   Raising the Node floor or moving a peer dependency to a new major version is breaking too. A breaking change
-  raises the major number. A new tool, command, option or optional parameter raises the minor, and anything else,
-  including a changed description, raises the patch.
+  raises the major number. A new tool, command, option, optional parameter or export from `@lexq/cli/mcp` raises
+  the minor, and anything else, including a changed description, raises the patch.
 - Gates before commit: `pnpm typecheck` (zero errors), `pnpm lint` (zero warnings), `pnpm test:fact-key`,
   `pnpm test:decimals`.
 - Multi-line CLI help and MCP tool descriptions use `dedent` — template-literal indentation leaks into LLM context.
