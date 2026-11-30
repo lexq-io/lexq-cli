@@ -118,6 +118,15 @@ export function createCallApiFromConfig(): CallApi {
 }
 
 /**
+ * The `meta` keys that this package has a warning for, each with the function that writes its
+ * warning, in the order their warnings appear in the tool result.
+ */
+const META_WARNINGS = new Map<string, (meta: unknown) => string | null>([
+  ['unregisteredFacts', formatUnregisteredFactWarning],
+  ['valueDomainMismatch', formatValueDomainMismatchWarning],
+]);
+
+/**
  * The tool result for a request the API accepted. The stdio server's CallApi builds its successes
  * with this, and a host serving these tools should too.
  *
@@ -125,7 +134,8 @@ export function createCallApiFromConfig(): CallApi {
  * export or a dataset template). A string goes back as it came: written as JSON, a file would
  * arrive as one quoted line with its line breaks and quotes escaped. A success without data, such
  * as a publish or a rollback, returns its HTTP status. Each warning that `meta` carries follows as
- * its own text block.
+ * its own text block. The `meta` keys that this package has no warning for follow last, as JSON in
+ * one text block that starts with `meta:`, so a key the API adds later still reaches the agent.
  */
 export function successResult(data: unknown, meta: unknown, status: number): McpToolResult {
   const text =
@@ -135,10 +145,17 @@ export function successResult(data: unknown, meta: unknown, status: number): Mcp
         ? data
         : (stringifyJson(data, 2) ?? '');
   const content: McpToolResult['content'] = [{ type: 'text', text }];
-  const warning = formatUnregisteredFactWarning(meta);
-  if (warning) content.push({ type: 'text', text: warning });
-  const domainWarning = formatValueDomainMismatchWarning(meta);
-  if (domainWarning) content.push({ type: 'text', text: domainWarning });
+  for (const format of META_WARNINGS.values()) {
+    const warning = format(meta);
+    if (warning) content.push({ type: 'text', text: warning });
+  }
+  const others =
+    meta && typeof meta === 'object'
+      ? Object.entries(meta).filter(([key]) => !META_WARNINGS.has(key))
+      : [];
+  if (others.length > 0) {
+    content.push({ type: 'text', text: `meta: ${stringifyJson(Object.fromEntries(others), 2)}` });
+  }
   return { content };
 }
 

@@ -5,12 +5,16 @@
 //
 // The local server's CallApi builds each successful result with successResult. A host that passes
 // it the same data, meta, and status gets the same text. This drives the local server, the built
-// binary over stdio, against a fake engine on 127.0.0.1, and checks the text of four answers:
+// binary over stdio, against a fake engine on 127.0.0.1, and checks the text of five answers:
 //
 //   - a publish, which carries meta and no data
+//   - a rule save whose meta also carries a key that this package has no warning for
 //   - a 204 with no body
 //   - a JSON export, which comes as a file
 //   - an envelope whose data holds a decimal that a double cannot hold
+//
+// It also calls successResult directly three times: with the publish's meta, with a meta that
+// carries both warnings, and with a meta whose unregisteredFacts is empty.
 //
 // Usage:
 //   pnpm build && node tests/tool-result.mjs
@@ -51,7 +55,8 @@ if (!existsSync(CLI) || !existsSync(TOOLS)) {
   process.exit(1);
 }
 
-const { successResult, formatUnregisteredFactWarning } = await import(TOOLS);
+const { successResult, formatUnregisteredFactWarning, formatValueDomainMismatchWarning } =
+  await import(TOOLS);
 
 const GROUP = '00000000-0000-4000-8000-000000000001';
 const VERSION = '00000000-0000-4000-8000-000000000002';
@@ -74,12 +79,39 @@ const META = {
 const EXPORT = '[ {\n  "key" : "amount",\n  "type" : "NUMBER"\n} ]';
 /** 34 digits after the point. A double keeps about 17. */
 const DECIMAL = '0.1234567890123456789012345678901234';
+/**
+ * A rule save's meta: the fact in META, and a key that this package has no warning for, made up
+ * for the test. The made-up key holds DECIMAL.
+ */
+const RULE_META = `{"unregisteredFacts":${JSON.stringify(META.unregisteredFacts)},"futureNotice":{"code":"EXAMPLE","amount":${DECIMAL}}}`;
+/** The value-domain mismatch a fact update carries, here for one rule in a draft. */
+const DOMAIN = {
+  factKey: 'loyaltyTier',
+  totalRuleCount: 1,
+  versions: [
+    {
+      groupId: GROUP,
+      groupName: 'Loyalty',
+      versionId: VERSION,
+      versionNo: 1,
+      versionStatus: 'DRAFT',
+      ruleCount: 1,
+      rules: [
+        {
+          ruleId: RULE,
+          ruleName: 'Loyalty check',
+          conditions: [{ operator: 'EQUALS', value: 'GOLD' }],
+        },
+      ],
+    },
+  ],
+};
 
 const noContent = (status) => JSON.stringify({ status, message: 'No content.' }, null, 2);
 
 // ── Fake engine ──
-// Answers by request: a publish with meta and no data, a delete with 204, the fact export as a
-// file, and anything else with an envelope whose data holds DECIMAL.
+// Answers by request: a publish with meta and no data, a rule save with RULE_META, a delete with
+// 204, the fact export as a file, and anything else with an envelope whose data holds DECIMAL.
 
 const engine = createServer(async (req, res) => {
   for await (const chunk of req) void chunk;
@@ -87,6 +119,9 @@ const engine = createServer(async (req, res) => {
   if (pathname.endsWith('/publish')) {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ result: 'SUCCESS', meta: META }));
+  } else if (req.method === 'POST' && pathname.endsWith('/rules')) {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(`{"result":"SUCCESS","data":{"id":"${RULE}","name":"Loyalty check"},"meta":${RULE_META}}`);
   } else if (req.method === 'DELETE') {
     res.writeHead(204);
     res.end();
@@ -145,6 +180,40 @@ console.log(`\n${DIM}  lexq serve --mcp against a fake engine${NC}\n`);
   check(
     'successResult gives a host the same blocks for the same response',
     same(blocks(successResult(undefined, META, 200)), got.blocks),
+  );
+}
+
+{
+  const got = await answer('lexq_rules_create', {
+    groupId: GROUP,
+    versionId: VERSION,
+    rule: '{"name":"Loyalty check","condition":{"type":"SINGLE","field":"loyaltyTier","operator":"EQUALS","value":"GOLD","valueType":"STRING"},"actions":[{"type":"BLOCK","parameters":{}}]}',
+  });
+  check(
+    'a meta key that this package has no warning for follows the warnings as JSON, and its decimal keeps every digit',
+    !got.isError &&
+      same(got.blocks, [
+        `{\n  "id": "${RULE}",\n  "name": "Loyalty check"\n}`,
+        formatUnregisteredFactWarning(META),
+        `meta: {\n  "futureNotice": {\n    "code": "EXAMPLE",\n    "amount": ${DECIMAL}\n  }\n}`,
+      ]),
+    JSON.stringify(got).slice(0, 300),
+  );
+}
+
+{
+  const meta = { ...META, valueDomainMismatch: DOMAIN };
+  check(
+    'the two meta keys that this package has a warning for add no `meta:` block',
+    same(blocks(successResult(undefined, meta, 200)), [
+      noContent(200),
+      formatUnregisteredFactWarning(meta),
+      formatValueDomainMismatchWarning(meta),
+    ]),
+  );
+  check(
+    'a meta whose unregisteredFacts is empty adds no block',
+    same(blocks(successResult(undefined, { unregisteredFacts: [] }, 200)), [noContent(200)]),
   );
 }
 
