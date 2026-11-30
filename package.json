@@ -1,6 +1,6 @@
 {
   "name": "@lexq/cli",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "mcpName": "io.lexq/lexq",
   "description": "The Decision Operations Platform for engineering teams",
   "type": "module",
