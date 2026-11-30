@@ -81,6 +81,21 @@ jobs:
           fi
           echo "v${TAG} matches package.json"
 
+      # GitHub's generated notes mention the author of each pull request. The notes this step
+      # writes list the subject of every commit on main since the previous version tag, then
+      # link to the full diff. This runs before publishing, so if it fails, as it does when
+      # there is no earlier version tag, nothing reaches npm.
+      - name: Release notes
+        if: github.ref_type == 'tag'
+        run: |
+          PREV="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^")"
+          {
+            git log --reverse --first-parent --format='- %s' "${PREV}..${GITHUB_REF_NAME}"
+            echo
+            echo "Full diff: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${PREV}...${GITHUB_REF_NAME}"
+          } > "${RUNNER_TEMP}/release-notes.md"
+          cat "${RUNNER_TEMP}/release-notes.md"
+
       - name: Show npm version
         run: npm -v
 
@@ -98,4 +113,4 @@ jobs:
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ github.ref_name }}
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-notes.md
