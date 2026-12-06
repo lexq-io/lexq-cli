@@ -296,6 +296,13 @@ pnpm test:export-format         # Export byte fidelity
 pnpm protocol:check             # README matches the revisions the server serves
 ```
 
+## Maintenance
+
+I'm Sanghyun Park, and I maintain this CLI and MCP server. I write most of it with AI
+coding tools, mainly Claude Code. I decide each change, read every commit and diff before
+I push it, and merge every pull request myself. Dependabot pushes its own branches to
+propose new versions of the CI actions, and I read those changes before I merge them.
+
 ## Security
 
 Report a vulnerability through
