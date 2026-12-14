@@ -10,7 +10,19 @@ const FORMAT_NOTES = {
   SLACK: '{"text": "..."}',
 } satisfies Record<WebhookPayloadFormat, string>;
 
-export function registerWebhookSubscriptionTools(server: McpServer, callApi: CallApi): void {
+/**
+ * What lexq_webhook_subscriptions_save answers when it lists no `secret` input and a call
+ * carries one anyway.
+ */
+const SECRET_REFUSED =
+  'This server does not take a signing secret, so nothing was saved. Without `secret`, deliveries to a new subscription are unsigned, and an update keeps whatever secret the subscription already has. To set a secret, use the LexQ CLI (`lexq webhook-subscriptions save`), the local MCP server (`lexq serve --mcp`), or the LexQ API.';
+
+/** `omitSecret` is RegisterOptions.omitWebhookSecret. */
+export function registerWebhookSubscriptionTools(
+  server: McpServer,
+  callApi: CallApi,
+  options: { omitSecret?: boolean } = {},
+): void {
   server.registerTool(
     'lexq_webhook_subscriptions_list',
     {
@@ -42,36 +54,44 @@ export function registerWebhookSubscriptionTools(server: McpServer, callApi: Cal
     async ({ id }) => callApi('GET', `webhook-subscriptions/${id}`),
   );
 
+  const saveSchema = z.object({
+    id: z
+      .string()
+      .uuid()
+      .optional()
+      .describe('Subscription ID (omit to create, provide to update)'),
+    name: z.string().min(1).describe('Subscription name (unique per tenant)'),
+    webhookUrl: z.string().url().describe('Webhook endpoint URL'),
+    subscribedEvents: z.array(z.enum(PlatformEventType)).min(1).describe('Events to subscribe to'),
+    payloadFormat: z
+      .enum(WebhookPayloadFormat)
+      .optional()
+      .default('GENERIC')
+      .describe('Payload format'),
+    secret: z.string().optional().describe('HMAC-SHA256 signing secret'),
+    isActive: z.boolean().optional().default(true).describe('Whether the subscription is active'),
+  });
+
+  /* With the secret left out, the input is strict. A plain object drops a field it does not
+     list and says nothing, so a secret sent anyway would be dropped and the subscription saved
+     without it, while the user believes the secret they sent is in use. A strict object also
+     refuses any other unlisted field, which the default schema drops. */
+  const inputSchema = options.omitSecret
+    ? z.strictObject(saveSchema.omit({ secret: true }).shape, {
+        error: (issue) =>
+          issue.code === 'unrecognized_keys' && issue.keys.includes('secret')
+            ? SECRET_REFUSED
+            : undefined,
+      })
+    : saveSchema;
+
   server.registerTool(
     'lexq_webhook_subscriptions_save',
     {
       title: 'Save Webhook Subscription',
       annotations: { ...DESTRUCTIVE, openWorldHint: true },
       description: `Create or update a webhook subscription. Omit id to create, provide id to update. Events: ${PlatformEventType.join(', ')}. Formats: ${withNotes(FORMAT_NOTES).join(', ')}.`,
-      inputSchema: z.object({
-        id: z
-          .string()
-          .uuid()
-          .optional()
-          .describe('Subscription ID (omit to create, provide to update)'),
-        name: z.string().min(1).describe('Subscription name (unique per tenant)'),
-        webhookUrl: z.string().url().describe('Webhook endpoint URL'),
-        subscribedEvents: z
-          .array(z.enum(PlatformEventType))
-          .min(1)
-          .describe('Events to subscribe to'),
-        payloadFormat: z
-          .enum(WebhookPayloadFormat)
-          .optional()
-          .default('GENERIC')
-          .describe('Payload format'),
-        secret: z.string().optional().describe('HMAC-SHA256 signing secret'),
-        isActive: z
-          .boolean()
-          .optional()
-          .default(true)
-          .describe('Whether the subscription is active'),
-      }),
+      inputSchema,
     },
     async ({ ...body }) => callApi('POST', 'webhook-subscriptions', { body }),
   );

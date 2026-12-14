@@ -19,13 +19,32 @@ import { registerWebhookSubscriptionTools } from './tools/webhook-subscriptions'
 import { registerDomainTemplateTools } from './tools/domain-templates';
 
 /**
+ * Options for registerAllTools. An option left out keeps the tools as `lexq serve --mcp`
+ * serves them.
+ */
+export interface RegisterOptions {
+  /**
+   * Leave the `secret` input out of lexq_webhook_subscriptions_save. The tool then refuses a
+   * call that still carries `secret`, or any other argument it does not list, and saves
+   * nothing. The refusal for `secret` names `lexq webhook-subscriptions save`,
+   * `lexq serve --mcp` and the LexQ API as the places that take one. Off by default.
+   */
+  omitWebhookSecret?: boolean;
+}
+
+/**
  * Registers all MCP tools on the given server.
  *
  * @param server - McpServer instance
  * @param callApi - how tool calls reach the LexQ API. The stdio server builds one from
  *   ~/.lexq/config.json; a host passes its own.
+ * @param options - see RegisterOptions.
  */
-export function registerAllTools(server: McpServer, callApi: CallApi): void {
+export function registerAllTools(
+  server: McpServer,
+  callApi: CallApi,
+  options: RegisterOptions = {},
+): void {
   registerStatusTools(server, callApi);
   registerGroupTools(server, callApi);
   registerVersionTools(server, callApi);
@@ -39,7 +58,7 @@ export function registerAllTools(server: McpServer, callApi: CallApi): void {
   registerProvenanceTools(server, callApi);
   registerLogTools(server, callApi);
   registerDomainTemplateTools(server, callApi);
-  registerWebhookSubscriptionTools(server, callApi);
+  registerWebhookSubscriptionTools(server, callApi, { omitSecret: options.omitWebhookSecret });
 }
 
 /**
