@@ -119,3 +119,6 @@ jobs:
 
       - name: Tool result
         run: node tests/tool-result.mjs
+
+      - name: Webhook secret
+        run: node tests/webhook-secret.mjs

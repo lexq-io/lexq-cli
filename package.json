@@ -1,6 +1,6 @@
 {
   "name": "@lexq/cli",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "mcpName": "io.lexq/lexq",
   "description": "The Decision Operations Platform for engineering teams",
   "type": "module",
@@ -50,6 +50,7 @@
     "test:format-options": "pnpm build && node tests/format-options.mjs",
     "test:dry-run-contexts": "pnpm build && node tests/dry-run-contexts.mjs",
     "test:tool-result": "pnpm build && node tests/tool-result.mjs",
+    "test:webhook-secret": "pnpm build && node tests/webhook-secret.mjs",
     "prepublishOnly": "pnpm build",
     "knip": "knip",
     "format": "prettier --write \"src/**/*.ts\"",
