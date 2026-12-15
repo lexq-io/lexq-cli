@@ -27,6 +27,9 @@ import {
  */
 export const UPLOADED_DATASET_SOURCE: SimulationDatasetSource = 'UPLOADED_FILE';
 
+/** The aggregations that read the value of the metric's fact. COUNT does not. */
+const FACT_AGGREGATIONS = SimulationMetricType.filter((t) => t !== 'COUNT');
+
 /** The dataset block an upload tool appends, ready to paste into lexq_simulation_start. */
 export function datasetBlock(path: string): { type: 'text'; text: string } {
   const dataset = { type: 'UPLOADED', source: UPLOADED_DATASET_SOURCE, path };
@@ -150,8 +153,10 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
           most ${DEFAULT_SIMULATION_RECORDS} records and MANUAL runs every record sent.
         options.baselinePolicyVersionId: uuid (optional, for baseline comparison)
         options.includeRuleStats: boolean
-        options.metricConfig: optional — omit for plain execution count. To aggregate a fact, pass
-          { "targetVariable": "<fact>", "aggregationType": ${SimulationMetricType.map((t) => `"${t}"`).join(' | ')} }
+        options.metricConfig: optional. When omitted, the metric is Matched Records, the number of
+          records in which at least one rule matched. To sum or average a fact, pass
+          { "targetVariable": "<fact>", "aggregationType": ${FACT_AGGREGATIONS.map((t) => `"${t}"`).join(' | ')} }
+          If that fact is registered with a type other than NUMBER, the call fails with AN-051.
 
         Example (uploaded dataset):
         {
