@@ -71,6 +71,22 @@ export const DESTRUCTIVE = {
   openWorldHint: false,
 } as const;
 
+/** READ_ONLY, ADDITIVE, or DESTRUCTIVE, or one of them with a hint changed. */
+interface ToolHints {
+  readonly readOnlyHint: boolean;
+  readonly destructiveHint: boolean;
+  readonly openWorldHint: boolean;
+}
+
+/**
+ * The title and annotations of a tool, to spread into its registerTool config. The protocol has
+ * two fields for a tool's title, `title` and `annotations.title`. Both get the same string, so a
+ * client shows the same name whichever field it reads.
+ */
+export function titled(title: string, hints: ToolHints) {
+  return { title, annotations: { ...hints, title } };
+}
+
 /**
  * Where the stdio MCP server sends requests. The environment comes first, then
  * ~/.lexq/config.json. The same variables the test suites use let Inspector, CI and a
