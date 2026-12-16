@@ -13,7 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import dedent from 'dedent';
 import type { CallApi } from './_shared';
-import { READ_ONLY, ADDITIVE, DESTRUCTIVE } from './_shared';
+import { READ_ONLY, ADDITIVE, DESTRUCTIVE, titled } from './_shared';
 import { parseJson } from '@/lib/lossless-json';
 import {
   CalculationMethod,
@@ -33,8 +33,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_list',
     {
-      title: 'List Rules',
-      annotations: READ_ONLY,
+      ...titled('List Rules', READ_ONLY),
       description:
         'List all rules in a version (priority ASC). Returns summary with conditionSummary and actionSummary.',
       inputSchema: z.object({
@@ -49,8 +48,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_get',
     {
-      title: 'Get Rule Detail',
-      annotations: READ_ONLY,
+      ...titled('Get Rule Detail', READ_ONLY),
       description: 'Get full rule detail including condition tree and action definitions.',
       inputSchema: z.object({
         groupId: z.string().uuid().describe('Policy group ID'),
@@ -65,8 +63,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_create',
     {
-      title: 'Create Rule',
-      annotations: ADDITIVE,
+      ...titled('Create Rule', ADDITIVE),
       description: dedent`
         Create a rule in a DRAFT version. It goes last in priority order; lexq_rules_reorder changes the order.
 
@@ -125,8 +122,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_update',
     {
-      title: 'Update Rule',
-      annotations: DESTRUCTIVE,
+      ...titled('Update Rule', DESTRUCTIVE),
       description: `Update an existing rule in a DRAFT version. Only provided fields are changed. A new condition tree must stay within ${MAX_CONDITIONS_PER_RULE} conditions (SINGLE nodes) and ${MAX_CONDITION_DEPTH} levels of nesting below the root. Saving re-checks every action in the rule, including ones you did not change. Saving fails with P-064 if a value in the new condition tree or in any action is over the value limits that lexq_rules_create lists, with ACT-032 if an action's targetVar is not a registered fact, with ACT-035 if a MUTATE_FACT uses a registered fact that is not a NUMBER fact, and with ACT-036 if a SET_FACT value does not match the data type of its targetVar. Adding a mutexGroup to a rule without one also sets mutexMode to EXCLUSIVE unless the request sends mutexMode. Changing an existing mutexGroup to another key keeps the saved mutexMode. A request that changes the mutexGroup or mutexMode and leaves the rule with a mutexGroup and mutexMode NONE fails with P-067.`,
       inputSchema: z.object({
         groupId: z.string().uuid().describe('Policy group ID'),
@@ -150,8 +146,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_delete',
     {
-      title: 'Delete Rule',
-      annotations: DESTRUCTIVE,
+      ...titled('Delete Rule', DESTRUCTIVE),
       description: 'Delete a rule from a DRAFT version.',
       inputSchema: z.object({
         groupId: z.string().uuid().describe('Policy group ID'),
@@ -166,8 +161,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_reorder',
     {
-      title: 'Reorder Rules',
-      annotations: DESTRUCTIVE,
+      ...titled('Reorder Rules', DESTRUCTIVE),
       description:
         'Reorder rules by specifying rule IDs in desired order. Priorities are assigned 1...N (1-based, continuous); array index 0 = priority 1 (highest precedence).',
       inputSchema: z.object({
@@ -190,8 +184,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_rules_toggle',
     {
-      title: 'Toggle Rule',
-      annotations: DESTRUCTIVE,
+      ...titled('Toggle Rule', DESTRUCTIVE),
       description: 'Enable or disable a rule without deleting it.',
       inputSchema: z.object({
         groupId: z.string().uuid().describe('Policy group ID'),

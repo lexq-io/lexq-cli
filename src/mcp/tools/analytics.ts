@@ -9,6 +9,7 @@ import {
   EXPORT_LIMIT_NOTE,
   limitExport,
   paginationParams,
+  titled,
 } from './_shared';
 import { parseJson, stringifyJson } from '@/lib/lossless-json';
 import { EXPORT_FORMATS } from '@/lib/export';
@@ -51,8 +52,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_dry_run',
     {
-      title: 'Dry Run',
-      annotations: READ_ONLY,
+      ...titled('Dry Run', READ_ONLY),
       description: dedent`
         Execute a single dry run against a version. Tests how rules evaluate given input facts without side effects. ${DRY_RUN_LIMIT_NOTE}
         
@@ -88,8 +88,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_dry_run_compare',
     {
-      title: 'Dry Run Compare',
-      annotations: READ_ONLY,
+      ...titled('Dry Run Compare', READ_ONLY),
       description: dedent`
         Compare dry run results between two versions using the same input facts and contexts. Useful for validating changes. ${DRY_RUN_LIMIT_NOTE}
         
@@ -116,8 +115,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_requirements',
     {
-      title: 'Analyze Requirements',
-      annotations: READ_ONLY,
+      ...titled('Analyze Requirements', READ_ONLY),
       description:
         'Analyze which input facts a version requires. Returns required keys, types, and an example request body.',
       inputSchema: z.object({
@@ -134,10 +132,12 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_simulation_start',
     {
-      title: 'Start Simulation',
-      annotations: DESTRUCTIVE,
+      ...titled('Start Simulation', DESTRUCTIVE),
       description: dedent`
         Start an Impact Simulation against historical, uploaded, or inline data.
+
+        body is the JSON body of the LexQ API request that starts a simulation. Dataset types and
+        record limits are documented at https://docs.lexq.io/guides/simulation.
 
         Every record a simulation processes counts toward the plan's simulation usage, including
         records processed before a cancel. When the plan's limit is reached, a new simulation
@@ -185,8 +185,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_simulation_status',
     {
-      title: 'Simulation Status',
-      annotations: READ_ONLY,
+      ...titled('Simulation Status', READ_ONLY),
       description: 'Get simulation status and results. Poll until status is COMPLETED or FAILED.',
       inputSchema: z.object({
         simulationId: z.string().uuid().describe('Simulation ID'),
@@ -198,8 +197,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_simulation_list',
     {
-      title: 'List Simulations',
-      annotations: READ_ONLY,
+      ...titled('List Simulations', READ_ONLY),
       description: 'List simulation history with optional filters.',
       inputSchema: z.object({
         page: z.number().int().min(0).default(0).describe('Page number'),
@@ -221,8 +219,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_simulation_cancel',
     {
-      title: 'Cancel Simulation',
-      annotations: DESTRUCTIVE,
+      ...titled('Cancel Simulation', DESTRUCTIVE),
       description: 'Cancel a running or pending simulation.',
       inputSchema: z.object({
         simulationId: z.string().uuid().describe('Simulation ID'),
@@ -234,8 +231,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_simulation_export',
     {
-      title: 'Export Simulation',
-      annotations: READ_ONLY,
+      ...titled('Export Simulation', READ_ONLY),
       description: `Export simulation results as JSON or CSV. Returns the raw data. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: z.object({
         simulationId: z.string().uuid().describe('Simulation ID'),
@@ -256,8 +252,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_dataset_upload',
     {
-      title: 'Upload Dataset',
-      annotations: ADDITIVE,
+      ...titled('Upload Dataset', ADDITIVE),
       description: dedent`
         Upload inline CSV or JSON content as a simulation dataset.
         The content is stored as a dataset, and its path is returned in the "path" field.
@@ -316,8 +311,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
   server.registerTool(
     'lexq_dataset_template',
     {
-      title: 'Download Dataset Template',
-      annotations: READ_ONLY,
+      ...titled('Download Dataset Template', READ_ONLY),
       description:
         'Generate a sample CSV or JSON template based on the required facts of a version. Use this to understand the expected data format before uploading a dataset.',
       inputSchema: z.object({

@@ -8,6 +8,7 @@ import {
   EXPORT_LIMIT_NOTE,
   limitExport,
   paginationParams,
+  titled,
 } from './_shared';
 import { FACT_KEY_PATTERN } from '@/types/facts';
 import { ValueType } from '@/types/enums';
@@ -24,8 +25,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_list',
     {
-      title: 'List Fact Definitions',
-      annotations: READ_ONLY,
+      ...titled('List Fact Definitions', READ_ONLY),
       description: `List all fact definitions (input variable schema): key, name, type, description, PII and system flags, and value domain. ${IS_REQUIRED_NOTE}`,
       inputSchema: z.object({
         page: z.number().int().min(0).default(0).describe('Page number'),
@@ -43,8 +43,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_create',
     {
-      title: 'Create Fact Definition',
-      annotations: ADDITIVE,
+      ...titled('Create Fact Definition', ADDITIVE),
       description: `Register a new input variable. Key starts with a letter, then letters, numbers, and underscores (e.g. paymentAmount). Casing is not enforced. Types: ${VALUE_TYPES.join(', ')}.`,
       inputSchema: z.object({
         key: z
@@ -84,8 +83,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_update',
     {
-      title: 'Update Fact Definition',
-      annotations: DESTRUCTIVE,
+      ...titled('Update Fact Definition', DESTRUCTIVE),
       description:
         'Update a fact definition. The key is immutable. The type can change only while no rule references the fact; if any does, the call fails with FD-007 and reports the count. Rules in deleted groups do not count. Only the fields you send are changed. System facts (isBlocked, blockReason) accept changes to name, description, PII, and the value domain; isRequired is ignored, and their type cannot change (FD-003).',
       inputSchema: z.object({
@@ -126,8 +124,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_delete',
     {
-      title: 'Delete Fact Definition',
-      annotations: DESTRUCTIVE,
+      ...titled('Delete Fact Definition', DESTRUCTIVE),
       description:
         'Delete a fact definition. System facts cannot be deleted. Neither can a fact that any rule references: that call fails with FD-006 and reports the count. Rules in deleted groups do not count. Remove the references first.',
       inputSchema: z.object({
@@ -140,8 +137,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_action_metadata',
     {
-      title: 'Get Action Runtime Fact Metadata',
-      annotations: READ_ONLY,
+      ...titled('Get Action Runtime Fact Metadata', READ_ONLY),
       description:
         'Retrieve runtime fact requirements per Action type. For each Action, shows which input facts must be present in the execution payload — e.g. MUTATE_FACT always requires its targetVar fact, plus refVar when one is specified. The factRequired flag describes the FACT, not the parameter: refVar is an optional parameter, but if you specify it the named fact must exist. A required fact absent at runtime throws — the engine never defaults to 0. These facts must be sent in the request (P-015 otherwise), even when an earlier action in the same rule writes them. SET_FACT requires no input fact: it is the only action whose targetVar the request does not have to send, and that targetVar must be a registered fact (ACT-032). Static data, safe to cache in-session.',
       inputSchema: z.object({}),
@@ -152,8 +148,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_unregistered',
     {
-      title: 'List Unregistered Facts',
-      annotations: READ_ONLY,
+      ...titled('List Unregistered Facts', READ_ONLY),
       description:
         "List facts referenced by a version's rules but not yet defined (read-only). Keys that rules only read do not block publish/deploy; a rule whose action targetVar is not a registered fact is rejected at save and publish with ACT-032. Version-wide: covers every rule in the version. Each entry carries the inferred type, suggested name, and where it is referenced (condition/action). Registering one with lexq_facts_create before the version is published makes the engine check request values for it against its type (P-060) and any value domain (P-052).",
       inputSchema: z.object({
@@ -168,8 +163,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
     'lexq_facts_export',
     {
-      title: 'Export Fact Catalog',
-      annotations: READ_ONLY,
+      ...titled('Export Fact Catalog', READ_ONLY),
       description: `Export the fact catalog. The two formats carry different things: CSV is the catalog as it stands, system facts included, for reading in a spreadsheet, without value domains; JSON lists each definition with only the fields a new definition takes (key, name, type, description, isRequired, isPii, valueDomain), without IDs. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: z.object({
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Export format'),

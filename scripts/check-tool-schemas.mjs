@@ -187,7 +187,8 @@ const localTools = served.filter((tool) => !shared.has(tool.name));
    otherwise, and a tool that is not read-only is destructive unless it says otherwise. A
    tool that only reads or only adds would then look riskier than it is. The Claude
    connector directory also checks each tool for the hint that applies. A tool marked both
-   read-only and destructive contradicts itself, so that fails as well.
+   read-only and destructive contradicts itself, so that fails as well. annotations.title
+   has to equal the title; titled() in src/mcp/tools/_shared.ts says why.
 
    Checked at the wire rather than in the source: the annotation has to survive
    registration to mean anything, and a tool added to a new file would slip past a grep. */
@@ -196,18 +197,21 @@ const unannotated = [...tools, ...localTools].filter(
   (tool) =>
     !tool.title ||
     !tool.annotations ||
+    tool.annotations.title !== tool.title ||
     HINTS.some((hint) => typeof tool.annotations[hint] !== 'boolean') ||
     (tool.annotations.readOnlyHint && tool.annotations.destructiveHint),
 );
 if (unannotated.length > 0) {
   console.error(
-    `✗ ${unannotated.length} tool(s) missing a title or one of ${HINTS.join(', ')}, or marked both read-only and destructive\n`,
+    `✗ ${unannotated.length} tool(s) missing a title or one of ${HINTS.join(', ')}; whose annotations.title is missing or differs from the title; or marked both read-only and destructive\n`,
   );
   for (const tool of unannotated) {
-    console.error(`  ${tool.name}  ${JSON.stringify(tool.annotations ?? null)}`);
+    console.error(
+      `  ${tool.name}  ${JSON.stringify({ title: tool.title ?? null, annotations: tool.annotations ?? null })}`,
+    );
   }
   console.error(
-    '\n  Set `annotations` beside `title` to READ_ONLY, ADDITIVE, or DESTRUCTIVE from src/mcp/tools/_shared.ts.',
+    '\n  Spread titled(title, READ_ONLY | ADDITIVE | DESTRUCTIVE) from src/mcp/tools/_shared.ts into the tool config.',
   );
   process.exit(1);
 }
