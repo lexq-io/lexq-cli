@@ -1,5 +1,6 @@
 import { REPLAY_WINDOW_MAX_RECORDS } from '@/types/constants';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
+import { SINGLE_REPLAY_FAILED_NOTE, WINDOW_REPLAY_FAILED_NOTE } from '@/lib/failed-executions';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
@@ -19,7 +20,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     'lexq_replay_decision',
     {
       ...titled('Replay a Decision', READ_ONLY),
-      description: `Re-evaluate a past execution (traceId) against a candidate version and return the decision diff (decisionChanged, effect changes, fired rules) plus a determinism verdict. Synchronous. ${DRY_RUN_LIMIT_NOTE} A replay sends no webhook, notification, or event: rule actions produce no outward effects.`,
+      description: `Re-evaluate a past execution (traceId) against a candidate version and return the decision diff (decisionChanged, effect changes, fired rules) plus a determinism verdict. Synchronous. ${SINGLE_REPLAY_FAILED_NOTE} ${DRY_RUN_LIMIT_NOTE} A replay sends no webhook, notification, or event: rule actions produce no outward effects.`,
       inputSchema: z.object({
         traceId: z.string().describe('Trace ID of the past execution to replay'),
         candidateVersionId: z.string().uuid().describe('Version to re-evaluate against'),
@@ -57,8 +58,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     'lexq_replay_status',
     {
       ...titled('Get Replay Job Status', READ_ONLY),
-      description:
-        'Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary and changedSamples; FAILED carries errorMessage. capped=true means the window exceeded the sample cap and only part was replayed.',
+      description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary and changedSamples; FAILED carries errorMessage. capped=true means the window exceeded the sample cap and only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
       inputSchema: z.object({
         jobId: z.string().describe('Replay job ID from lexq_replay_start'),
       }),
