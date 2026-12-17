@@ -1,5 +1,6 @@
 import { REPLAY_WINDOW_MAX_RECORDS } from '@/types/constants';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
+import { SINGLE_REPLAY_FAILED_NOTE, WINDOW_REPLAY_FAILED_NOTE } from '@/lib/failed-executions';
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
@@ -46,6 +47,8 @@ export function registerReplayCommands(program: Command): void {
 
         Returns decisionChanged, effect changes, fired rules on both sides,
         and a determinism verdict.
+
+        ${SINGLE_REPLAY_FAILED_NOTE}
 
         ${DRY_RUN_LIMIT_NOTE}
 
@@ -160,6 +163,13 @@ export function registerReplayCommands(program: Command): void {
     .command('get')
     .description('Get replay job status and results')
     .requiredOption('--id <jobId>', 'Replay job ID')
+    .addHelpText(
+      'after',
+      dedent`
+
+        ${WINDOW_REPLAY_FAILED_NOTE}
+      `,
+    )
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();

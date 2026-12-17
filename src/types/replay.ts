@@ -27,6 +27,8 @@ export interface ReplayJobListItem {
   totalCount: number;
   processedCount: number;
   errorCount: number;
+  /** Executions that failed and were skipped, not replayed. `0` until the job completes, or until it stops after being canceled. */
+  skippedFailedCount: number;
   changedCount: number;
   capped: boolean;
   createdAt: string;
