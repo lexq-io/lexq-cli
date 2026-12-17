@@ -151,7 +151,9 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
 
         options.maxRecords: number (max ${MAX_SIMULATION_RECORDS}). When omitted, HISTORICAL and UPLOADED run at
           most ${DEFAULT_SIMULATION_RECORDS} records and MANUAL runs every record sent.
-        options.baselinePolicyVersionId: uuid (optional, for baseline comparison)
+        options.baselinePolicyVersionId: uuid (optional). The version to compare policyVersionId with: any
+          version of its group that hasn't been deleted, drafts included. When omitted, the group's live
+          version is used; for the fallbacks, see https://docs.lexq.io/guides/simulation#choosing-the-baseline.
         options.includeRuleStats: boolean
         options.metricConfig: optional. When omitted, the metric is Matched Records, the number of
           records in which at least one rule matched. To sum or average a fact, pass

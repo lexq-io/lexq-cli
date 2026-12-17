@@ -103,6 +103,7 @@ export interface SimulationDetailResponse {
   summary: SimulationSummary | null;
   metricSummary: MetricSummary | null;
   policyImpact: PolicyImpact | null;
+  decisionChanges: DecisionChanges | null;
   ruleStats: RuleStat[] | null;
   sampleErrors: SimulationErrorSample[];
   note: string | null;
@@ -220,6 +221,26 @@ export interface ImpactDifference {
   matchedRateDelta: number;
   /** An exact decimal, with the same handling as {@link MetricSummary}'s values. */
   metricValueDelta: number | LosslessNumber;
+}
+
+/**
+ * How many records the target and baseline versions decided differently, and for each action how
+ * many records gained or lost it. `null` when no baseline version was compared; for the other
+ * cases, see https://docs.lexq.io/guides/simulation#reading-decision-changes.
+ */
+export interface DecisionChanges {
+  changedRecords: number;
+  effects: EffectChangeCount[];
+}
+
+/**
+ * An action that the target version added to or removed from `recordCount` records, compared with
+ * the baseline version. Its parameters were written by a user, so print them with `safeJson`.
+ */
+export interface EffectChangeCount {
+  action: ActionDefinition;
+  direction: 'ADDED' | 'REMOVED';
+  recordCount: number;
 }
 
 export interface RuleStat {

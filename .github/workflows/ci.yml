@@ -96,6 +96,9 @@ jobs:
       - name: Exact decimals
         run: pnpm test:decimals
 
+      - name: Decision changes
+        run: node tests/decision-changes.mjs
+
       - name: Value domain flags
         run: node tests/value-domain.mjs
 

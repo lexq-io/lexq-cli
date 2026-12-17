@@ -261,6 +261,10 @@ lexq analytics simulation start --json '{
 }'
 ```
 
+The baseline can be any version of the same group that hasn't been deleted, drafts included. When
+`baselinePolicyVersionId` is omitted, the group's live version is the baseline; for the fallbacks,
+see [Choosing the Baseline](https://docs.lexq.io/guides/simulation#choosing-the-baseline).
+
 ### Dataset Types
 
 | Type         | Source           | Description                               |
@@ -352,17 +356,17 @@ lexq analytics simulation export --id <simulationId> --as csv --output results.c
     "totalRecords": 10000,
     "processedRecords": 10000,
     "errorRecords": 0,
-    "matchedRecords": 8500,
+    "matchedRecords": 8300,
     "executionTimeMs": 3200,
-    "matchRate": 85.0
+    "matchRate": 83.0
   },
   "metricSummary": {
     "targetVariable": "paymentAmount__delta",
     "aggregationType": "SUM",
-    "baselineValue": 5000000,
-    "simulatedValue": 4500000,
-    "delta": -500000,
-    "deltaPercentage": -10.0,
+    "baselineValue": -5000000,
+    "simulatedValue": -7200000,
+    "delta": -2200000,
+    "deltaPercentage": 44.0,
     "distribution": {
       "changedRecords": 8700,
       "increasedRecords": 400,
@@ -377,22 +381,51 @@ lexq analytics simulation export --id <simulationId> --as csv --output results.c
     "comparison": {
       "baselineVersionId": "...",
       "difference": {
-        "matchedCountDelta": -200,
-        "matchedRateDelta": -2.0,
-        "metricValueDelta": -500000
+        "matchedCountDelta": -400,
+        "matchedRateDelta": -4.0,
+        "metricValueDelta": -2200000
       }
     }
+  },
+  "decisionChanges": {
+    "changedRecords": 8700,
+    "effects": [
+      {
+        "action": {
+          "type": "MUTATE_FACT",
+          "parameters": { "targetVar": "paymentAmount", "method": "PERCENTAGE", "operator": "SUB", "operand": 10 }
+        },
+        "direction": "REMOVED",
+        "recordCount": 8700
+      },
+      {
+        "action": {
+          "type": "MUTATE_FACT",
+          "parameters": { "targetVar": "paymentAmount", "method": "PERCENTAGE", "operator": "SUB", "operand": 15 }
+        },
+        "direction": "ADDED",
+        "recordCount": 8300
+      }
+    ]
   },
   "ruleStats": [
     {
       "ruleId": "...",
       "ruleName": "VIP Discount",
       "matchedCount": 5000,
-      "metricValue": 3000000
+      "metricValue": -3000000
     }
   ]
 }
 ```
+
+`deltaPercentage` is `delta` divided by `baselineValue`, times 100, so it is positive here although
+the sum fell.
+
+`decisionChanges` counts the records whose decision changed, which can happen while the metric stays
+the same. A record where one action replaced another counts toward the `REMOVED` entry for the old
+action and the `ADDED` entry for the new one. It is `null` without a baseline and in the other cases
+listed in [Reading Decision Changes](https://docs.lexq.io/guides/simulation#reading-decision-changes).
 
 ## Agent Workflow: Validate Before Deploy
 
