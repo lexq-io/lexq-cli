@@ -7,6 +7,7 @@ import {
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
+import { parseJson } from '@/lib/lossless-json';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import type {
   PolicyGroupSummary,
@@ -139,7 +140,7 @@ export function registerGroupCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const body = JSON.parse(opts.json) as CreatePolicyGroupRequest;
+        const body = parseJson(opts.json) as CreatePolicyGroupRequest;
         const data = await apiRequest<PolicyGroupDetail>('POST', 'policy-groups', {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
@@ -177,7 +178,7 @@ export function registerGroupCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const body = JSON.parse(opts.json) as UpdatePolicyGroupRequest;
+        const body = parseJson(opts.json) as UpdatePolicyGroupRequest;
         const data = await apiRequest<PolicyGroupDetail>('PUT', `policy-groups/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,

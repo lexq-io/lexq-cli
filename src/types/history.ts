@@ -1,3 +1,4 @@
+import type { LosslessNumber } from '@/lib/lossless-json';
 import type { ApiExecutionStatus, ApiExecutionType } from './enums';
 import type { ExecutionTrace, DecisionTrace } from './analytics';
 
@@ -46,6 +47,11 @@ export interface ExecutionStatsResponse {
   successCount: number;
   noMatchCount: number;
   failureCount: number;
-  successRate: number;
-  avgLatencyMs: number;
+  /**
+   * Floating-point values. Each is a `LosslessNumber` when the engine writes it in a form
+   * JavaScript would not, such as `100.0`, so convert with `Number(x)` before arithmetic or
+   * `toFixed()`.
+   */
+  successRate: number | LosslessNumber;
+  avgLatencyMs: number | LosslessNumber;
 }

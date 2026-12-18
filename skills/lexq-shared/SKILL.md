@@ -145,6 +145,23 @@ API errors return:
 human-readable explanation and is localized by `Accept-Language`. **Branch on `errorCode`, never
 on `message`.**
 
+When LexQ refuses a call, the command prints the code under `error` on stderr and exits with 1
+(`analytics dataset template` prints `CLI_ERROR` instead, with the HTTP status in `message`):
+
+```json
+{
+  "error": "P-002",
+  "message": "Policy version not found.",
+  "status": 404
+}
+```
+
+When LexQ's error envelope carries `data`, the output includes it as `data`. When a dry run fails
+because one of its actions failed, `data` holds the dry run's `executionTraces` and
+`decisionTraces`, and the failed rule's decision trace has `status: ERROR` and
+`reasonCode: ACTION_ERROR`. `lexq serve --mcp` returns the same fields when LexQ refuses a tool's
+request.
+
 Prefixes you will encounter through the CLI:
 
 | Prefix | Domain                | Example cause                                  |

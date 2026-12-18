@@ -125,7 +125,8 @@ export interface SimulationHistoryResponse {
   progress: number;
   totalRecords: number;
   errorRecords: number;
-  matchRate: number;
+  /** A ratio, handled like {@link MetricSummary}'s `deltaPercentage`. */
+  matchRate: number | LosslessNumber;
   note: string | null;
   createdAt: string;
   completedAt: string | null;
@@ -137,7 +138,8 @@ export interface SimulationSummary {
   errorRecords: number;
   matchedRecords: number;
   executionTimeMs: number;
-  matchRate: number;
+  /** A ratio, handled like {@link MetricSummary}'s `deltaPercentage`. */
+  matchRate: number | LosslessNumber;
 }
 
 /**
@@ -151,10 +153,11 @@ export interface SimulationSummary {
  *
  * `toLocaleString()` is not interchangeable here. It is exact on a preserved number but rounds
  * a plain one to three decimal places, so mixing the two makes the printed precision depend on
- * how long the value happens to be.
+ * how the engine happened to write the value.
  *
- * `deltaPercentage` is a ratio the engine reports as a floating-point value, so it is always a
- * plain `number`.
+ * `deltaPercentage` is a ratio the engine reports as a floating-point value. It arrives as a
+ * `LosslessNumber` when the engine writes it in a form JavaScript would not, such as `40.0`,
+ * so a table formats it with `Number(x).toFixed()`. The JSON output prints it as it came.
  */
 export interface MetricSummary {
   targetVariable: string;
@@ -162,7 +165,7 @@ export interface MetricSummary {
   baselineValue: number | LosslessNumber;
   simulatedValue: number | LosslessNumber;
   delta: number | LosslessNumber;
-  deltaPercentage: number;
+  deltaPercentage: number | LosslessNumber;
   distribution: MetricDistribution | null;
 }
 
@@ -218,7 +221,8 @@ export interface Comparison {
 
 export interface ImpactDifference {
   matchedCountDelta: number;
-  matchedRateDelta: number;
+  /** A ratio, handled like {@link MetricSummary}'s `deltaPercentage`. */
+  matchedRateDelta: number | LosslessNumber;
   /** An exact decimal, with the same handling as {@link MetricSummary}'s values. */
   metricValueDelta: number | LosslessNumber;
 }

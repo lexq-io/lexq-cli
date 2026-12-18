@@ -1,6 +1,7 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
+import { parseJson } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { PlatformEventType, type WebhookPayloadFormat } from '@/types/enums';
@@ -151,7 +152,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const body = JSON.parse(opts.json) as Record<string, unknown>;
+        const body = parseJson(opts.json) as Record<string, unknown>;
         const data = await apiRequest<WebhookSubscriptionResponse>(
           'POST',
           'webhook-subscriptions',

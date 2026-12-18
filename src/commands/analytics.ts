@@ -326,7 +326,7 @@ export function registerAnalyticsCommands(program: Command): void {
             console.log(`\n── Summary ──`);
             console.log(`Records:    ${data.summary.totalRecords.toLocaleString()}`);
             console.log(`Matched:    ${data.summary.matchedRecords.toLocaleString()}`);
-            console.log(`Match Rate: ${data.summary.matchRate.toFixed(1)}%`);
+            console.log(`Match Rate: ${Number(data.summary.matchRate).toFixed(1)}%`);
             console.log(`Time:       ${data.summary.executionTimeMs.toLocaleString()}ms`);
           }
 
@@ -339,9 +339,8 @@ export function registerAnalyticsCommands(program: Command): void {
             console.log(
               `Delta:      ${signPrefix(data.metricSummary.delta)}${String(data.metricSummary.delta)}`,
             );
-            console.log(
-              `Change:     ${data.metricSummary.deltaPercentage > 0 ? '+' : ''}${data.metricSummary.deltaPercentage.toFixed(1)}%`,
-            );
+            const change = Number(data.metricSummary.deltaPercentage);
+            console.log(`Change:     ${change > 0 ? '+' : ''}${change.toFixed(1)}%`);
 
             // The extremes are null for COUNT: the per-record difference is only -1, 0 or +1,
             // so "the record that moved most" is not a question that applies. Keep the row and
@@ -378,9 +377,8 @@ export function registerAnalyticsCommands(program: Command): void {
             console.log(
               `Matched Δ:  ${diff.matchedCountDelta > 0 ? '+' : ''}${diff.matchedCountDelta}`,
             );
-            console.log(
-              `Rate Δ:     ${diff.matchedRateDelta > 0 ? '+' : ''}${diff.matchedRateDelta.toFixed(1)}%`,
-            );
+            const rateDelta = Number(diff.matchedRateDelta);
+            console.log(`Rate Δ:     ${rateDelta > 0 ? '+' : ''}${rateDelta.toFixed(1)}%`);
             console.log(
               `Metric Δ:   ${signPrefix(diff.metricValueDelta)}${String(diff.metricValueDelta)}`,
             );
@@ -410,8 +408,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
           if (data.ruleStats?.length) {
             console.log('');
-            // No `truncate` here: it applies to every column, and a metric value long
-            // enough to be preserved exactly is always longer than the cap, so the table
+            // No `truncate` here: it applies to every column, and cutting a metric value
             // would print a silently shortened number. Only the rule name is capped.
             printTable(
               ['Rule', 'Matched', 'Metric'],
@@ -470,7 +467,7 @@ export function registerAnalyticsCommands(program: Command): void {
               groupLabel(s.policyGroupName, s.policyGroupArchivedAt),
               s.targetVersionName ?? '–',
               s.status,
-              `${s.matchRate.toFixed(1)}%`,
+              `${Number(s.matchRate).toFixed(1)}%`,
               String(s.totalRecords),
               utcMinute(s.createdAt),
             ]),

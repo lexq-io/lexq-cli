@@ -1,6 +1,7 @@
 import { apiRequestWithMeta, type ApiClientOptions } from '@/lib/api-client';
 import { loadConfig } from '@/lib/config';
 import { CONSOLE_URL } from '@/lib/console';
+import { errorOutput } from '@/lib/error-output';
 import { stringifyJson } from '@/lib/lossless-json';
 import { safeJson, safeLine } from '@/lib/safe-json';
 import { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
@@ -125,9 +126,10 @@ export function createCallApiFromConfig(): CallApi {
       });
       return successResult(data, meta, status);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      // The same fields a failed command prints: the code, the message, the HTTP status when the
+      // error has one, and the envelope's data when LexQ sent one.
       return {
-        content: [{ type: 'text', text: JSON.stringify({ error: message }) }],
+        content: [{ type: 'text', text: stringifyJson(errorOutput(error), 2) ?? '' }],
         isError: true,
       };
     }

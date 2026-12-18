@@ -129,7 +129,7 @@ export function registerProfileCommands(program: Command): void {
               ms(p.stats.p50Nanos),
               ms(p.stats.p95Nanos),
               ms(p.stats.p99Nanos),
-              p.baselineMultiple == null ? '–' : `${p.baselineMultiple.toFixed(1)}×`,
+              p.baselineMultiple == null ? '–' : `${Number(p.baselineMultiple).toFixed(1)}×`,
               p.flagged ? 'YES' : '',
             ]),
           ),

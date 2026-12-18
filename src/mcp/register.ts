@@ -91,7 +91,7 @@ export { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
 export { ApiError, isFileResponse } from '@/lib/api-client';
 
 /**
- * JSON helpers that preserve long decimals. Exported so a host embedding these tools
+ * JSON helpers that keep each number's text. Exported so a host embedding these tools
  * serializes tool arguments and results the same way the CLI does.
  */
 export { parseJson, stringifyJson, isLosslessNumber, LosslessNumber } from '@/lib/lossless-json';

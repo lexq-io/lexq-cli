@@ -1,55 +1,48 @@
 import {
   LosslessNumber,
-  compareNumber,
-  isInteger,
-  isSafeNumber,
   parse as losslessParse,
   stringify as losslessStringify,
 } from 'lossless-json';
 
 /**
- * JSON reading and writing that preserves numbers the engine can represent but JavaScript
- * cannot.
+ * JSON reading and writing that keeps every number exactly as it was written.
  *
- * The LexQ engine stores policy numbers as arbitrary-precision decimals — rule condition
- * values, action parameters, and the facts you send to the execution API. `JSON.parse` and
- * `Number()` round those to an IEEE-754 double, which holds about 17 significant digits. A
- * 34-digit rule value written through this CLI would come back shortened, with no error.
+ * The LexQ engine stores policy numbers as arbitrary-precision decimals: rule condition values,
+ * action parameters, and the facts you send to the execution API. It returns a request's facts
+ * and contexts with the text they were sent in, so `1.50` comes back as `1.50`. Read with
+ * `JSON.parse` or `Number()`, `1.50` would print as `1.5` and `0.0000001` as `1e-7`, and a
+ * 34-digit value would be rounded to the 17 or so significant digits an IEEE-754 double holds,
+ * with no error.
  *
- * So every JSON hop in this package uses {@link parseJson} and {@link stringifyJson} instead:
- * HTTP request and response bodies, `--json` and `--file` inputs, stdout, and MCP tool text.
+ * So every JSON hop that can carry a number from LexQ or from you uses {@link parseJson} and
+ * {@link stringifyJson} instead: HTTP request and response bodies, `--json` and `--file` inputs,
+ * tool arguments that carry JSON as text, stdout, stderr, and MCP tool results. A command's JSON
+ * output writes each number as LexQ wrote it, and a number you write in JSON is sent as you wrote
+ * it. A tool argument sent as a JSON number reaches the tool already parsed, so its text is not
+ * kept.
  *
  * ## What you get back
  *
- * A number keeps its plain `number` type when reading it as a double and writing it back
- * produces the same value — which is true of almost everything, including every number the
- * engine reports as a floating-point value. Only literals that genuinely cannot survive a
- * double come back as a `LosslessNumber`, which holds the original text.
+ * A number keeps its plain `number` type only when JavaScript writes it back with the same
+ * text, as it does for `100` or `0.25`. Any other literal comes back as a `LosslessNumber`,
+ * which holds the original text: `1.50`, `100.0`, `0.0000001`, `1E5`, or a value a double
+ * cannot hold. A floating-point value the engine writes as `40.0` is one of these.
  *
  * A `LosslessNumber` is not a `number`. `String(x)`, template literals and `Array.join` give
- * you the exact digits, but arithmetic silently rounds and `x.toFixed()` does not exist. Treat
- * these values as opaque and pass them through.
+ * you the exact text, but arithmetic silently rounds or throws, and `x.toFixed()` does not
+ * exist. Pass these values through as they are. A ratio LexQ computes as a floating-point value,
+ * such as a match rate, may be converted with `Number(x)` to format it for a table. Do not
+ * convert an exact decimal: `Number(x)` rounds it, and throws when it is outside a double's range.
  */
-const survivesDoubleRoundTrip = (literal: string): boolean => {
-  if (isSafeNumber(literal)) return true;
-  // Since lossless-json 4.3.2, isSafeNumber also rejects a literal, written with a decimal
-  // point or an exponent, whose value is an integer of magnitude 2^53 or more, such as 1.0E16,
-  // even when reading it as a double and writing it back gives the same value. A response can
-  // write a large floating-point value that way, so that case is decided by value, as in 4.3.1.
-  // Integer notation is unchanged: beyond Number.MAX_SAFE_INTEGER it stays a LosslessNumber.
-  if (isInteger(literal)) return false;
-  const value = Number.parseFloat(literal);
-  return (
-    Number.isInteger(value) &&
-    !Number.isSafeInteger(value) &&
-    compareNumber(literal, String(value)) === 0
-  );
+const parseNumber = (value: string): number | LosslessNumber => {
+  const parsed = parseFloat(value);
+  return String(parsed) === value ? parsed : new LosslessNumber(value);
 };
 
-const parseNumber = (value: string): number | LosslessNumber =>
-  survivesDoubleRoundTrip(value) ? parseFloat(value) : new LosslessNumber(value);
-
-/** Parses JSON text without rounding numbers that a double cannot hold. */
+/**
+ * Parses JSON text. A number comes back as a `number` only when JavaScript writes it back with
+ * the same text. Any other literal comes back as a `LosslessNumber` that holds its text.
+ */
 export const parseJson = (text: string): unknown => losslessParse(text, undefined, parseNumber);
 
 /**

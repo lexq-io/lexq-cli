@@ -193,7 +193,7 @@ export function registerFactCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
         const body: CreateFactRequest = opts.json
-          ? (JSON.parse(opts.json) as CreateFactRequest)
+          ? (parseJson(opts.json) as CreateFactRequest)
           : buildCreateBody(opts);
 
         const data = await apiRequest<FactSchemaResponse>('POST', 'schema/facts', {
@@ -254,7 +254,7 @@ export function registerFactCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
         const body: UpdateFactRequest = opts.json
-          ? (JSON.parse(opts.json) as UpdateFactRequest)
+          ? (parseJson(opts.json) as UpdateFactRequest)
           : buildUpdateBody(opts);
 
         const { data, meta } = await apiRequestWithMeta<FactSchemaResponse>(
@@ -444,11 +444,12 @@ function withLeadingZero(text: string): string {
 }
 
 /**
- * Read one numeric literal without changing its value.
+ * Read one numeric literal and keep its text, except for the 0 that {@link withLeadingZero} adds
+ * before a leading point.
  *
  * `Number()` folds a 34-digit literal and turns an empty string into zero. This goes through the
- * same parser the API client uses, so a literal beyond double precision survives as a carrier all
- * the way to the request body. The spelling can change: `0.10` is sent as `0.1`.
+ * same parser the API client uses, so `0.10` is sent as `0.10` and a literal beyond double
+ * precision keeps every digit.
  */
 function parseNumericLiteral(text: string, flag: string): unknown {
   let parsed: unknown;
