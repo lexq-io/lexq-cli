@@ -434,16 +434,26 @@ function hasDomainFlag(opts: Record<string, string | boolean | undefined>): bool
 }
 
 /**
- * Read one numeric literal, keeping every digit a JSON number would keep.
+ * Puts a 0 before a leading point, so `.5` reads as 0.5. `--min`, `--max` and `--allowed-values`
+ * take a number typed in a shell, not JSON text. parseJson read `.5` as 0.5 until lossless-json
+ * 4.3.2, which refuses a number with no digit before the point, as JSON does. `-.5` did not read
+ * as a number before either, and is left as is.
+ */
+function withLeadingZero(text: string): string {
+  return text.startsWith('.') ? `0${text}` : text;
+}
+
+/**
+ * Read one numeric literal without changing its value.
  *
  * `Number()` folds a 34-digit literal and turns an empty string into zero. This goes through the
- * same parser the API client uses, so `0.10` stays `0.10` and a literal beyond double precision
- * survives as a carrier all the way to the request body.
+ * same parser the API client uses, so a literal beyond double precision survives as a carrier all
+ * the way to the request body. The spelling can change: `0.10` is sent as `0.1`.
  */
 function parseNumericLiteral(text: string, flag: string): unknown {
   let parsed: unknown;
   try {
-    parsed = parseJson(text);
+    parsed = parseJson(withLeadingZero(text));
   } catch {
     throw new Error(`${flag} must be a number, got: ${text}`);
   }
@@ -464,7 +474,7 @@ function asDomainValue(text: string, numeric: boolean | undefined): unknown {
   if (numeric === true) return parseNumericLiteral(text, '--allowed-values');
   if (numeric === false) return text;
   try {
-    const parsed = parseJson(text);
+    const parsed = parseJson(withLeadingZero(text));
     return typeof parsed === 'number' || isLosslessNumber(parsed) ? parsed : text;
   } catch {
     return text;

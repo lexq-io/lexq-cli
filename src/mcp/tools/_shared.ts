@@ -2,6 +2,7 @@ import { apiRequestWithMeta, type ApiClientOptions } from '@/lib/api-client';
 import { loadConfig } from '@/lib/config';
 import { CONSOLE_URL } from '@/lib/console';
 import { stringifyJson } from '@/lib/lossless-json';
+import { safeJson, safeLine } from '@/lib/safe-json';
 import { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
 import type { ResponseMeta } from '@/types/api';
 
@@ -224,17 +225,26 @@ export function limitExport(
  * agent-facing text is identical on every server. A publish and a deploy return
  * meta.unregisteredFacts as a rule save does, so the text must not assume that a rule was just
  * saved.
+ *
+ * Each value goes into the suggested call as a JSON string, so a quote in it cannot end the
+ * string, and no value can start a line of its own.
  */
 export function formatUnregisteredFactWarning(meta: unknown): string | null {
   const facts = (meta as ResponseMeta | null | undefined)?.unregisteredFacts ?? [];
   if (facts.length === 0) return null;
 
   const lines = facts.map((f) => {
+    const key = safeJson(f.key);
+    const name = safeJson(f.suggestedName);
     if (f.inferredType) {
-      return `  • ${f.key} (${f.inferredType}) — register: lexq_facts_create({ key: "${f.key}", name: "${f.suggestedName}", type: "${f.inferredType}" })`;
+      return safeLine(
+        `  • ${f.key} (${f.inferredType}) — register: lexq_facts_create({ key: ${key}, name: ${name}, type: ${safeJson(f.inferredType)} })`,
+      );
     }
     const choices = f.candidateTypes?.join(' | ') ?? 'STRING | NUMBER | BOOLEAN';
-    return `  • ${f.key} (ambiguous) — pick a type (${choices}), then lexq_facts_create({ key: "${f.key}", name: "${f.suggestedName}", type: <chosen> })`;
+    return safeLine(
+      `  • ${f.key} (ambiguous) — pick a type (${choices}), then lexq_facts_create({ key: ${key}, name: ${name}, type: <chosen> })`,
+    );
   });
 
   return [

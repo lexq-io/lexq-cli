@@ -25,7 +25,19 @@ type RequestOptions = ApiClientOptions & {
   /** A multipart body, sent in place of `body`. fetch writes the boundary into Content-Type. */
   form?: FormData;
   params?: Record<string, string>;
+  /** Keep the byte-order mark a file response starts with. See {@link readFileText}. */
+  keepByteOrderMark?: boolean;
 };
+
+/**
+ * A file response as text. `Response.text()` drops a byte-order mark at the start. That mark
+ * tells Excel a CSV export is UTF-8, so a file the CLI writes out keeps it. An MCP tool's text is
+ * read, not opened in a spreadsheet, and leaves it out.
+ */
+export async function readFileText(response: Response, keepByteOrderMark = false): Promise<string> {
+  if (!keepByteOrderMark) return response.text();
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer());
+}
 
 /** One line per field of a multipart body. A file shows its name, size and type, never its bytes. */
 function describeForm(form: FormData): string[] {
@@ -171,7 +183,8 @@ export async function apiRequestWithMeta<T>(
   // The body is read here rather than handed back as a Response. A Response has no own
   // enumerable properties, so a caller that stringifies it writes `{}` to the file.
   if (isFileResponse(response)) {
-    return { data: (await response.text()) as unknown as T, meta: null, status: response.status };
+    const text = await readFileText(response, options.keepByteOrderMark);
+    return { data: text as unknown as T, meta: null, status: response.status };
   }
 
   const contentType = response.headers.get('content-type') ?? '';

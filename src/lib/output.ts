@@ -1,7 +1,10 @@
 import Table from 'cli-table3';
 import { InvalidArgumentError } from 'commander';
 import { stringifyJson } from '@/lib/lossless-json';
+import { safeBlock, safeLine } from '@/lib/safe-json';
 import type { UnregisteredFact } from '@/types/api';
+import { ValueType } from '@/types/enums';
+import { FACT_KEY_PATTERN } from '@/types/facts';
 
 /** How a command prints its result. The format of an exported file is `--as`, not this. */
 export const OUTPUT_FORMATS = ['json', 'table'] as const;
@@ -21,9 +24,12 @@ export function parseOutputFormat(value: string): OutputFormat {
   );
 }
 
-/** Every command's JSON output. Long decimals are printed as they came from the engine. */
+/**
+ * Every command's JSON output. Long decimals are printed as they came from the engine, and
+ * characters that would drive the terminal are printed as JSON escapes.
+ */
 export function printJson(data: unknown): void {
-  console.log(stringifyJson(data, 2));
+  console.log(safeBlock(stringifyJson(data, 2) ?? String(data)));
 }
 
 /**
@@ -51,16 +57,15 @@ export function printTable(
     wordWrap: true,
   });
 
+  // A cell is escaped before it is cut, so the cut applies to the text that is printed.
+  const limit = options?.truncate;
   for (const row of rows) {
-    if (options?.truncate) {
-      table.push(
-        row.map((cell) =>
-          cell.length > options.truncate! ? cell.substring(0, options.truncate!) + '…' : cell,
-        ),
-      );
-    } else {
-      table.push(row);
-    }
+    table.push(
+      row.map((cell) => {
+        const text = safeBlock(String(cell ?? ''));
+        return limit && text.length > limit ? text.substring(0, limit) + '…' : text;
+      }),
+    );
   }
 
   console.log(table.toString());
@@ -74,17 +79,27 @@ export function printError(error: unknown): void {
       message: apiErr.message,
       status: apiErr.statusCode,
     };
-    console.error(JSON.stringify(output, null, 2));
+    console.error(safeBlock(JSON.stringify(output, null, 2)));
   } else if (error instanceof Error) {
-    console.error(JSON.stringify({ error: 'CLI_ERROR', message: error.message }, null, 2));
+    console.error(
+      safeBlock(JSON.stringify({ error: 'CLI_ERROR', message: error.message }, null, 2)),
+    );
   } else {
-    console.error(JSON.stringify({ error: 'UNKNOWN', message: String(error) }, null, 2));
+    console.error(safeBlock(JSON.stringify({ error: 'UNKNOWN', message: String(error) }, null, 2)));
   }
 }
+
+/** A display name that POSIX shells, PowerShell and cmd.exe all read as written between double quotes. */
+const PLAIN_NAME = /^[\p{L}\p{N} ]+$/u;
 
 /**
  * Unregistered-fact warning. Goes to stderr so it never pollutes JSON on stdout,
  * and is advisory only. Includes a copy-paste create hint.
+ *
+ * The hint is printed only when a shell would read each value in it as written: a key
+ * FACT_KEY_PATTERN accepts, a name of letters, numbers and spaces, and a type from ValueType.
+ * A key outside FACT_KEY_PATTERN, such as one with a leading underscore, cannot be registered
+ * anyway. Every fact still gets its own line, hint or not.
  */
 export function printUnregisteredFactsWarning(facts: UnregisteredFact[]): void {
   if (facts.length === 0) return;
@@ -95,10 +110,16 @@ export function printUnregisteredFactsWarning(facts: UnregisteredFact[]): void {
   for (const f of facts) {
     const type = f.inferredType ?? f.candidateTypes?.[0] ?? 'STRING';
     const note = f.conflict ? ` (ambiguous: ${f.candidateTypes?.join(' | ') ?? '?'})` : '';
-    console.error(`  • ${f.key} → ${type}${note}`);
-    console.error(
-      `      lexq facts create --key ${f.key} --name "${f.suggestedName}" --type ${type}`,
-    );
+    console.error(safeLine(`  • ${f.key} → ${type}${note}`));
+    if (
+      FACT_KEY_PATTERN.test(f.key) &&
+      PLAIN_NAME.test(f.suggestedName) &&
+      (ValueType as readonly string[]).includes(type)
+    ) {
+      console.error(
+        `      lexq facts create --key ${f.key} --name "${f.suggestedName}" --type ${type}`,
+      );
+    }
   }
   console.error('');
 }

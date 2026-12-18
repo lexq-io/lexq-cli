@@ -2,14 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Command } from 'commander';
 import dedent from 'dedent';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, readFileText } from '@/lib/api-client';
 import { uploadDataset } from '@/lib/dataset-upload';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
-import { parseJson, stringifyJson, type LosslessNumber } from '@/lib/lossless-json';
+import { parseJson, type LosslessNumber } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
 import { groupLabel, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
-import { safeJson } from '@/lib/safe-json';
+import { safeFile, safeJson, safeLine } from '@/lib/safe-json';
 import type {
   DryRunCompareResponse,
   DryRunResponse,
@@ -195,7 +195,7 @@ export function registerAnalyticsCommands(program: Command): void {
             ]),
           );
           console.log('\nExample request:');
-          console.log(stringifyJson(data.exampleRequest, 2));
+          printJson(data.exampleRequest);
         } else {
           printJson(data);
         }
@@ -332,7 +332,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
           if (data.metricSummary) {
             console.log(
-              `\n── Metric: ${data.metricSummary.targetVariable} (${data.metricSummary.aggregationType}) ──`,
+              `\n── Metric: ${safeLine(data.metricSummary.targetVariable)} (${safeLine(data.metricSummary.aggregationType)}) ──`,
             );
             console.log(`Baseline:   ${String(data.metricSummary.baselineValue)}`);
             console.log(`Simulated:  ${String(data.metricSummary.simulatedValue)}`);
@@ -661,13 +661,14 @@ export function registerAnalyticsCommands(program: Command): void {
           throw new Error(`Template download failed (${response.status})`);
         }
 
-        const text = await response.text();
+        const text = await readFileText(response, true);
 
         if (opts.output) {
           writeFileSync(opts.output as string, text, 'utf-8');
           console.log(`✓ Template saved to ${opts.output}`);
         } else {
-          console.log(text);
+          // As with an export: escaped on a terminal, unescaped when piped or redirected.
+          console.log(process.stdout.isTTY ? safeFile(text) : text);
         }
       } catch (error) {
         printError(error);

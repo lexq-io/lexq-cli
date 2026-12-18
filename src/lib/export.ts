@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import type { Command } from 'commander';
 import { apiRequest, type ApiClientOptions } from '@/lib/api-client';
+import { safeFile } from '@/lib/safe-json';
 import { ExportFormat as ExportFormatName } from '@/types/enums';
 
 export type ExportFormat = Lowercase<(typeof ExportFormatName)[number]>;
@@ -85,9 +86,9 @@ export function fileFormat(command: Command): ExportFormat {
  * Fetch an export and either write it to a file or print it.
  *
  * Export endpoints return a file, not the usual `{ result, data }` envelope, so the body
- * arrives here as text and is written through byte for byte. Passing it through a
- * serializer would drop the byte-order mark that spreadsheets rely on to read CSV as
- * UTF-8, and would wrap JSON in a second layer of quoting.
+ * arrives here as text, with any byte-order mark it starts with, and is not re-serialized. A
+ * serializer would put a quote before that mark, which tells Excel the file is UTF-8, and would
+ * wrap JSON in a second layer of quoting.
  */
 export async function runExport(
   path: string,
@@ -99,6 +100,7 @@ export async function runExport(
   const body = await apiRequest<string>('GET', path, {
     ...clientOptions,
     params: { ...params, format },
+    keepByteOrderMark: true,
   });
 
   // A non-string body means the response was not recognized as a file. Writing it would
@@ -116,5 +118,8 @@ export async function runExport(
     return;
   }
 
-  process.stdout.write(body.endsWith('\n') ? body : body + '\n');
+  // Piped or redirected, the file is printed unescaped. On a terminal, characters that would
+  // drive it, other than tabs and line endings, are printed as \u escapes.
+  const text = body.endsWith('\n') ? body : body + '\n';
+  process.stdout.write(process.stdout.isTTY ? safeFile(text) : text);
 }
