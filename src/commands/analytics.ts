@@ -9,6 +9,7 @@ import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import { parseJson, stringifyJson, type LosslessNumber } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
 import { groupLabel, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { safeJson } from '@/lib/safe-json';
 import type {
   DryRunCompareResponse,
   DryRunResponse,
@@ -293,8 +294,9 @@ export function registerAnalyticsCommands(program: Command): void {
       'after',
       dedent`
 
-        Shows progress, match rate, metric comparison and its change distribution (if a
-        baseline is set), and per-rule stats.
+        Shows progress, match rate, the metric comparison, and per-rule stats. When a
+        baseline version was compared, also shows the change distribution, the policy
+        impact, and the decision changes, if the result includes them.
 
         Example:
           $ lexq analytics simulation status --id <simId> --format table
@@ -348,22 +350,25 @@ export function registerAnalyticsCommands(program: Command): void {
             // a dash.
             //
             // Measured sits with the values, not with the counts above it. It is what AVG
-            // divided by, not the denominator of Changed/Increased/Decreased — those run over
+            // divides by, not the denominator of the three change counts — those run over
             // every processed record while Measured counts only records where the variable is
-            // present in both versions, so Changed can exceed it.
+            // present in both versions, so Metric Values Changed can exceed it.
+            //
+            // The first count is named for the metric so that it is not read as the number of
+            // records whose decision changed, which Decision Changes below reports.
             const dist = data.metricSummary.distribution;
             if (dist) {
               console.log(`\n── Distribution ──`);
-              console.log(`Changed:    ${dist.changedRecords}`);
-              console.log(`Increased:  ${dist.increasedRecords}`);
-              console.log(`Decreased:  ${dist.decreasedRecords}`);
+              console.log(`Metric Values Changed: ${dist.changedRecords}`);
+              console.log(`Increased:             ${dist.increasedRecords}`);
+              console.log(`Decreased:             ${dist.decreasedRecords}`);
               console.log(
-                `Largest +:  ${dist.largestIncrease === null ? '–' : `${signPrefix(dist.largestIncrease)}${String(dist.largestIncrease)}`}`,
+                `Largest +:             ${dist.largestIncrease === null ? '–' : `${signPrefix(dist.largestIncrease)}${String(dist.largestIncrease)}`}`,
               );
               console.log(
-                `Largest -:  ${dist.largestDecrease === null ? '–' : String(dist.largestDecrease)}`,
+                `Largest -:             ${dist.largestDecrease === null ? '–' : String(dist.largestDecrease)}`,
               );
-              console.log(`Measured:   ${dist.measuredRecords}`);
+              console.log(`Measured:              ${dist.measuredRecords}`);
             }
           }
 
@@ -379,6 +384,28 @@ export function registerAnalyticsCommands(program: Command): void {
             console.log(
               `Metric Δ:   ${signPrefix(diff.metricValueDelta)}${String(diff.metricValueDelta)}`,
             );
+          }
+
+          // A record's decision can change while the metric stays the same, so these counts
+          // stand apart from the distribution above. Action parameters were written by a user,
+          // so they are printed as JSON that cannot drive the terminal.
+          if (data.decisionChanges) {
+            const changes = data.decisionChanges;
+            console.log(`\n── Decision Changes ──`);
+            console.log(`Decisions Changed: ${changes.changedRecords.toLocaleString()}`);
+            if (changes.effects.length === 0) {
+              console.log('No effects changed.');
+            } else {
+              printTable(
+                ['Direction', 'Action', 'Parameters', 'Records'],
+                changes.effects.map((e) => [
+                  DIRECTION_LABELS[e.direction] ?? e.direction,
+                  e.action.type,
+                  safeJson(e.action.parameters ?? {}),
+                  e.recordCount.toLocaleString(),
+                ]),
+              );
+            }
           }
 
           if (data.ruleStats?.length) {
@@ -668,6 +695,9 @@ function signPrefix(value: number | LosslessNumber): string {
   const significand = text.split(/[eE]/)[0] ?? '';
   return /[1-9]/.test(significand) ? '+' : '';
 }
+
+/** The words the console uses for a decision change's direction. */
+const DIRECTION_LABELS: Record<string, string> = { ADDED: 'Added', REMOVED: 'Removed' };
 
 function resolveBody(opts: Record<string, string | boolean | undefined>): Record<string, unknown> {
   if (opts.file) {

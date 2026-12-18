@@ -1,4 +1,4 @@
-import { stringifyJson } from '@/lib/lossless-json';
+import { safeJson } from '@/lib/safe-json';
 import type { ResponseMeta, ValueDomainMismatchVersion } from '@/types/api';
 
 /**
@@ -18,10 +18,10 @@ import type { ResponseMeta, ValueDomainMismatchVersion } from '@/types/api';
  * them; this text does not judge whether a condition became always true or always false, so it
  * does not say whether to change a value or remove the condition.
  *
- * Group and rule names and condition values are written by users, so they are printed as JSON
- * strings with control characters (C0 and C1), line and paragraph separators, and text-direction
- * controls escaped. They cannot drive the terminal, break the layout with a new line, reorder the
- * text around them, or pass as part of the warning an agent reads.
+ * Group and rule names and condition values are written by users, so they are printed with
+ * `safeJson`. The printed text cannot drive the terminal, start a new line, or carry a raw
+ * text-direction control, and a name or string value stays quoted, so it cannot pass as part of
+ * the warning an agent reads.
  */
 export function formatValueDomainMismatchWarning(meta: unknown): string | null {
   const mismatch = (meta as ResponseMeta | null | undefined)?.valueDomainMismatch;
@@ -48,10 +48,7 @@ function versionLines(factKey: string, version: ValueDomainMismatchVersion): str
   ];
   for (const rule of version.rules) {
     const conditions = rule.conditions
-      .map(
-        (c) =>
-          `${factKey} ${c.operator} ${escapeUnsafe(stringifyJson(c.value) ?? String(c.value))}`,
-      )
+      .map((c) => `${factKey} ${c.operator} ${safeJson(c.value)}`)
       .join('; ');
     lines.push(`    • ${quoted(rule.ruleName)} (ruleId ${rule.ruleId}): ${conditions}`);
   }
@@ -64,17 +61,5 @@ function versionLines(factKey: string, version: ValueDomainMismatchVersion): str
 
 /** A user-written name as a JSON string literal. */
 function quoted(name: string): string {
-  return escapeUnsafe(stringifyJson(String(name)) ?? '""');
-}
-
-/**
- * Characters JSON.stringify leaves in place that a terminal or a text renderer still acts on: DEL
- * and the C1 controls (U+009B starts a control sequence like ESC [), the line and paragraph
- * separators, and the text-direction marks, embeddings, overrides and isolates.
- */
-const UNSAFE = /[\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
-
-/** Escapes UNSAFE inside JSON text. The result is still the same JSON value. */
-function escapeUnsafe(json: string): string {
-  return json.replace(UNSAFE, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  return safeJson(String(name));
 }
