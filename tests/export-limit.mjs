@@ -7,8 +7,8 @@
 // descriptions state is refused rather than cut, because a cut file reads as the whole thing.
 // The refusal says where to download the file instead.
 //
-// A file comes back as the engine sent it. The local server used to return it as a JSON
-// string: one quoted line, with its line breaks and quotes escaped.
+// A file comes back as the engine sent it, less a byte-order mark at the start. The local server
+// used to return it as a JSON string: one quoted line, with its line breaks and quotes escaped.
 //
 // Everything talks to a fake engine on 127.0.0.1. The local server is the built binary over
 // stdio, started with its own HOME so the developer's ~/.lexq/config.json stays out of it.
@@ -56,6 +56,7 @@ if (!existsSync(CLI) || !existsSync(TOOLS)) {
 const KEY = 'test-key-0123456789';
 /** Written into every file below. Finding it in a refusal means the file leaked into it. */
 const MARKER = 'export-marker-7c2e';
+const BOM = String.fromCharCode(0xfeff); // byte-order mark
 const SIMULATION_ID = '00000000-0000-4000-8000-000000000001';
 const JOB_ID = 'replay-job-1';
 const EXPORT_TOOLS = ['lexq_facts_export', 'lexq_simulation_export', 'lexq_replay_export'];
@@ -150,6 +151,18 @@ console.log(`\n${DIM}  lexq serve --mcp${NC}\n`);
   const result = await call('lexq_facts_export', { format: 'csv' }, { body: file });
   check(
     'a CSV export comes back as the engine sent it',
+    result.isError !== true && texts(result) === file,
+    show(result),
+  );
+}
+
+{
+  // A tool's text is read rather than opened in a spreadsheet, so the mark that tells Excel the
+  // file is UTF-8 is left out of it.
+  const file = csvOf(200);
+  const result = await call('lexq_facts_export', { format: 'csv' }, { body: BOM + file });
+  check(
+    "a CSV export's byte-order mark is left out of the tool text",
     result.isError !== true && texts(result) === file,
     show(result),
   );

@@ -214,6 +214,45 @@ check(
   'expected a message about combining flags',
 );
 
+// ── A number typed without a digit before the point ────────────
+// parseJson refuses .5 since lossless-json 4.3.2, as JSON does. The flags take a number typed
+// in a shell, so they still read .5 as 0.5. -.5 in --min was refused before and still is.
+const leadingPoint = body([
+  'facts',
+  'create',
+  '--key',
+  'ratio',
+  '--name',
+  'Ratio',
+  '--type',
+  'NUMBER',
+  '--min',
+  '.5',
+  '--allowed-values',
+  '.25, 1',
+]);
+check(
+  '.5 in --min and .25 in --allowed-values read as 0.5 and 0.25',
+  leadingPoint?.valueDomain?.min === 0.5 &&
+    JSON.stringify(leadingPoint?.valueDomain?.allowedValues) === '[0.25,1]',
+  JSON.stringify(leadingPoint?.valueDomain),
+);
+
+const guessed = body(['facts', 'update', '--id', UUID, '--allowed-values', '.5,2']);
+check(
+  'on update without --type, .5 is sent as the number 0.5',
+  JSON.stringify(guessed?.valueDomain?.allowedValues) === '[0.5,2]',
+  JSON.stringify(guessed?.valueDomain),
+);
+
+check(
+  '-.5 in --min is still refused',
+  run(['facts', 'create', '--key', 'r', '--name', 'R', '--type', 'NUMBER', '--min', '-.5']).includes(
+    '--min must be a number',
+  ),
+  'expected a message naming --min',
+);
+
 // ── The warning a narrowing update returns ─────────────────────
 // A fact update that narrows the value domain may return meta.valueDomainMismatch, listing
 // rules that compare the fact with values it no longer accepts. The CLI prints it to stderr

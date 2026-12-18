@@ -1,5 +1,7 @@
 import {
   LosslessNumber,
+  compareNumber,
+  isInteger,
   isSafeNumber,
   parse as losslessParse,
   stringify as losslessStringify,
@@ -28,7 +30,21 @@ import {
  * you the exact digits, but arithmetic silently rounds and `x.toFixed()` does not exist. Treat
  * these values as opaque and pass them through.
  */
-const survivesDoubleRoundTrip = (literal: string): boolean => isSafeNumber(literal);
+const survivesDoubleRoundTrip = (literal: string): boolean => {
+  if (isSafeNumber(literal)) return true;
+  // Since lossless-json 4.3.2, isSafeNumber also rejects a literal, written with a decimal
+  // point or an exponent, whose value is an integer of magnitude 2^53 or more, such as 1.0E16,
+  // even when reading it as a double and writing it back gives the same value. A response can
+  // write a large floating-point value that way, so that case is decided by value, as in 4.3.1.
+  // Integer notation is unchanged: beyond Number.MAX_SAFE_INTEGER it stays a LosslessNumber.
+  if (isInteger(literal)) return false;
+  const value = Number.parseFloat(literal);
+  return (
+    Number.isInteger(value) &&
+    !Number.isSafeInteger(value) &&
+    compareNumber(literal, String(value)) === 0
+  );
+};
 
 const parseNumber = (value: string): number | LosslessNumber =>
   survivesDoubleRoundTrip(value) ? parseFloat(value) : new LosslessNumber(value);

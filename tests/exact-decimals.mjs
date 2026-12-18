@@ -59,10 +59,13 @@ const NEGATIVE_DELTA = '-1428571428.571428571428571428571429';
 const RULE_METRIC = '12345678901234567890123456789012.5';
 // Beyond a double's range entirely: converting this one throws rather than rounding.
 const OVERFLOW_DELTA = '1e400';
+// A ratio is a floating-point value and can arrive with an exponent. This one is an integer
+// above 2^53, which a double holds exactly.
+const LARGE_RATIO = '1.0E16';
 
 const envelope = (data) => `{"result":"SUCCESS","data":${data},"meta":null,"errorCode":null,"message":null}`;
 
-const detail = ({ delta, metricValueDelta, ruleMetric }) => envelope(`{
+const detail = ({ delta, metricValueDelta, ruleMetric, deltaPercentage = '40.0001' }) => envelope(`{
   "simulationId": "sim-precision",
   "policyGroupId": "grp-1",
   "policyGroupName": "Payouts",
@@ -84,7 +87,7 @@ const detail = ({ delta, metricValueDelta, ruleMetric }) => envelope(`{
     "baselineValue": ${AVG_BASELINE},
     "simulatedValue": ${AVG_SIMULATED},
     "delta": ${delta},
-    "deltaPercentage": 40.0001
+    "deltaPercentage": ${deltaPercentage}
   },
   "policyImpact": {
     "policyVersionId": "ver-3",
@@ -117,6 +120,12 @@ const FIXTURES = {
     delta: OVERFLOW_DELTA,
     metricValueDelta: OVERFLOW_DELTA,
     ruleMetric: OVERFLOW_DELTA,
+  }),
+  'large-ratio': detail({
+    delta: AVG_DELTA,
+    metricValueDelta: NEGATIVE_DELTA,
+    ruleMetric: RULE_METRIC,
+    deltaPercentage: LARGE_RATIO,
   }),
 };
 
@@ -210,7 +219,15 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   check('overflow: renders the literal with a + prefix', out.includes(`+${OVERFLOW_DELTA}`), out);
 }
 
-// 4. Default JSON output round-trips the literals unchanged.
+// 4. A large ratio is still a plain number, so the table formats it to one decimal.
+{
+  const r = await run('large-ratio', 'table');
+  const out = r.stdout ?? '';
+  check('large ratio: exits 0', r.status === 0, `status ${r.status} — ${r.stderr?.trim()}`);
+  check('large ratio: change formatted to 1 decimal', out.includes('+10000000000000000.0%'), out);
+}
+
+// 5. Default JSON output round-trips the literals unchanged.
 {
   const r = await run('long-decimals', 'json');
   const out = r.stdout ?? '';
