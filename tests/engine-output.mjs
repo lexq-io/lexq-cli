@@ -120,6 +120,8 @@ const profile =
 const uploadRefused =
   '{"result":"ERROR","errorCode":"AN-014","message":"Failed to parse dataset file. Check format (JSON array or CSV with header)."}';
 
+const versionNotFound = '{"result":"ERROR","errorCode":"P-002","message":"Policy version not found."}';
+
 const stats =
   '{"result":"SUCCESS","data":{"totalExecutions":10,"successCount":10,"noMatchCount":0,' +
   '"failureCount":0,"successRate":100.0,"avgLatencyMs":12.0}}';
@@ -137,6 +139,8 @@ function route(path) {
   if (path.endsWith(`/policy-groups/${GROUP}/profile`)) return [200, profile];
   if (path.endsWith('/execution/history/stats')) return [200, stats];
   if (path.endsWith('/analytics/datasets/upload')) return [400, uploadRefused];
+  // Every dataset template request is refused here.
+  if (path.endsWith('/dataset-template')) return [404, versionNotFound];
   return [404, '{"result":"ERROR","errorCode":"NOT_FOUND","message":"no fixture"}'];
 }
 
@@ -311,6 +315,18 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   check(
     'cli refusal not from LexQ: status, and no data',
     r.status === 1 && out?.status === 403 && !('data' in (out ?? {})) && !r.stderr.includes('gatewayRequest'),
+    r.stderr,
+  );
+}
+
+// `analytics dataset template` requests its file without the API client, and a refusal still
+// prints the code, message and status LexQ sent.
+{
+  const r = await cli('analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', OK);
+  const out = parse(r.stderr);
+  check(
+    'cli dataset template refusal: error, message and status',
+    r.status === 1 && out?.error === 'P-002' && out?.message === 'Policy version not found.' && out?.status === 404,
     r.stderr,
   );
 }

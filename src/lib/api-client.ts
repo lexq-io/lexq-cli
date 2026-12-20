@@ -152,8 +152,10 @@ function assertOk<T>(response: Response, json: ApiResponse<T>): void {
  * message. An intermediary between the caller and the API (a proxy or gateway, possibly the
  * caller's own) can refuse with a page of its own or with no body at all, and then the status is
  * all there is to report.
+ *
+ * Exported for `analytics dataset template`, which requests its file without this client.
  */
-async function refusal(response: Response): Promise<ApiError> {
+export async function refusal(response: Response): Promise<ApiError> {
   let json: Partial<ApiResponse<unknown>> | undefined;
   try {
     json = parseJson(await response.text()) as Partial<ApiResponse<unknown>>;
