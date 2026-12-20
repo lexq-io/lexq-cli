@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import dedent from 'dedent';
 import { datasetContentType, uploadDataset } from '@/lib/dataset-upload';
+import { errorOutput } from '@/lib/error-output';
 import { stringifyJson } from '@/lib/lossless-json';
 import { MAX_DATASET_SIZE } from '@/types/constants';
 import { ADDITIVE, localApiOptions, titled, type McpToolResult } from './tools/_shared';
@@ -19,8 +20,16 @@ const TOO_LARGE = `file is larger than ${MAX_DATASET_MB} MB.`;
 const UNREADABLE = 'file does not exist, or is not a regular file this server can read.';
 const NOT_AN_ARRAY = 'a .json file must hold an array of records.';
 
-function refuse(message: string): McpToolResult {
-  return { content: [{ type: 'text', text: JSON.stringify({ error: message }) }], isError: true };
+/**
+ * A failed call, in the fields a tool returns when its request to LexQ fails. A file this server
+ * will not read comes as a plain Error (`CLI_ERROR` and the reason). LexQ's refusal of an upload
+ * keeps its code and status.
+ */
+function refuse(error: unknown): McpToolResult {
+  return {
+    content: [{ type: 'text', text: stringifyJson(errorOutput(error), 2) ?? '' }],
+    isError: true,
+  };
 }
 
 /** Is the first character `[`, after a byte order mark and JSON whitespace? */
@@ -118,7 +127,7 @@ export function registerLocalTools(server: McpServer): void {
     },
     async ({ file }) => {
       const read = await readDatasetFile(file);
-      if ('error' in read) return refuse(read.error);
+      if ('error' in read) return refuse(new Error(read.error));
 
       try {
         const uploaded = await uploadDataset(read.bytes, read.filename, localApiOptions());
@@ -129,7 +138,7 @@ export function registerLocalTools(server: McpServer): void {
           ],
         };
       } catch (error) {
-        return refuse(error instanceof Error ? error.message : String(error));
+        return refuse(error);
       }
     },
   );

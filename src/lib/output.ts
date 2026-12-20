@@ -1,5 +1,6 @@
 import Table from 'cli-table3';
 import { InvalidArgumentError } from 'commander';
+import { errorOutput } from '@/lib/error-output';
 import { stringifyJson } from '@/lib/lossless-json';
 import { safeBlock, safeLine } from '@/lib/safe-json';
 import type { UnregisteredFact } from '@/types/api';
@@ -25,8 +26,8 @@ export function parseOutputFormat(value: string): OutputFormat {
 }
 
 /**
- * Every command's JSON output. Long decimals are printed as they came from the engine, and
- * characters that would drive the terminal are printed as JSON escapes.
+ * Every command's JSON output. Numbers are printed as they came from the engine, and characters
+ * that would drive the terminal are printed as JSON escapes.
  */
 export function printJson(data: unknown): void {
   console.log(safeBlock(stringifyJson(data, 2) ?? String(data)));
@@ -71,22 +72,9 @@ export function printTable(
   console.log(table.toString());
 }
 
+/** Prints a failed command's error to stderr, in {@link errorOutput}'s shape. */
 export function printError(error: unknown): void {
-  if (error instanceof Error && 'errorCode' in error) {
-    const apiErr = error as Error & { errorCode: string | null; statusCode: number };
-    const output = {
-      error: apiErr.errorCode ?? 'UNKNOWN',
-      message: apiErr.message,
-      status: apiErr.statusCode,
-    };
-    console.error(safeBlock(JSON.stringify(output, null, 2)));
-  } else if (error instanceof Error) {
-    console.error(
-      safeBlock(JSON.stringify({ error: 'CLI_ERROR', message: error.message }, null, 2)),
-    );
-  } else {
-    console.error(safeBlock(JSON.stringify({ error: 'UNKNOWN', message: String(error) }, null, 2)));
-  }
+  console.error(safeBlock(stringifyJson(errorOutput(error), 2) ?? ''));
 }
 
 /** A display name that POSIX shells, PowerShell and cmd.exe all read as written between double quotes. */

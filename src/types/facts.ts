@@ -33,7 +33,8 @@ export const FACT_KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*$/;
  *
  * For list types the value domain applies to each element, not to the list as a whole.
  *
- * Numbers may arrive as `LosslessNumber` when a literal does not survive a double round trip.
+ * Numbers may arrive as `LosslessNumber` when JavaScript would write the literal with other
+ * text, such as `0.10`.
  * Render them with `String(value)`; `'' + value` folds the digits.
  */
 export interface ValueDomain {

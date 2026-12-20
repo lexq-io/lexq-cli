@@ -1,3 +1,4 @@
+import type { LosslessNumber } from '@/lib/lossless-json';
 import type { BaselineStatus, ProfileCacheState, ProfilePhase } from './enums';
 
 /**
@@ -37,7 +38,11 @@ export interface BaselineInfo {
 export interface RulePhaseStats {
   phase: RuleProfilePhase;
   stats: PercentileStats;
-  baselineMultiple: number | null;
+  /**
+   * A floating-point ratio. It is a `LosslessNumber` when the engine writes it in a form
+   * JavaScript would not, such as `2.0`, so the table formats it with `Number(x).toFixed()`.
+   */
+  baselineMultiple: number | LosslessNumber | null;
   flagged: boolean;
 }
 

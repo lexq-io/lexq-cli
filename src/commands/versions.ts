@@ -1,6 +1,7 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
+import { parseJson } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import type { PolicyVersionSummary } from '@/types/versions';
@@ -139,7 +140,7 @@ export function registerVersionCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const body = opts.json ? JSON.parse(opts.json) : buildCreateBody(opts);
+        const body = opts.json ? parseJson(opts.json) : buildCreateBody(opts);
 
         const data = await apiRequest<PolicyVersionSummary>(
           'POST',
@@ -188,7 +189,7 @@ export function registerVersionCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const body = opts.json ? JSON.parse(opts.json) : buildUpdateBody(opts);
+        const body = opts.json ? parseJson(opts.json) : buildUpdateBody(opts);
 
         const data = await apiRequest<PolicyVersionSummary>(
           'PUT',

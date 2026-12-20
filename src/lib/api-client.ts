@@ -14,10 +14,23 @@ export class ApiError extends Error {
     public readonly statusCode: number,
     public readonly errorCode: string | null,
     message: string,
+    /**
+     * The `data` of LexQ's error envelope, when it sends one. When a dry run fails because one of
+     * its actions failed, it holds the dry run's `executionTraces` and `decisionTraces`.
+     */
+    public readonly data?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/**
+ * The `data` of an error envelope. A body that is not LexQ's error envelope gives none, even when
+ * it has a `data` field.
+ */
+function errorData(json: Partial<ApiResponse<unknown>> | undefined): unknown {
+  return json?.result === 'ERROR' ? (json.data ?? undefined) : undefined;
 }
 
 type RequestOptions = ApiClientOptions & {
@@ -129,6 +142,7 @@ function assertOk<T>(response: Response, json: ApiResponse<T>): void {
       response.status,
       json.errorCode,
       json.message ?? `Request failed with status ${response.status}`,
+      errorData(json),
     );
   }
 }
@@ -150,6 +164,7 @@ async function refusal(response: Response): Promise<ApiError> {
     response.status,
     json?.errorCode ?? null,
     json?.message ?? `Request failed with status ${response.status}`,
+    errorData(json),
   );
 }
 
@@ -194,7 +209,8 @@ export async function apiRequestWithMeta<T>(
     return { data: undefined as T, meta: null, status: response.status };
   }
 
-  // response.json() would round long decimals; every enveloped response passes through here.
+  // response.json() would rewrite numbers, so an envelope is read with parseJson: here, or in
+  // refusal() when the request was refused.
   const json = parseJson(await response.text()) as ApiResponse<T>;
   assertOk(response, json);
   return { data: json.data, meta: json.meta ?? null, status: response.status };

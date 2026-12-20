@@ -196,7 +196,7 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
     !out.includes('[object Object]') && !out.includes('isLosslessNumber'),
     out,
   );
-  // Ratios stay plain doubles and keep their fixed-decimal formatting.
+  // Ratios keep their fixed-decimal formatting.
   check('table: match rate still formatted to 1 decimal', out.includes('67.8%'), out);
   check('table: change still formatted to 1 decimal', out.includes('+40.0%'), out);
   check('table: rate delta still formatted to 1 decimal', out.includes('+3.1%'), out);
@@ -219,7 +219,7 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   check('overflow: renders the literal with a + prefix', out.includes(`+${OVERFLOW_DELTA}`), out);
 }
 
-// 4. A large ratio is still a plain number, so the table formats it to one decimal.
+// 4. A large ratio written with an exponent is still formatted to one decimal in the table.
 {
   const r = await run('large-ratio', 'table');
   const out = r.stdout ?? '';
