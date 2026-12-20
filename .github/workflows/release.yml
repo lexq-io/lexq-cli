@@ -65,10 +65,9 @@ jobs:
       - name: Exact decimals
         run: pnpm test:decimals
 
-      # The version lives in package.json and is raised in the pull request, where a reviewer
-      # sees it beside the change that justifies it. This step only checks that the tag agrees.
-      # If it does not, npm would publish one version while the release notes name another,
-      # and a published version cannot be taken back.
+      # The version lives in package.json and is raised by a release pull request. This step only
+      # checks that the tag agrees. If it does not, npm would publish one version while the
+      # release notes name another, and a published version cannot be taken back.
       - name: Tag matches package.json
         if: github.ref_type == 'tag'
         run: |
@@ -76,7 +75,7 @@ jobs:
           PKG="$(node -p "require('./package.json').version")"
           if [ "$TAG" != "$PKG" ]; then
             echo "tag v${TAG} does not match package.json ${PKG}" >&2
-            echo "Raise the version in a pull request first, then tag the merge commit." >&2
+            echo "Raise the version in a release pull request first, then tag its merge commit." >&2
             exit 1
           fi
           echo "v${TAG} matches package.json"

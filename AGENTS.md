@@ -176,9 +176,13 @@ The MCP toolset mirrors the CLI command inventory one-to-one.
 
 - CLI commands and MCP tools stay in lock-step — a new command lands with its MCP tool in the same PR, sharing
   the single api-client layer.
-- Releasing is two steps, in this order. Raise `version` in package.json inside the pull request, so a reviewer
-  sees the number beside the change that justifies it. After it merges, push the matching `v<version>` tag — that
-  tag is what publishes. A tag that disagrees with package.json is rejected before anything reaches npm.
+- A pull request other than a release pull request does not change the version in package.json or server.json.
+  Its body says whether the change is a patch, minor or major by the rule below, or that it changes nothing in
+  the published package.
+- Each release has a pull request of its own. It raises the version in package.json and server.json by the
+  largest step (patch, minor or major) that any change merged since the last `v*` tag requires. After it merges,
+  tag the merge commit `v<version>` and push the tag. That tag is what publishes, and a tag that disagrees with
+  package.json is rejected before anything reaches npm.
 - Pick the number by what breaks. A change is breaking when a call that used to work now fails or does something
   else. That includes removing or renaming a tool, command, option or parameter, changing a parameter's type,
   adding a required parameter or making an optional one required, and narrowing the values a parameter accepts.
