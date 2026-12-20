@@ -73,14 +73,15 @@ Returns KPI summary:
   "successCount": 142500,
   "noMatchCount": 5000,
   "failureCount": 2500,
-  "successRate": 0.95,
+  "successRate": 95.0,
   "avgLatencyMs": 8.5
 }
 ```
 
 Use stats to monitor:
 
-- **Success rate** — should be close to 1.0 for well-configured policies
+- **Success rate** — the percentage of executions that ended in `SUCCESS`, from 0 to 100. No-match executions are
+  part of the total, so read a low rate together with the no-match count.
 - **Average latency** — should be single-digit ms under normal load
 - **No-match count** — high values may indicate missing rules or incomplete fact definitions
 

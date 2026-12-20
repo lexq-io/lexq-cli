@@ -154,7 +154,9 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
         options.baselinePolicyVersionId: uuid (optional). The version to compare policyVersionId with: any
           version of its group that hasn't been deleted, drafts included. When omitted, the group's live
           version is used; for the fallbacks, see https://docs.lexq.io/guides/simulation#choosing-the-baseline.
-        options.includeRuleStats: boolean
+        options.includeRuleStats: boolean (default false). When true, ruleStats in the lexq_simulation_status
+          result lists each rule of policyVersionId that was SELECTED in at least one record. Each entry's
+          matchedCount is the number of records in which that rule was SELECTED.
         options.metricConfig: optional. When omitted, the metric is Matched Records, the number of
           records in which at least one rule matched. To sum or average a fact, pass
           { "targetVariable": "<fact>", "aggregationType": ${FACT_AGGREGATIONS.map((t) => `"${t}"`).join(' | ')} }

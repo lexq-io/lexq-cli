@@ -145,7 +145,8 @@ export function registerHistoryCommands(program: Command): void {
       'after',
       dedent`
 
-        Shows total executions, success/no-match/failure counts, success rate, and avg latency.
+        Shows total executions, success/no-match/failure counts, success rate (a percentage from 0 to 100),
+        and avg latency.
 
         Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization
         time zone. At most ${STATS_MAX_WINDOW_DAYS} days per call; a longer range is rejected with AN-039.
