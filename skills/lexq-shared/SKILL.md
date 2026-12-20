@@ -145,8 +145,7 @@ API errors return:
 human-readable explanation and is localized by `Accept-Language`. **Branch on `errorCode`, never
 on `message`.**
 
-When LexQ refuses a call, the command prints the code under `error` on stderr and exits with 1
-(`analytics dataset template` prints `CLI_ERROR` instead, with the HTTP status in `message`):
+When LexQ refuses a call, the command prints the code under `error` on stderr and exits with 1:
 
 ```json
 {

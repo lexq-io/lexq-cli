@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Command } from 'commander';
 import dedent from 'dedent';
-import { apiRequest, readFileText } from '@/lib/api-client';
+import { apiRequest, readFileText, refusal } from '@/lib/api-client';
 import { uploadDataset } from '@/lib/dataset-upload';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
@@ -654,9 +654,7 @@ export function registerAnalyticsCommands(program: Command): void {
           headers: { 'X-API-KEY': apiKey, Accept: '*/*' },
         });
 
-        if (!response.ok) {
-          throw new Error(`Template download failed (${response.status})`);
-        }
+        if (!response.ok) throw await refusal(response);
 
         const text = await readFileText(response, true);
 
