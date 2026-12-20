@@ -6,6 +6,7 @@ import { apiRequest, readFileText, refusal } from '@/lib/api-client';
 import { uploadDataset } from '@/lib/dataset-upload';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
+import { formatCount } from '@/lib/format-count';
 import { parseJson, type LosslessNumber } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
 import { groupLabel, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
@@ -324,10 +325,10 @@ export function registerAnalyticsCommands(program: Command): void {
 
           if (data.summary) {
             console.log(`\n── Summary ──`);
-            console.log(`Records:    ${data.summary.totalRecords.toLocaleString()}`);
-            console.log(`Matched:    ${data.summary.matchedRecords.toLocaleString()}`);
+            console.log(`Records:    ${formatCount(data.summary.totalRecords)}`);
+            console.log(`Matched:    ${formatCount(data.summary.matchedRecords)}`);
             console.log(`Match Rate: ${Number(data.summary.matchRate).toFixed(1)}%`);
-            console.log(`Time:       ${data.summary.executionTimeMs.toLocaleString()}ms`);
+            console.log(`Time:       ${formatCount(data.summary.executionTimeMs)}ms`);
           }
 
           if (data.metricSummary) {
@@ -358,16 +359,16 @@ export function registerAnalyticsCommands(program: Command): void {
             const dist = data.metricSummary.distribution;
             if (dist) {
               console.log(`\n── Distribution ──`);
-              console.log(`Metric Values Changed: ${dist.changedRecords}`);
-              console.log(`Increased:             ${dist.increasedRecords}`);
-              console.log(`Decreased:             ${dist.decreasedRecords}`);
+              console.log(`Metric Values Changed: ${formatCount(dist.changedRecords)}`);
+              console.log(`Increased:             ${formatCount(dist.increasedRecords)}`);
+              console.log(`Decreased:             ${formatCount(dist.decreasedRecords)}`);
               console.log(
                 `Largest +:             ${dist.largestIncrease === null ? '–' : `${signPrefix(dist.largestIncrease)}${String(dist.largestIncrease)}`}`,
               );
               console.log(
                 `Largest -:             ${dist.largestDecrease === null ? '–' : String(dist.largestDecrease)}`,
               );
-              console.log(`Measured:              ${dist.measuredRecords}`);
+              console.log(`Measured:              ${formatCount(dist.measuredRecords)}`);
             }
           }
 
@@ -375,7 +376,7 @@ export function registerAnalyticsCommands(program: Command): void {
             const diff = data.policyImpact.comparison.difference;
             console.log(`\n── Impact ──`);
             console.log(
-              `Matched Δ:  ${diff.matchedCountDelta > 0 ? '+' : ''}${diff.matchedCountDelta}`,
+              `Matched Δ:  ${diff.matchedCountDelta > 0 ? '+' : ''}${formatCount(diff.matchedCountDelta)}`,
             );
             const rateDelta = Number(diff.matchedRateDelta);
             console.log(`Rate Δ:     ${rateDelta > 0 ? '+' : ''}${rateDelta.toFixed(1)}%`);
@@ -390,7 +391,7 @@ export function registerAnalyticsCommands(program: Command): void {
           if (data.decisionChanges) {
             const changes = data.decisionChanges;
             console.log(`\n── Decision Changes ──`);
-            console.log(`Decisions Changed: ${changes.changedRecords.toLocaleString()}`);
+            console.log(`Decisions Changed: ${formatCount(changes.changedRecords)}`);
             if (changes.effects.length === 0) {
               console.log('No effects changed.');
             } else {
@@ -400,7 +401,7 @@ export function registerAnalyticsCommands(program: Command): void {
                   DIRECTION_LABELS[e.direction] ?? e.direction,
                   e.action.type,
                   safeJson(e.action.parameters ?? {}),
-                  e.recordCount.toLocaleString(),
+                  formatCount(e.recordCount),
                 ]),
               );
             }
@@ -414,7 +415,7 @@ export function registerAnalyticsCommands(program: Command): void {
               ['Rule', 'Matched', 'Metric'],
               data.ruleStats.map((r) => [
                 r.ruleName.length > 30 ? r.ruleName.substring(0, 30) + '…' : r.ruleName,
-                r.matchedCount.toLocaleString(),
+                formatCount(r.matchedCount),
                 String(r.metricValue),
               ]),
             );

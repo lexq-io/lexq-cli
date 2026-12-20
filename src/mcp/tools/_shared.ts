@@ -2,6 +2,7 @@ import { apiRequestWithMeta, type ApiClientOptions } from '@/lib/api-client';
 import { loadConfig } from '@/lib/config';
 import { CONSOLE_URL } from '@/lib/console';
 import { errorOutput } from '@/lib/error-output';
+import { formatCount } from '@/lib/format-count';
 import { stringifyJson } from '@/lib/lossless-json';
 import { safeJson, safeLine } from '@/lib/safe-json';
 import { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
@@ -190,8 +191,6 @@ export function paginationParams(page?: number, size?: number): Record<string, s
  * result of up to about 150,000 characters.
  */
 const MAX_EXPORT_CHARS = 100_000;
-
-const formatCount = (count: number): string => count.toLocaleString('en-US');
 
 /** Ends the description of each tool that returns an export. */
 export const EXPORT_LIMIT_NOTE = `An export longer than ${formatCount(MAX_EXPORT_CHARS)} characters is refused.`;
