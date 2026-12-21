@@ -1,13 +1,11 @@
 name: Release
 
-# The tag is the release. AGENTS.md has always said so — "Publish (`v*` tag) before
-# redeploying it" — while this workflow published on every push to main and bumped the patch
-# number itself. The shipped documentation described a process that did not exist.
+# The tag is the release. AGENTS.md describes the release pull request that comes before the tag.
+# This workflow used to publish on pushes to main and bump the patch number itself.
 #
-# Publishing on merge also made every merge a release. A CI-only change spent a version
-# number, and a change that raises the Node floor would have gone out as a patch, which is
-# the one thing semver promises will not happen. npm has no real unpublish, so that promise
-# has to be kept before the merge, not after it.
+# A CI-only change spent a version number, and a change that raises the Node floor would have
+# gone out as a patch, which is the one thing semver promises will not happen. npm has no real
+# unpublish, so that promise has to be kept before a pull request merges, not after it.
 #
 # workflow_dispatch stays as a recovery hatch: if the tag landed but publishing failed, it
 # reruns from package.json. npm rejects a version it already holds, so it cannot double-publish.
