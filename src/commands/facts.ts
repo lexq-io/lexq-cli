@@ -32,6 +32,7 @@ export function registerFactCommands(program: Command): void {
           create           Register a new fact
           update           Update fact metadata
           delete           Remove a fact definition
+          export           Export fact definitions as CSV or JSON
           action-metadata  Show action runtime fact metadata
 
         Every tenant starts with userId and userTags, and with the system facts
@@ -368,8 +369,9 @@ export function registerFactCommands(program: Command): void {
       'after',
       dedent`
 
-        Shows which facts are automatically created by each action type at runtime.
-        Useful for understanding what output variables are available after rule execution.
+        Shows, for each action type, the facts it reads from an execution request. factRequired
+        is true when that request must send the fact, and dynamic is true when an action
+        parameter, named by parameterKey, says which fact it is.
       `,
     )
     .action(async () => {

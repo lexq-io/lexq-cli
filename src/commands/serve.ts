@@ -15,9 +15,9 @@ export function registerServeCommand(program: Command): void {
           $ lexq serve --mcp
 
           Starts a stdio MCP server that exposes the full LexQ toolset for policy management.
-          Used by Claude Desktop, Claude.ai, Cursor, and other MCP-compatible clients.
+          Used by Claude Desktop, Cursor, and other MCP clients that start a local server.
 
-        Claude Desktop config (~/.claude/claude_desktop_config.json):
+        Claude Desktop config (Claude menu in the menu bar > Settings > Developer > Edit Config):
           {
             "mcpServers": {
               "lexq": {
@@ -33,7 +33,7 @@ export function registerServeCommand(program: Command): void {
         console.error(
           'Error: --mcp flag is required.\n' +
             'Usage: lexq serve --mcp\n\n' +
-            'Starts a stdio MCP server for Claude Desktop, Claude.ai, Gemini, etc.',
+            'Starts a stdio MCP server for Claude Desktop, Cursor, and other MCP clients that start a local server.',
         );
         process.exit(1);
       }

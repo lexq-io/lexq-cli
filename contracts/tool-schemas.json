@@ -2271,7 +2271,7 @@
         "readOnlyHint": true,
         "title": "Simulation Status"
       },
-      "description": "Get simulation status and results. Poll until status is COMPLETED or FAILED.",
+      "description": "Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
