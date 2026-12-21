@@ -6,9 +6,9 @@
 // A command and the stdio MCP server show what LexQ returned, without the { result, data }
 // envelope. Numbers keep the text LexQ wrote: 1.50 is not printed as 1.5, 0.0000001 not as
 // 1e-7, and a floating-point value written as 50.0 stays 50.0 in JSON while a table still
-// formats it. A refusal keeps the error envelope's data, such as the traces of a dry run whose
-// action failed. A number typed in --json or in a tool argument that carries JSON as text
-// reaches LexQ as typed.
+// formats it. A refusal puts LexQ's code under errorCode, the name the error envelope gives it,
+// and keeps the envelope's data, such as the traces of a dry run whose action failed. A number
+// typed in --json or in a tool argument that carries JSON as text reaches LexQ as typed.
 //
 // The suite drives the built CLI and `lexq serve --mcp` against a stub HTTP server.
 //
@@ -270,8 +270,8 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   const out = parse(r.stderr);
   check('cli failure: exits 1', r.status === 1, `status ${r.status}`);
   check(
-    'cli failure: error, message and status as before',
-    out?.error === 'ACT-037' && out?.message === ACT_037 && out?.status === 400,
+    'cli failure: errorCode, message and status',
+    out?.errorCode === 'ACT-037' && out?.message === ACT_037 && out?.status === 400,
     r.stderr,
   );
   check(
@@ -290,11 +290,12 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   const r = await cli('analytics', 'dry-run', '--version-id', TOO_LARGE, '--json', `{"facts":${FACTS}}`);
   const out = parse(r.stderr);
   check(
-    'cli refusal: error, message and status',
-    out?.error === 'P-064' && out?.status === 400 && typeof out?.message === 'string',
+    'cli refusal: errorCode, message and status',
+    out?.errorCode === 'P-064' && out?.status === 400 && typeof out?.message === 'string',
     r.stderr,
   );
   check('cli refusal: no data field', out !== undefined && !('data' in out), r.stderr);
+  check('cli refusal: no error field beside errorCode', out !== undefined && !('error' in out), r.stderr);
 }
 
 // An error envelope that arrives with a 2xx status is still a failure, and keeps its data.
@@ -325,8 +326,8 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   const r = await cli('analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', OK);
   const out = parse(r.stderr);
   check(
-    'cli dataset template refusal: error, message and status',
-    r.status === 1 && out?.error === 'P-002' && out?.message === 'Policy version not found.' && out?.status === 404,
+    'cli dataset template refusal: errorCode, message and status',
+    r.status === 1 && out?.errorCode === 'P-002' && out?.message === 'Policy version not found.' && out?.status === 404,
     r.stderr,
   );
 }
@@ -441,8 +442,8 @@ const server1 = await mcp(baseUrl);
   const out = parse(text);
   check('mcp failure: isError', r?.isError === true, JSON.stringify(r));
   check(
-    'mcp failure: error code, message and status',
-    out?.error === 'ACT-037' && out?.message === ACT_037 && out?.status === 400,
+    'mcp failure: errorCode, message and status',
+    out?.errorCode === 'ACT-037' && out?.message === ACT_037 && out?.status === 400,
     text,
   );
   check(
@@ -457,10 +458,11 @@ const server1 = await mcp(baseUrl);
   const r = await server1.call('lexq_dry_run', { versionId: TOO_LARGE, facts: FACTS });
   const out = parse(r?.content?.[0]?.text ?? '');
   check(
-    'mcp refusal: error code and status, no data',
-    r?.isError === true && out?.error === 'P-064' && out?.status === 400 && !('data' in (out ?? {})),
+    'mcp refusal: errorCode and status, no data',
+    r?.isError === true && out?.errorCode === 'P-064' && out?.status === 400 && !('data' in (out ?? {})),
     JSON.stringify(r),
   );
+  check('mcp refusal: no error field beside errorCode', out !== undefined && !('error' in out), JSON.stringify(r));
 }
 
 // 8. The local file upload fails in the same fields: a file it will not read with CLI_ERROR,
@@ -470,7 +472,7 @@ const server1 = await mcp(baseUrl);
   const out = parse(local?.content?.[0]?.text ?? '');
   check(
     'mcp upload, not read: CLI_ERROR with the reason',
-    local?.isError === true && out?.error === 'CLI_ERROR' && String(out?.message).includes('absolute path'),
+    local?.isError === true && out?.errorCode === 'CLI_ERROR' && String(out?.message).includes('absolute path'),
     JSON.stringify(local),
   );
 
@@ -479,8 +481,8 @@ const server1 = await mcp(baseUrl);
   const refusedUpload = await server1.call('lexq_dataset_upload_file', { file });
   const refusal = parse(refusedUpload?.content?.[0]?.text ?? '');
   check(
-    'mcp upload, refused by LexQ: error code and status',
-    refusedUpload?.isError === true && refusal?.error === 'AN-014' && refusal?.status === 400,
+    'mcp upload, refused by LexQ: errorCode and status',
+    refusedUpload?.isError === true && refusal?.errorCode === 'AN-014' && refusal?.status === 400,
     JSON.stringify(refusedUpload),
   );
 }
@@ -494,7 +496,7 @@ server1.stop();
   const out = parse(r?.content?.[0]?.text ?? '');
   check(
     'mcp unreachable: CLI_ERROR with a message and no status',
-    r?.isError === true && out?.error === 'CLI_ERROR' && typeof out?.message === 'string' && !('status' in (out ?? {})),
+    r?.isError === true && out?.errorCode === 'CLI_ERROR' && typeof out?.message === 'string' && !('status' in (out ?? {})),
     JSON.stringify(r),
   );
   server2.stop();

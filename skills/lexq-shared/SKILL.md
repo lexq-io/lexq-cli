@@ -145,11 +145,11 @@ API errors return:
 human-readable explanation and is localized by `Accept-Language`. **Branch on `errorCode`, never
 on `message`.**
 
-When LexQ refuses a call, the command prints the code under `error` on stderr and exits with 1:
+When LexQ refuses a call, the command prints the same `errorCode` on stderr and exits with 1:
 
 ```json
 {
-  "error": "P-002",
+  "errorCode": "P-002",
   "message": "Policy version not found.",
   "status": 404
 }
