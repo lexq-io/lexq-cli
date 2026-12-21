@@ -53,7 +53,7 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
     'lexq_history_stats',
     {
       ...titled('Execution Statistics', READ_ONLY),
-      description: `Get execution KPIs: total executions, success/failure counts, success rate, and average latency. Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization time zone. At most ${STATS_MAX_WINDOW_DAYS} days per call; a longer range is rejected with AN-039. startDate alone runs through today.`,
+      description: `Get execution KPIs: total executions, success/no-match/failure counts, success rate (a percentage from 0 to 100), and average latency. Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization time zone. At most ${STATS_MAX_WINDOW_DAYS} days per call; a longer range is rejected with AN-039. startDate alone runs through today.`,
       inputSchema: z.object({
         groupId: z.string().uuid().optional().describe('Filter by policy group'),
         startDate: z.string().optional().describe(START_DAY),
