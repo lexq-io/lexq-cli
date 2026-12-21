@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Command } from 'commander';
 import dedent from 'dedent';
-import { apiRequest, readFileText, refusal } from '@/lib/api-client';
+import { apiRequest, notAuthenticated, readFileText, refusal } from '@/lib/api-client';
 import { uploadDataset } from '@/lib/dataset-upload';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
@@ -640,9 +640,7 @@ export function registerAnalyticsCommands(program: Command): void {
         const baseUrl = globalOpts.baseUrl ?? config.baseUrl;
         const apiKey = globalOpts.apiKey ?? config.apiKey;
 
-        if (!apiKey) {
-          throw new Error('Not authenticated. Run "lexq auth login" first.');
-        }
+        if (!apiKey) throw notAuthenticated();
 
         const fmt = fileFormat(command);
         const url = new URL(

@@ -26,6 +26,15 @@ export class ApiError extends Error {
 }
 
 /**
+ * The error thrown, before anything is sent, when there is no API key.
+ *
+ * Exported for `auth whoami` and `analytics dataset template`, which look for the key themselves.
+ */
+export function notAuthenticated(): ApiError {
+  return new ApiError(401, 'AUTH', 'Not authenticated. Run "lexq auth login" first.');
+}
+
+/**
  * The `data` of an error envelope. A body that is not LexQ's error envelope gives none, even when
  * it has a `data` field.
  */
@@ -66,9 +75,7 @@ async function doFetch(method: string, path: string, options: RequestOptions): P
   const baseUrl = options.baseUrl ?? config.baseUrl;
   const apiKey = options.apiKey ?? config.apiKey;
 
-  if (!apiKey) {
-    throw new ApiError(401, 'AUTH', 'Not authenticated. Run "lexq auth login" first.');
-  }
+  if (!apiKey) throw notAuthenticated();
 
   const url = new URL(path, baseUrl.endsWith('/') ? baseUrl : baseUrl + '/');
   if (options.params) {
