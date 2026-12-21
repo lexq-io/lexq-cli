@@ -9,7 +9,15 @@ import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import { formatCount } from '@/lib/format-count';
 import { parseJson, type LosslessNumber } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
-import { groupLabel, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import {
+  groupLabel,
+  printDone,
+  printJson,
+  printTable,
+  printError,
+  type OutputFormat,
+} from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import { safeFile, safeJson, safeLine } from '@/lib/safe-json';
 import type {
   DryRunCompareResponse,
@@ -279,7 +287,9 @@ export function registerAnalyticsCommands(program: Command): void {
           verbose: globalOpts.verbose,
           body,
         });
-        console.log(`✓ Simulation started: ${data.simulationId} (${data.status})`);
+        if (globalOpts.format === 'table') {
+          console.log(`✓ Simulation started: ${data.simulationId} (${data.status})`);
+        }
         printJson(data);
       } catch (error) {
         printError(error);
@@ -502,16 +512,7 @@ export function registerAnalyticsCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Cancel simulation ${opts.id}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Cancel simulation ${opts.id}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('DELETE', apiPath`analytics/simulations/${opts.id}`, {
           apiKey: globalOpts.apiKey,
@@ -519,7 +520,7 @@ export function registerAnalyticsCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Simulation ${opts.id} canceled.`);
+        printDone(globalOpts.format, `Simulation ${opts.id} canceled.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -554,6 +555,7 @@ export function registerAnalyticsCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
           output: opts.output,
+          printFormat: globalOpts.format,
         });
       } catch (error) {
         printError(error);
@@ -606,8 +608,10 @@ export function registerAnalyticsCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Dataset uploaded: ${result.path}`);
-        console.log(`  File: ${result.filename} (${result.size} bytes)`);
+        if (globalOpts.format === 'table') {
+          console.log(`✓ Dataset uploaded: ${result.path}`);
+          console.log(`  File: ${result.filename} (${result.size} bytes)`);
+        }
         printJson(result);
       } catch (error) {
         printError(error);
@@ -660,7 +664,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         if (opts.output) {
           writeFileSync(opts.output as string, text, 'utf-8');
-          console.log(`✓ Template saved to ${opts.output}`);
+          printDone(globalOpts.format, `Template saved to ${opts.output}`);
         } else {
           // As with an export: escaped on a terminal, unescaped when piped or redirected.
           console.log(process.stdout.isTTY ? safeFile(text) : text);

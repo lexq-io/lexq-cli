@@ -2,6 +2,8 @@ import { writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import type { Command } from 'commander';
 import { apiRequest, type ApiClientOptions } from '@/lib/api-client';
+import type { OutputFormat } from '@/lib/output';
+import { printDone } from '@/lib/print';
 import { safeFile } from '@/lib/safe-json';
 import { ExportFormat as ExportFormatName } from '@/types/enums';
 
@@ -89,13 +91,19 @@ export function fileFormat(command: Command): ExportFormat {
  * arrives here as text, with any byte-order mark it starts with, and is not re-serialized. A
  * serializer would put a quote before that mark, which tells Excel the file is UTF-8, and would
  * wrap JSON in a second layer of quoting.
+ *
+ * `printFormat` is the root `--format`, which decides how a written file is reported.
  */
 export async function runExport(
   path: string,
   format: ExportFormat,
-  options: ApiClientOptions & { params?: Record<string, string>; output?: string },
+  options: ApiClientOptions & {
+    params?: Record<string, string>;
+    output?: string;
+    printFormat: OutputFormat;
+  },
 ): Promise<void> {
-  const { output, params, ...clientOptions } = options;
+  const { output, params, printFormat, ...clientOptions } = options;
 
   const body = await apiRequest<string>('GET', path, {
     ...clientOptions,
@@ -114,7 +122,7 @@ export async function runExport(
 
   if (output) {
     writeFileSync(output, body, 'utf-8');
-    console.log(`✓ Exported to ${output}`);
+    printDone(printFormat, `Exported to ${output}`);
     return;
   }
 

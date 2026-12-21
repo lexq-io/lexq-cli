@@ -1,10 +1,9 @@
 import { type Command } from 'commander';
-import { createInterface } from 'node:readline/promises';
-import { stdin, stdout } from 'node:process';
 import dedent from 'dedent';
 import { saveConfig, deleteConfig, loadConfig, getConfigPath } from '@/lib/config';
 import { apiRequest, notAuthenticated } from '@/lib/api-client';
-import { printJson, printError } from '@/lib/output';
+import { printDone, printJson, printError } from '@/lib/output';
+import { readLine } from '@/lib/prompt';
 import type { WhoAmIResponse } from '@/types/auth';
 
 export function registerAuthCommands(program: Command): void {
@@ -39,24 +38,25 @@ export function registerAuthCommands(program: Command): void {
         Example:
           $ lexq auth login
           Enter your API Key: lexq_us_****
+          {
+            "message": "API key saved to /Users/you/.lexq/config.json"
+          }
 
-          ✓ API key saved to ~/.lexq/config.json
+        Without a terminal, the key is the first line of stdin:
+          $ lexq auth login < key.txt
       `,
     )
     .action(async () => {
       try {
-        const rl = createInterface({ input: stdin, output: stdout });
-        const apiKey = await rl.question('Enter your API Key: ');
-        rl.close();
+        const format = program.opts().format;
+        const line = await readLine('Enter your API Key: ');
+        if (line === null) throw new Error('No API key was given. Nothing was saved.');
+        const apiKey = line.trim();
+        if (!apiKey) throw new Error('API key cannot be empty.');
 
-        if (!apiKey.trim()) {
-          console.error('API key cannot be empty.');
-          process.exit(1);
-        }
-
-        saveConfig({ apiKey: apiKey.trim() });
-        console.log(`✓ API key saved to ${getConfigPath()}`);
-        console.log('  Run "lexq auth whoami" to verify.');
+        saveConfig({ apiKey });
+        printDone(format, `API key saved to ${getConfigPath()}`);
+        if (format === 'table') console.log('  Run "lexq auth whoami" to verify.');
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -68,8 +68,13 @@ export function registerAuthCommands(program: Command): void {
     .command('logout')
     .description('Remove stored credentials')
     .action(() => {
-      deleteConfig();
-      console.log('✓ Credentials removed.');
+      try {
+        deleteConfig();
+        printDone(program.opts().format, 'Credentials removed.');
+      } catch (error) {
+        printError(error);
+        process.exit(1);
+      }
     });
 
   // ── whoami ──

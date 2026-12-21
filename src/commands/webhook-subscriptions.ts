@@ -3,7 +3,8 @@ import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
-import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import { PlatformEventType, type WebhookPayloadFormat } from '@/types/enums';
 import type {
   WebhookSubscriptionResponse,
@@ -192,16 +193,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Delete webhook subscription ${opts.id}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Delete webhook subscription ${opts.id}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('DELETE', apiPath`webhook-subscriptions/${opts.id}`, {
           apiKey: globalOpts.apiKey,
@@ -209,7 +201,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Webhook subscription ${opts.id} deleted.`);
+        printDone(globalOpts.format, `Webhook subscription ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
         process.exit(1);

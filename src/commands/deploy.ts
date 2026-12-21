@@ -4,6 +4,7 @@ import { apiRequest } from '@/lib/api-client';
 import type { PageResponse, UnregisteredFact } from '@/types/api';
 import {
   groupLabel,
+  printDone,
   printJson,
   printTable,
   printError,
@@ -25,6 +26,7 @@ import { DeploymentType } from '@/types/enums';
 import { SCHEDULE_TICK_MAX_MILLIS } from '@/types/constants';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { apiPath } from '@/lib/api-path';
+import { confirm } from '@/lib/prompt';
 
 export function registerDeployCommands(program: Command): void {
   const deploy = program
@@ -88,7 +90,7 @@ export function registerDeployCommands(program: Command): void {
             body: { memo: opts.memo } satisfies PublishRequest,
           },
         );
-        console.log(`✓ Version ${opts.versionId} published.`);
+        printDone(globalOpts.format, `Version ${opts.versionId} published.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -125,7 +127,7 @@ export function registerDeployCommands(program: Command): void {
           verbose: globalOpts.verbose,
           body: { versionId: opts.versionId, memo: opts.memo } satisfies DeployRequest,
         });
-        console.log(`✓ Version ${opts.versionId} deployed to live.`);
+        printDone(globalOpts.format, `Version ${opts.versionId} deployed to live.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -175,16 +177,7 @@ export function registerDeployCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Rollback group ${opts.groupId}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Rollback group ${opts.groupId}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('POST', apiPath`policy-groups/${opts.groupId}/rollback`, {
           apiKey: globalOpts.apiKey,
@@ -197,7 +190,7 @@ export function registerDeployCommands(program: Command): void {
             expectedCurrentDeploymentId: opts.expectedCurrentDeploymentId,
           } satisfies RollbackRequest,
         });
-        console.log(`✓ Group ${opts.groupId} rolled back.`);
+        printDone(globalOpts.format, `Group ${opts.groupId} rolled back.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -225,16 +218,7 @@ export function registerDeployCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Undeploy group ${opts.groupId}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Undeploy group ${opts.groupId}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('POST', apiPath`policy-groups/${opts.groupId}/undeploy`, {
           apiKey: globalOpts.apiKey,
@@ -243,7 +227,7 @@ export function registerDeployCommands(program: Command): void {
           verbose: globalOpts.verbose,
           body: { memo: opts.memo } satisfies UndeployRequest,
         });
-        console.log(`✓ Group ${opts.groupId} undeployed.`);
+        printDone(globalOpts.format, `Group ${opts.groupId} undeployed.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -485,7 +469,11 @@ export function registerDeployCommands(program: Command): void {
             body: { versionId: opts.versionId, memo: opts.memo } satisfies ScheduleRequest,
           },
         );
-        console.log(`✓ Scheduled v${data.versionNo ?? '?'} for ${data.scheduledFor}.`);
+        if (globalOpts.format === 'table') {
+          console.log(`✓ Scheduled v${data.versionNo ?? '?'} for ${data.scheduledFor}.`);
+        } else {
+          printJson(data);
+        }
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -512,18 +500,10 @@ export function registerDeployCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(
-            `Cancel the pending scheduled deployment for group ${opts.groupId}? [y/N] `,
-          );
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(
+          `Cancel the pending scheduled deployment for group ${opts.groupId}?`,
+          opts.force || globalOpts.dryRun,
+        );
 
         await apiRequest<void>('DELETE', apiPath`policy-groups/${opts.groupId}/schedule`, {
           apiKey: globalOpts.apiKey,
@@ -531,7 +511,7 @@ export function registerDeployCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Scheduled deployment canceled for group ${opts.groupId}.`);
+        printDone(globalOpts.format, `Scheduled deployment canceled for group ${opts.groupId}.`);
       } catch (error) {
         printError(error);
         process.exit(1);

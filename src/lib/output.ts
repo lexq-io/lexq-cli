@@ -25,13 +25,7 @@ export function parseOutputFormat(value: string): OutputFormat {
   );
 }
 
-/**
- * Every command's JSON output. Numbers are printed as they came from the engine, and characters
- * that would drive the terminal are printed as JSON escapes.
- */
-export function printJson(data: unknown): void {
-  console.log(safeBlock(stringifyJson(data, 2) ?? String(data)));
-}
+export { printDone, printJson } from '@/lib/print';
 
 /**
  * Builds the group cell of a history table. Group names only have to be unique among groups

@@ -377,7 +377,7 @@ lexq rules update --group-id <gid> --version-id <vid> --id <ruleId> --json '{
 ### Delete Rule
 
 ```bash
-lexq rules delete --group-id <gid> --version-id <vid> --id <ruleId>
+# Asks for confirmation on a terminal. Without one, pass --force.
 lexq rules delete --group-id <gid> --version-id <vid> --id <ruleId> --force
 ```
 

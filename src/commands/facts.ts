@@ -4,7 +4,8 @@ import { apiRequest, apiRequestWithMeta } from '@/lib/api-client';
 import { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import type { PageResponse, UnregisteredFact } from '@/types/api';
-import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import { isLosslessNumber, parseJson } from '@/lib/lossless-json';
 import type {
   CreateFactRequest,
@@ -296,16 +297,7 @@ export function registerFactCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Delete fact ${opts.id}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Delete fact ${opts.id}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('DELETE', apiPath`schema/facts/${opts.id}`, {
           apiKey: globalOpts.apiKey,
@@ -313,7 +305,7 @@ export function registerFactCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Fact ${opts.id} deleted.`);
+        printDone(globalOpts.format, `Fact ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -353,6 +345,7 @@ export function registerFactCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
           output: opts.output,
+          printFormat: globalOpts.format,
           params: opts.keyword ? { keyword: opts.keyword as string } : undefined,
         });
       } catch (error) {

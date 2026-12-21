@@ -102,6 +102,9 @@ jobs:
       - name: Output escaping
         run: node tests/output-escape.mjs
 
+      - name: Prompts and output
+        run: node tests/prompts-and-output.mjs
+
       - name: Value domain flags
         run: node tests/value-domain.mjs
 

@@ -87,6 +87,11 @@ Every command accepts these flags:
 **Agent best practice:** Leave `--format` at its default, `json`, and parse the output programmatically. Use
 `--format table` only when displaying to humans.
 
+With `--format json`, a command that succeeds prints one JSON document on stdout: the data LexQ returned, or
+`{"message": "..."}` for a change that returns no data, such as a delete or a deploy. Four cases print something
+else: a file that an export or `analytics dataset template` prints when there is no `--output`; the request that
+`--dry-run` shows; `--help` and `--version`; and `lexq serve --mcp`, which speaks MCP on stdout.
+
 `--format` does not change a file. The commands that write one (`facts export`, `analytics simulation export`,
 `replay export`, `analytics dataset template`) choose its format with `--as csv` or `--as json`.
 
@@ -195,8 +200,10 @@ Prefixes you will encounter through the CLI:
 5. **File input via `--file`.** `analytics dry-run`, `dry-run-compare`, `simulation start` accept
    `--file path/to/body.json` as an alternative to `--json`. `analytics dataset upload` requires
    `--file` (CSV or JSON). `simulation export` and `dataset template` write output with `--output`.
-6. **Confirmation prompts.** Destructive operations (delete, cancel, undeploy) prompt for confirmation. Use `--force` to
-   skip in automation.
+6. **Confirmation prompts.** The `delete` and `cancel` commands, `deploy rollback`, `deploy undeploy`,
+   `deploy unschedule`, `groups ab-test stop` and `domain-templates apply` ask for confirmation when stdin and
+   stderr are both terminals. Otherwise, as is usual when an agent or a script runs them, they fail at once with
+   `CLI_ERROR` unless `--force` is passed. With `--dry-run` they send nothing and do not ask.
 
 ## Skill Formatting
 

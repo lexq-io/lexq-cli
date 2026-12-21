@@ -274,6 +274,7 @@ await refused('domain-templates apply with a template that leads to a cancel', [
 await refused('replay cancel with an ID that leads to a clone', [
   'replay',
   'cancel',
+  '--force',
   '--id',
   `../../policy-groups/${GROUP}/versions/${VERSION}/clone?x=`,
 ]);

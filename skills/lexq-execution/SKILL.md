@@ -222,7 +222,7 @@ lexq replay start --version-id <candidateVid> --from 2025-01-01 --to 2025-01-31
 # --max-records caps the sample (hard cap 50k)
 lexq replay get --id <jobId>
 lexq replay list
-lexq replay cancel --id <jobId>
+lexq replay cancel --id <jobId> --force
 
 # Export a finished job
 lexq replay export --id <jobId> --as csv --output blast-radius.csv

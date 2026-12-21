@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import type {
   DomainTemplateSummary,
   DomainTemplatePreviewResponse,
@@ -133,18 +134,10 @@ export function registerDomainTemplateCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(
-            `Apply domain template ${opts.template} to the current tenant? [y/N] `,
-          );
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(
+          `Apply domain template ${opts.template} to the current tenant?`,
+          opts.force || globalOpts.dryRun,
+        );
 
         const body: Record<string, unknown> = {};
         if (opts.name) body.customName = opts.name;

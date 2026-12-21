@@ -6,7 +6,8 @@ import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import type { PageResponse } from '@/types/api';
-import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import type {
   DecisionReplayResponse,
   ReplayJobListItem,
@@ -192,16 +193,27 @@ export function registerReplayCommands(program: Command): void {
     .command('cancel')
     .description('Cancel a PENDING/RUNNING replay job')
     .requiredOption('--id <jobId>', 'Replay job ID')
+    .option('--force', 'Skip confirmation prompt')
+    .addHelpText(
+      'after',
+      dedent`
+
+        Use --force to skip the confirmation prompt.
+      `,
+    )
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest('POST', apiPath`replay/jobs/${opts.id}/cancel`, {
+
+        await confirm(`Cancel replay job ${opts.id}?`, opts.force || globalOpts.dryRun);
+
+        await apiRequest<void>('POST', apiPath`replay/jobs/${opts.id}/cancel`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        printJson(data);
+        printDone(globalOpts.format, `Replay job ${opts.id} canceled.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -240,6 +252,7 @@ export function registerReplayCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
           output: opts.output,
+          printFormat: globalOpts.format,
         });
       } catch (error) {
         printError(error);

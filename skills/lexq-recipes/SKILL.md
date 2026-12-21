@@ -365,7 +365,7 @@ lexq groups get --id <gid>
 # 2. Roll back with the IDs from step 1
 lexq deploy rollback --group-id <gid> --memo "Reverting due to increased error rate" \
   --expected-current-version-id <currentVersionId> \
-  --expected-current-deployment-id <currentDeploymentId>
+  --expected-current-deployment-id <currentDeploymentId> --force
 
 # 3. Verify
 lexq deploy overview
