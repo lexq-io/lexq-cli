@@ -161,12 +161,17 @@ because one of its actions failed, `data` holds the dry run's `executionTraces` 
 `reasonCode: ACTION_ERROR`. `lexq serve --mcp` returns the same fields when LexQ refuses a tool's
 request.
 
+When no API key is passed with `--api-key` or stored by `lexq auth login`, a command that would
+call LexQ (other than `lexq serve --mcp`) sends no request, prints `"errorCode": "AUTH"` with
+`"status": 401` on stderr, and exits with 1. The CLI sets this code itself, so it does not have
+the `<domain>-<number>` form.
+
 Prefixes you will encounter through the CLI:
 
 | Prefix | Domain                | Example cause                                  |
 |--------|-----------------------|------------------------------------------------|
 | `C-`   | Common validation     | Malformed or missing request field             |
-| `A-`   | Auth                  | Invalid or missing API key                     |
+| `A-`   | Auth                  | Invalid API key                                |
 | `P-`   | Policy group/version  | Not found, wrong lifecycle state, already live |
 | `ACT-` | Action parameters     | Missing or invalid action parameter            |
 | `FD-`  | Fact definitions      | Duplicate key, system fact immutable, fact still referenced by rules |

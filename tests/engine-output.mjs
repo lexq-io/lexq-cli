@@ -7,8 +7,9 @@
 // envelope. Numbers keep the text LexQ wrote: 1.50 is not printed as 1.5, 0.0000001 not as
 // 1e-7, and a floating-point value written as 50.0 stays 50.0 in JSON while a table still
 // formats it. A refusal puts LexQ's code under errorCode, the name the error envelope gives it,
-// and keeps the envelope's data, such as the traces of a dry run whose action failed. A number
-// typed in --json or in a tool argument that carries JSON as text reaches LexQ as typed.
+// and keeps the envelope's data, such as the traces of a dry run whose action failed. A command
+// run with no API key sends nothing and prints AUTH with status 401. A number typed in --json or
+// in a tool argument that carries JSON as text reaches LexQ as typed.
 //
 // The suite drives the built CLI and `lexq serve --mcp` against a stub HTTP server.
 //
@@ -173,11 +174,11 @@ const home = mkdtempSync(join(tmpdir(), 'lexq-cli-output-test-'));
 
 // Async on purpose: the stub server runs in this process, so a blocking spawn would
 // deadlock — the child's request could never be answered.
-function cli(...args) {
+function run(args) {
   return new Promise((resolve) => {
     const child = spawn(
       process.execPath,
-      [CLI, '--no-color', '--api-key', 'test-key', '--base-url', baseUrl, ...args],
+      [CLI, '--no-color', ...args],
       { env: { PATH: process.env.PATH, HOME: home }, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     let stdout = '';
@@ -189,6 +190,8 @@ function cli(...args) {
     child.on('close', (status) => resolve({ status, stdout, stderr }));
   });
 }
+
+const cli = (...args) => run(['--api-key', 'test-key', '--base-url', baseUrl, ...args]);
 
 /** `lexq serve --mcp`, spoken to over stdio. */
 async function mcp(partnerBaseUrl) {
@@ -330,6 +333,27 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
     r.status === 1 && out?.errorCode === 'P-002' && out?.message === 'Policy version not found.' && out?.status === 404,
     r.stderr,
   );
+}
+
+// A command run with no API key sends nothing and prints AUTH with status 401. `auth whoami` and
+// `analytics dataset template` look for the key themselves, and print the same error as a command
+// that goes through the API client. HOME holds no stored key.
+{
+  const sentBefore = received.length;
+  for (const [name, args] of [
+    ['groups list', ['groups', 'list']],
+    ['auth whoami', ['auth', 'whoami']],
+    ['dataset template', ['analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', OK]],
+  ]) {
+    const r = await run(['--base-url', baseUrl, ...args]);
+    const out = parse(r.stderr);
+    check(
+      `cli ${name} with no API key: AUTH and status 401`,
+      r.status === 1 && out?.errorCode === 'AUTH' && out?.status === 401,
+      r.stderr,
+    );
+  }
+  check('cli with no API key: sends nothing', received.length === sentBefore, `${received.length - sentBefore} sent`);
 }
 
 // Every --json body goes through the same parser: a value domain keeps its numbers as typed.

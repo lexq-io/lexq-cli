@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import dedent from 'dedent';
 import { saveConfig, deleteConfig, loadConfig, getConfigPath } from '@/lib/config';
-import { apiRequest } from '@/lib/api-client';
+import { apiRequest, notAuthenticated } from '@/lib/api-client';
 import { printJson, printError } from '@/lib/output';
 import type { WhoAmIResponse } from '@/types/auth';
 
@@ -94,10 +94,7 @@ export function registerAuthCommands(program: Command): void {
         const apiKey = (globalOpts.apiKey as string | undefined) ?? config.apiKey;
         const baseUrl = (globalOpts.baseUrl as string | undefined) ?? config.baseUrl;
 
-        if (!apiKey) {
-          console.error('Not authenticated. Run "lexq auth login" first.');
-          process.exit(1);
-        }
+        if (!apiKey) throw notAuthenticated();
 
         const info = await apiRequest<WhoAmIResponse>('GET', 'whoami', {
           apiKey,
