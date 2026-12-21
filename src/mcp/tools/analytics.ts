@@ -21,6 +21,7 @@ import {
   SimulationMetricType,
   SimulationStatus,
 } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 /**
  * The dataset source of an uploaded file. Typed against the generated enum, so a name the server
@@ -79,7 +80,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       const body: Record<string, unknown> = { facts: parseJson(facts) };
       if (contexts !== undefined) body.contexts = parseJson(contexts);
       body.includeDebugInfo = includeDebugInfo;
-      return callApi('POST', `analytics/dry-run/versions/${versionId}`, { body });
+      return callApi('POST', apiPath`analytics/dry-run/versions/${versionId}`, { body });
     },
   );
 
@@ -124,7 +125,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       }),
     },
     async ({ groupId, versionId }) =>
-      callApi('GET', `analytics/groups/${groupId}/versions/${versionId}/requirements`),
+      callApi('GET', apiPath`analytics/groups/${groupId}/versions/${versionId}/requirements`),
   );
 
   // ── Simulation ──
@@ -195,7 +196,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),
     },
-    async ({ simulationId }) => callApi('GET', `analytics/simulations/${simulationId}`),
+    async ({ simulationId }) => callApi('GET', apiPath`analytics/simulations/${simulationId}`),
   );
 
   server.registerTool(
@@ -229,7 +230,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),
     },
-    async ({ simulationId }) => callApi('DELETE', `analytics/simulations/${simulationId}`),
+    async ({ simulationId }) => callApi('DELETE', apiPath`analytics/simulations/${simulationId}`),
   );
 
   server.registerTool(
@@ -244,7 +245,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     },
     async ({ simulationId, format }) =>
       limitExport(
-        await callApi('GET', `analytics/simulations/${simulationId}/export`, {
+        await callApi('GET', apiPath`analytics/simulations/${simulationId}/export`, {
           params: { format },
         }),
         `lexq analytics simulation export --id ${simulationId} --as ${format} --output <file>`,
@@ -325,7 +326,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       }),
     },
     async ({ groupId, versionId, format }) =>
-      callApi('GET', `analytics/groups/${groupId}/versions/${versionId}/dataset-template`, {
+      callApi('GET', apiPath`analytics/groups/${groupId}/versions/${versionId}/dataset-template`, {
         params: { format },
       }),
   );

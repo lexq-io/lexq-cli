@@ -5,6 +5,7 @@ import { READ_ONLY, paginationParams, titled } from './_shared';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { STATS_DEFAULT_WINDOW_DAYS, STATS_MAX_WINDOW_DAYS } from '@/types/constants';
 import { ApiExecutionStatus } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 export function registerHistoryTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
@@ -43,10 +44,10 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
       description:
         'Get full execution detail including requestFacts, requestContexts, resultTraces, and decisionTraces.',
       inputSchema: z.object({
-        traceId: z.string().describe('Trace ID from execution history'),
+        traceId: z.string().uuid().describe('Trace ID from execution history'),
       }),
     },
-    async ({ traceId }) => callApi('GET', `execution/history/${traceId}`),
+    async ({ traceId }) => callApi('GET', apiPath`execution/history/${traceId}`),
   );
 
   server.registerTool(

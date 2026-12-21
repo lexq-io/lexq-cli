@@ -4,6 +4,7 @@ import type { CallApi } from './_shared';
 import { READ_ONLY, DESTRUCTIVE, paginationParams, titled } from './_shared';
 import { PlatformEventType, WebhookPayloadFormat } from '@/types/enums';
 import { withNotes } from '@/lib/enum-notes';
+import { apiPath } from '@/lib/api-path';
 
 const FORMAT_NOTES = {
   GENERIC: 'full JSON',
@@ -49,7 +50,7 @@ export function registerWebhookSubscriptionTools(
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },
-    async ({ id }) => callApi('GET', `webhook-subscriptions/${id}`),
+    async ({ id }) => callApi('GET', apiPath`webhook-subscriptions/${id}`),
   );
 
   const saveSchema = z.object({
@@ -102,7 +103,7 @@ export function registerWebhookSubscriptionTools(
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },
-    async ({ id }) => callApi('DELETE', `webhook-subscriptions/${id}`),
+    async ({ id }) => callApi('DELETE', apiPath`webhook-subscriptions/${id}`),
   );
 
   server.registerTool(
@@ -115,6 +116,6 @@ export function registerWebhookSubscriptionTools(
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },
-    async ({ id }) => callApi('POST', `webhook-subscriptions/${id}/test`),
+    async ({ id }) => callApi('POST', apiPath`webhook-subscriptions/${id}/test`),
   );
 }

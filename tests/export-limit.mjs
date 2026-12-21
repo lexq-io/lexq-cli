@@ -58,7 +58,7 @@ const KEY = 'test-key-0123456789';
 const MARKER = 'export-marker-7c2e';
 const BOM = String.fromCharCode(0xfeff); // byte-order mark
 const SIMULATION_ID = '00000000-0000-4000-8000-000000000001';
-const JOB_ID = 'replay-job-1';
+const JOB_ID = '00000000-0000-4000-8000-000000000002';
 const EXPORT_TOOLS = ['lexq_facts_export', 'lexq_simulation_export', 'lexq_replay_export'];
 
 /** A CSV of exactly `length` characters, with quotes, commas and line breaks. */

@@ -13,6 +13,7 @@ import type {
   ValueDomain,
 } from '@/types/facts';
 import { ValueType } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 export function registerFactCommands(program: Command): void {
   const facts = program
@@ -111,7 +112,7 @@ export function registerFactCommands(program: Command): void {
 
         const data = await apiRequest<UnregisteredFact[]>(
           'GET',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/unregistered-facts`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/unregistered-facts`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -259,7 +260,7 @@ export function registerFactCommands(program: Command): void {
 
         const { data, meta } = await apiRequestWithMeta<FactSchemaResponse>(
           'PUT',
-          `schema/facts/${opts.id}`,
+          apiPath`schema/facts/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -306,7 +307,7 @@ export function registerFactCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `schema/facts/${opts.id}`, {
+        await apiRequest<void>('DELETE', apiPath`schema/facts/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,

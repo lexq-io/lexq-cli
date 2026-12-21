@@ -22,6 +22,7 @@ import {
   RoundingPolicy,
   ValueType,
 } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 // Condition/Action are deeply nested JSON — accept as opaque object via z.record.
 // The engine validates structure. MCP schema describes the shape in descriptions.
@@ -42,7 +43,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId }) =>
-      callApi('GET', `policy-groups/${groupId}/versions/${versionId}/rules`),
+      callApi('GET', apiPath`policy-groups/${groupId}/versions/${versionId}/rules`),
   );
 
   server.registerTool(
@@ -57,7 +58,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, ruleId }) =>
-      callApi('GET', `policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`),
+      callApi('GET', apiPath`policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`),
   );
 
   server.registerTool(
@@ -115,7 +116,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
     async ({ groupId, versionId, rule }) => {
       // `rule` arrives as text, so long decimals are still intact at this point.
       const body: unknown = parseJson(rule);
-      return callApi('POST', `policy-groups/${groupId}/versions/${versionId}/rules`, { body });
+      return callApi('POST', apiPath`policy-groups/${groupId}/versions/${versionId}/rules`, {
+        body,
+      });
     },
   );
 
@@ -137,9 +140,13 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
     },
     async ({ groupId, versionId, ruleId, rule }) => {
       const body: unknown = parseJson(rule);
-      return callApi('PUT', `policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`, {
-        body,
-      });
+      return callApi(
+        'PUT',
+        apiPath`policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`,
+        {
+          body,
+        },
+      );
     },
   );
 
@@ -155,7 +162,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, ruleId }) =>
-      callApi('DELETE', `policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`),
+      callApi('DELETE', apiPath`policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}`),
   );
 
   server.registerTool(
@@ -175,9 +182,13 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
         ruleId,
         priority: index + 1,
       }));
-      return callApi('PATCH', `policy-groups/${groupId}/versions/${versionId}/rules/reorder`, {
-        body: { rules },
-      });
+      return callApi(
+        'PATCH',
+        apiPath`policy-groups/${groupId}/versions/${versionId}/rules/reorder`,
+        {
+          body: { rules },
+        },
+      );
     },
   );
 
@@ -194,8 +205,12 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, ruleId, isEnabled }) =>
-      callApi('PATCH', `policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}/enabled`, {
-        body: { isEnabled },
-      }),
+      callApi(
+        'PATCH',
+        apiPath`policy-groups/${groupId}/versions/${versionId}/rules/${ruleId}/enabled`,
+        {
+          body: { isEnabled },
+        },
+      ),
   );
 }

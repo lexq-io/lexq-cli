@@ -13,6 +13,7 @@ import type {
   ReplayJobSubmitResponse,
 } from '@/types/replay';
 import { WINDOW_END_DAY, WINDOW_START_DAY, utcMinute } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerReplayCommands(program: Command): void {
   const replay = program
@@ -173,7 +174,7 @@ export function registerReplayCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest('GET', `replay/jobs/${opts.id}`, {
+        const data = await apiRequest('GET', apiPath`replay/jobs/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -194,7 +195,7 @@ export function registerReplayCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest('POST', `replay/jobs/${opts.id}/cancel`, {
+        const data = await apiRequest('POST', apiPath`replay/jobs/${opts.id}/cancel`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -233,7 +234,7 @@ export function registerReplayCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        await runExport(`replay/jobs/${opts.id}/export`, fileFormat(command), {
+        await runExport(apiPath`replay/jobs/${opts.id}/export`, fileFormat(command), {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,

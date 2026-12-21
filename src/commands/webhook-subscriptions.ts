@@ -10,6 +10,7 @@ import type {
   WebhookSubscriptionTestResponse,
 } from '@/types/webhook-subscriptions';
 import { withNotes } from '@/lib/enum-notes';
+import { apiPath } from '@/lib/api-path';
 
 const FORMAT_NOTES = {
   GENERIC: 'full JSON',
@@ -94,7 +95,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<WebhookSubscriptionResponse>(
           'GET',
-          `webhook-subscriptions/${opts.id}`,
+          apiPath`webhook-subscriptions/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -202,7 +203,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `webhook-subscriptions/${opts.id}`, {
+        await apiRequest<void>('DELETE', apiPath`webhook-subscriptions/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -241,7 +242,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<WebhookSubscriptionTestResponse>(
           'POST',
-          `webhook-subscriptions/${opts.id}/test`,
+          apiPath`webhook-subscriptions/${opts.id}/test`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

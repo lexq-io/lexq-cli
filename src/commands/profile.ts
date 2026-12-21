@@ -12,6 +12,7 @@ import { PERCENTILE_MIN_N } from '@/lib/percentiles';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { ProfileCacheState } from '@/types/enums';
 import type { ProfileOverview, RuleLatencyDetail } from '@/types/profile';
+import { apiPath } from '@/lib/api-path';
 
 const ms = (nanos: number | null): string => (nanos == null ? '–' : (nanos / 1e6).toFixed(2));
 const msWithUnit = (nanos: number | null): string =>
@@ -76,7 +77,7 @@ export function registerProfileCommands(program: Command): void {
         if (opts.rule) {
           const data = await apiRequest<RuleLatencyDetail>(
             'GET',
-            `policy-groups/${groupId}/profile/rules/${opts.rule}`,
+            apiPath`policy-groups/${groupId}/profile/rules/${opts.rule}`,
             { ...clientOpts, params },
           );
           // Rule detail is nested (distributions + window series) — a flat table
@@ -88,10 +89,14 @@ export function registerProfileCommands(program: Command): void {
           return;
         }
 
-        const data = await apiRequest<ProfileOverview>('GET', `policy-groups/${groupId}/profile`, {
-          ...clientOpts,
-          params,
-        });
+        const data = await apiRequest<ProfileOverview>(
+          'GET',
+          apiPath`policy-groups/${groupId}/profile`,
+          {
+            ...clientOpts,
+            params,
+          },
+        );
 
         if (format !== 'table') {
           printJson(data);

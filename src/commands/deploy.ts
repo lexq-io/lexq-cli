@@ -24,6 +24,7 @@ import type {
 import { DeploymentType } from '@/types/enums';
 import { SCHEDULE_TICK_MAX_MILLIS } from '@/types/constants';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerDeployCommands(program: Command): void {
   const deploy = program
@@ -78,7 +79,7 @@ export function registerDeployCommands(program: Command): void {
         await warnUnregisteredFacts(globalOpts, opts.groupId, opts.versionId);
         await apiRequest<void>(
           'POST',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/publish`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/publish`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -117,7 +118,7 @@ export function registerDeployCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
         await warnUnregisteredFacts(globalOpts, opts.groupId, opts.versionId);
-        await apiRequest<void>('POST', `policy-groups/${opts.groupId}/deploy`, {
+        await apiRequest<void>('POST', apiPath`policy-groups/${opts.groupId}/deploy`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -185,7 +186,7 @@ export function registerDeployCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('POST', `policy-groups/${opts.groupId}/rollback`, {
+        await apiRequest<void>('POST', apiPath`policy-groups/${opts.groupId}/rollback`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -235,7 +236,7 @@ export function registerDeployCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('POST', `policy-groups/${opts.groupId}/undeploy`, {
+        await apiRequest<void>('POST', apiPath`policy-groups/${opts.groupId}/undeploy`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -324,7 +325,7 @@ export function registerDeployCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest<DeploymentDetail>('GET', `deployments/${opts.id}`, {
+        const data = await apiRequest<DeploymentDetail>('GET', apiPath`deployments/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -400,7 +401,7 @@ export function registerDeployCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<unknown[]>(
           'GET',
-          `deployments/groups/${opts.groupId}/deployable-versions`,
+          apiPath`deployments/groups/${opts.groupId}/deployable-versions`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -475,7 +476,7 @@ export function registerDeployCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<DeploymentSchedule>(
           'POST',
-          `policy-groups/${opts.groupId}/schedule`,
+          apiPath`policy-groups/${opts.groupId}/schedule`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -524,7 +525,7 @@ export function registerDeployCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `policy-groups/${opts.groupId}/schedule`, {
+        await apiRequest<void>('DELETE', apiPath`policy-groups/${opts.groupId}/schedule`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -615,7 +616,7 @@ async function warnUnregisteredFacts(
   try {
     const facts = await apiRequest<UnregisteredFact[]>(
       'GET',
-      `policy-groups/${groupId}/versions/${versionId}/unregistered-facts`,
+      apiPath`policy-groups/${groupId}/versions/${versionId}/unregistered-facts`,
       { apiKey: globalOpts.apiKey, baseUrl: globalOpts.baseUrl, verbose: globalOpts.verbose },
     );
     printUnregisteredFactsWarning(facts);

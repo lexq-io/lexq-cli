@@ -22,6 +22,7 @@ import type {
 import { loadConfig } from '@/lib/config';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { SimulationDatasetSource, SimulationDatasetType, SimulationStatus } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 export function registerAnalyticsCommands(program: Command): void {
   const analytics = program
@@ -83,7 +84,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         const data = await apiRequest<DryRunResponse>(
           'POST',
-          `analytics/dry-run/versions/${opts.versionId}`,
+          apiPath`analytics/dry-run/versions/${opts.versionId}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -175,7 +176,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         const data = await apiRequest<RequirementsResponse>(
           'GET',
-          `analytics/groups/${opts.groupId}/versions/${opts.versionId}/requirements`,
+          apiPath`analytics/groups/${opts.groupId}/versions/${opts.versionId}/requirements`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -310,7 +311,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         const data = await apiRequest<SimulationDetailResponse>(
           'GET',
-          `analytics/simulations/${opts.id}`,
+          apiPath`analytics/simulations/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -512,7 +513,7 @@ export function registerAnalyticsCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `analytics/simulations/${opts.id}`, {
+        await apiRequest<void>('DELETE', apiPath`analytics/simulations/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -547,7 +548,7 @@ export function registerAnalyticsCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        await runExport(`analytics/simulations/${opts.id}/export`, fileFormat(command), {
+        await runExport(apiPath`analytics/simulations/${opts.id}/export`, fileFormat(command), {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -644,7 +645,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         const fmt = fileFormat(command);
         const url = new URL(
-          `analytics/groups/${opts.groupId}/versions/${opts.versionId}/dataset-template`,
+          apiPath`analytics/groups/${opts.groupId}/versions/${opts.versionId}/dataset-template`,
           baseUrl.endsWith('/') ? baseUrl : baseUrl + '/',
         );
         url.searchParams.set('format', fmt);

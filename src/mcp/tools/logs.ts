@@ -6,6 +6,7 @@ import { FailureStatus, TaskType } from '@/types/enums';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { FAILURE_LOG_LOOKBACK_DAYS } from '@/types/constants';
 import { FAILURE_LOG_CONSOLE_NOTE } from '@/lib/console';
+import { apiPath } from '@/lib/api-path';
 
 export function registerLogTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
@@ -43,6 +44,6 @@ export function registerLogTools(server: McpServer, callApi: CallApi): void {
         logId: z.string().uuid().describe('Failure log ID'),
       }),
     },
-    async ({ logId }) => callApi('GET', `failure-logs/${logId}`),
+    async ({ logId }) => callApi('GET', apiPath`failure-logs/${logId}`),
   );
 }

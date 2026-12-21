@@ -590,6 +590,7 @@
           },
           "template": {
             "description": "Domain template key to apply (e.g. ECOMMERCE).",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
             "type": "string"
           }
         },
@@ -630,6 +631,7 @@
         "properties": {
           "template": {
             "description": "Domain template key (e.g. ECOMMERCE). Use lexq_domain_templates_list to see the keys.",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
             "type": "string"
           }
         },
@@ -1252,6 +1254,8 @@
         "properties": {
           "traceId": {
             "description": "Trace ID from execution history",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },
@@ -1604,6 +1608,8 @@
         "properties": {
           "traceId": {
             "description": "Trace ID of the execution",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },
@@ -1628,6 +1634,8 @@
         "properties": {
           "jobId": {
             "description": "Replay job ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },
@@ -1692,6 +1700,8 @@
           },
           "jobId": {
             "description": "Replay job ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },
@@ -1789,6 +1799,8 @@
         "properties": {
           "jobId": {
             "description": "Replay job ID from lexq_replay_start",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           }
         },

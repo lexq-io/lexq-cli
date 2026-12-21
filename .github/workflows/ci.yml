@@ -131,3 +131,6 @@ jobs:
 
       - name: Engine output as sent
         run: node tests/engine-output.mjs
+
+      - name: IDs and keys stay in their path segment
+        run: node tests/path-segments.mjs

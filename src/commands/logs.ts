@@ -9,6 +9,7 @@ import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { FAILURE_LOG_LOOKBACK_DAYS } from '@/types/constants';
 import { withNotes } from '@/lib/enum-notes';
 import { FAILURE_LOG_CONSOLE_NOTE } from '@/lib/console';
+import { apiPath } from '@/lib/api-path';
 
 const STATUS_NOTES = {
   PENDING: 'needs attention',
@@ -119,7 +120,7 @@ export function registerLogCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest<FailureLogResponse>('GET', `failure-logs/${opts.id}`, {
+        const data = await apiRequest<FailureLogResponse>('GET', apiPath`failure-logs/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,

@@ -20,6 +20,7 @@ import type {
 } from '@/types/groups';
 import { ConflictResolutionMode, PolicyGroupStatus } from '@/types/enums';
 import { utcMinute } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerGroupCommands(program: Command): void {
   const groups = program
@@ -95,7 +96,7 @@ export function registerGroupCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest<PolicyGroupDetail>('GET', `policy-groups/${opts.id}`, {
+        const data = await apiRequest<PolicyGroupDetail>('GET', apiPath`policy-groups/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -179,7 +180,7 @@ export function registerGroupCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
         const body = parseJson(opts.json) as UpdatePolicyGroupRequest;
-        const data = await apiRequest<PolicyGroupDetail>('PUT', `policy-groups/${opts.id}`, {
+        const data = await apiRequest<PolicyGroupDetail>('PUT', apiPath`policy-groups/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -229,7 +230,7 @@ export function registerGroupCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `policy-groups/${opts.id}`, {
+        await apiRequest<void>('DELETE', apiPath`policy-groups/${opts.id}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,
@@ -341,7 +342,7 @@ export function registerGroupCommands(program: Command): void {
         };
         const data = await apiRequest<PolicyGroupDetail>(
           'POST',
-          `policy-groups/${opts.groupId}/ab-test`,
+          apiPath`policy-groups/${opts.groupId}/ab-test`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -378,12 +379,16 @@ export function registerGroupCommands(program: Command): void {
           }
         }
 
-        const data = await apiRequest<unknown>('DELETE', `policy-groups/${opts.groupId}/ab-test`, {
-          apiKey: globalOpts.apiKey,
-          baseUrl: globalOpts.baseUrl,
-          dryRun: globalOpts.dryRun,
-          verbose: globalOpts.verbose,
-        });
+        const data = await apiRequest<unknown>(
+          'DELETE',
+          apiPath`policy-groups/${opts.groupId}/ab-test`,
+          {
+            apiKey: globalOpts.apiKey,
+            baseUrl: globalOpts.baseUrl,
+            dryRun: globalOpts.dryRun,
+            verbose: globalOpts.verbose,
+          },
+        );
         printJson(data);
       } catch (error) {
         printError(error);
@@ -416,7 +421,7 @@ export function registerGroupCommands(program: Command): void {
         };
         const data = await apiRequest<unknown>(
           'PATCH',
-          `policy-groups/${opts.groupId}/ab-test/traffic-rate`,
+          apiPath`policy-groups/${opts.groupId}/ab-test/traffic-rate`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

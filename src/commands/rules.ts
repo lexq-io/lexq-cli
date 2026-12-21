@@ -17,6 +17,7 @@ import type {
   ReorderRulesRequest,
 } from '@/types/rules';
 import { ConflictResolutionMode, ValueType } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 export function registerRuleCommands(program: Command): void {
   const rules = program
@@ -55,7 +56,7 @@ export function registerRuleCommands(program: Command): void {
 
         const data = await apiRequest<PolicyRuleSummary[]>(
           'GET',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -99,7 +100,7 @@ export function registerRuleCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<PolicyRuleDetail>(
           'GET',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -189,7 +190,7 @@ export function registerRuleCommands(program: Command): void {
         const body = parseJson(opts.json) as CreateRuleRequest;
         const { data, meta } = await apiRequestWithMeta<PolicyRuleDetail>(
           'POST',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -238,7 +239,7 @@ export function registerRuleCommands(program: Command): void {
         const body = parseJson(opts.json) as UpdateRuleRequest;
         const { data, meta } = await apiRequestWithMeta<PolicyRuleDetail>(
           'PUT',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -280,7 +281,7 @@ export function registerRuleCommands(program: Command): void {
 
         await apiRequest<void>(
           'DELETE',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -328,7 +329,7 @@ export function registerRuleCommands(program: Command): void {
 
         await apiRequest<void>(
           'PATCH',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/reorder`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/reorder`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -369,7 +370,7 @@ export function registerRuleCommands(program: Command): void {
 
         await apiRequest<void>(
           'PATCH',
-          `policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}/enabled`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/rules/${opts.id}/enabled`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

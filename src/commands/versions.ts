@@ -7,6 +7,7 @@ import { printJson, printTable, printError, type OutputFormat } from '@/lib/outp
 import type { PolicyVersionSummary } from '@/types/versions';
 import { COMMIT_MESSAGE_MAX_LENGTH } from '@/types/constants';
 import { INSTANT, utcMinute } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerVersionCommands(program: Command): void {
   const versions = program
@@ -50,7 +51,7 @@ export function registerVersionCommands(program: Command): void {
 
         const data = await apiRequest<PageResponse<PolicyVersionSummary>>(
           'GET',
-          `policy-groups/${opts.groupId}/versions`,
+          apiPath`policy-groups/${opts.groupId}/versions`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -94,7 +95,7 @@ export function registerVersionCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<PolicyVersionSummary>(
           'GET',
-          `policy-groups/${opts.groupId}/versions/${opts.id}`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -144,7 +145,7 @@ export function registerVersionCommands(program: Command): void {
 
         const data = await apiRequest<PolicyVersionSummary>(
           'POST',
-          `policy-groups/${opts.groupId}/versions`,
+          apiPath`policy-groups/${opts.groupId}/versions`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -193,7 +194,7 @@ export function registerVersionCommands(program: Command): void {
 
         const data = await apiRequest<PolicyVersionSummary>(
           'PUT',
-          `policy-groups/${opts.groupId}/versions/${opts.id}`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -241,12 +242,16 @@ export function registerVersionCommands(program: Command): void {
           }
         }
 
-        await apiRequest<void>('DELETE', `policy-groups/${opts.groupId}/versions/${opts.id}`, {
-          apiKey: globalOpts.apiKey,
-          baseUrl: globalOpts.baseUrl,
-          dryRun: globalOpts.dryRun,
-          verbose: globalOpts.verbose,
-        });
+        await apiRequest<void>(
+          'DELETE',
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.id}`,
+          {
+            apiKey: globalOpts.apiKey,
+            baseUrl: globalOpts.baseUrl,
+            dryRun: globalOpts.dryRun,
+            verbose: globalOpts.verbose,
+          },
+        );
         console.log(`✓ Version ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
@@ -276,7 +281,7 @@ export function registerVersionCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<PolicyVersionSummary>(
           'POST',
-          `policy-groups/${opts.groupId}/versions/${opts.id}/clone`,
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.id}/clone`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

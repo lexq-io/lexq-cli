@@ -13,6 +13,7 @@ import type { CallApi } from './_shared';
 import { READ_ONLY, titled } from './_shared';
 import { PERCENTILE_MIN_N } from '@/lib/percentiles';
 import { ProfileCacheState } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 /** The relative-threshold rule, surfaced verbatim on every profile tool. */
 const RELATIVE_THRESHOLD = `flagged = p50 ≥ ${SLOW_MULTIPLIER}× median of per-rule p50s within the group; absolute thresholds are intentionally not supported.`;
@@ -61,7 +62,7 @@ export function registerProfileTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, versionId, from, to, cacheState }) =>
-      callApi('GET', `policy-groups/${groupId}/profile`, {
+      callApi('GET', apiPath`policy-groups/${groupId}/profile`, {
         params: profileParams({ versionId, from, to, cacheState }),
       }),
   );
@@ -91,7 +92,7 @@ export function registerProfileTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, ruleId, versionId, from, to }) =>
-      callApi('GET', `policy-groups/${groupId}/profile/rules/${ruleId}`, {
+      callApi('GET', apiPath`policy-groups/${groupId}/profile/rules/${ruleId}`, {
         params: profileParams({ versionId, from, to }),
       }),
   );
