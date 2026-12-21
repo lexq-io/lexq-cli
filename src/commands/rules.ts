@@ -366,6 +366,11 @@ export function registerRuleCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
+        // A value other than true or false would go out as false, so `--enabled TRUE` would
+        // disable the rule.
+        if (opts.enabled !== 'true' && opts.enabled !== 'false') {
+          throw new Error(`--enabled takes true or false, not ${JSON.stringify(opts.enabled)}.`);
+        }
         const isEnabled = opts.enabled === 'true';
 
         await apiRequest<void>(
