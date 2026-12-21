@@ -7,6 +7,8 @@
 // that compared a baseline version. Each effect row carries an action's parameters, which a user
 // wrote into a rule, so they are printed as JSON with these characters escaped: the C0 controls,
 // DEL, the C1 controls, the line and paragraph separators, and the text-direction controls.
+// The execution time and every count in the table that is not a metric value are written with the
+// same thousands separator in every locale.
 //
 // This suite drives the built CLI against a stub HTTP server. The control characters are built
 // with String.fromCharCode so this file holds none of them, and the JSON escapes in the fixtures
@@ -64,7 +66,22 @@ const envelope = (data) => `{"result":"SUCCESS","data":${data},"meta":null,"erro
 // line separator, each written as a JSON escape so the response itself is valid JSON.
 const HOSTILE_VALUE = `gold${jsonEscape(0x1b)}[2J${jsonEscape(0x9b)}31m${jsonEscape(0x202e)}${jsonEscape(0x2028)}end`;
 
-const detail = ({ distribution, decisionChanges }) => envelope(`{
+const SUMMARY = `{
+    "totalRecords": 120,
+    "processedRecords": 120,
+    "errorRecords": 0,
+    "matchedRecords": 81,
+    "executionTimeMs": 482,
+    "matchRate": 67.5
+  }`;
+
+const detail = ({
+  distribution,
+  decisionChanges,
+  summary = SUMMARY,
+  policyImpact = 'null',
+  ruleStats = '[]',
+}) => envelope(`{
   "simulationId": "sim-decisions",
   "policyGroupId": "grp-1",
   "policyGroupName": "Payouts",
@@ -72,14 +89,7 @@ const detail = ({ distribution, decisionChanges }) => envelope(`{
   "baselineVersionName": ${decisionChanges === 'null' ? 'null' : '"v2"'},
   "status": "COMPLETED",
   "progress": 100,
-  "summary": {
-    "totalRecords": 120,
-    "processedRecords": 120,
-    "errorRecords": 0,
-    "matchedRecords": 81,
-    "executionTimeMs": 482,
-    "matchRate": 67.5
-  },
+  "summary": ${summary},
   "metricSummary": {
     "targetVariable": "payout_amount",
     "aggregationType": "SUM",
@@ -89,9 +99,9 @@ const detail = ({ distribution, decisionChanges }) => envelope(`{
     "deltaPercentage": 40.0,
     "distribution": ${distribution}
   },
-  "policyImpact": null,
+  "policyImpact": ${policyImpact},
   "decisionChanges": ${decisionChanges},
-  "ruleStats": [],
+  "ruleStats": ${ruleStats},
   "sampleErrors": [],
   "note": null,
   "createdAt": "2026-01-05T10:00:00Z",
@@ -129,8 +139,50 @@ const CHANGES = `{
   ]
 }`;
 
+// The execution time and every count in the table that is not a metric value have four or more
+// digits, so each one shows its thousands separator.
+const LARGE_COUNTS = {
+  summary: `{
+    "totalRecords": 12345,
+    "processedRecords": 12345,
+    "errorRecords": 0,
+    "matchedRecords": 10234,
+    "executionTimeMs": 4821,
+    "matchRate": 82.9
+  }`,
+  distribution: `{
+    "changedRecords": 5210,
+    "increasedRecords": 4100,
+    "decreasedRecords": 1110,
+    "largestIncrease": 9,
+    "largestDecrease": -3,
+    "measuredRecords": 5002
+  }`,
+  policyImpact: `{
+    "policyVersionId": "ver-3",
+    "comparison": {
+      "baselineVersionId": "ver-2",
+      "difference": { "matchedCountDelta": -1234, "matchedRateDelta": -10.5, "metricValueDelta": 40 }
+    }
+  }`,
+  decisionChanges: `{
+    "changedRecords": 3700,
+    "effects": [
+      {
+        "action": { "type": "SET_FACT", "parameters": { "targetVar": "tier", "value": "gold" } },
+        "direction": "ADDED",
+        "recordCount": 3456
+      }
+    ]
+  }`,
+  ruleStats: `[
+    { "ruleId": "rule-1", "ruleName": "VIP Payout", "matchedCount": 2468, "metricValue": 100 }
+  ]`,
+};
+
 const FIXTURES = {
   'with-changes': detail({ distribution: DISTRIBUTION, decisionChanges: CHANGES }),
+  'large-counts': detail(LARGE_COUNTS),
   'no-effects': detail({
     distribution: DISTRIBUTION,
     decisionChanges: '{ "changedRecords": 0, "effects": [] }',
@@ -158,13 +210,13 @@ const baseUrl = `http://127.0.0.1:${port}/`;
 
 // Async on purpose: the stub server runs in this process, so a blocking spawn would
 // deadlock — the child's request could never be answered.
-function run(id, format) {
+function run(id, format, env = process.env) {
   return new Promise((resolve) => {
     const child = spawn(
       process.execPath,
       [CLI, '--format', format, '--api-key', 'test-key', '--base-url', baseUrl,
        'analytics', 'simulation', 'status', '--id', id],
-      { stdio: ['ignore', 'pipe', 'pipe'] },
+      { stdio: ['ignore', 'pipe', 'pipe'], env },
     );
     let stdout = '';
     let stderr = '';
@@ -173,6 +225,22 @@ function run(id, format) {
     child.stdout.on('data', (c) => (stdout += c));
     child.stderr.on('data', (c) => (stderr += c));
     child.on('close', (status) => resolve({ status, stdout, stderr }));
+  });
+}
+
+// Returns the default locale of a Node process started with `env`. The test checks that it is German,
+// where a count written in the machine's locale differs from one written for en-US.
+function childLocale(env) {
+  return new Promise((resolve) => {
+    const child = spawn(
+      process.execPath,
+      ['--input-type=module', '-e', 'console.log(new Intl.NumberFormat().resolvedOptions().locale)'],
+      { stdio: ['ignore', 'pipe', 'ignore'], env },
+    );
+    let stdout = '';
+    child.stdout.setEncoding('utf-8');
+    child.stdout.on('data', (c) => (stdout += c));
+    child.on('close', () => resolve(stdout.trim()));
   });
 }
 
@@ -247,6 +315,33 @@ console.log(`\n  stub: ${baseUrl}\n`);
   check('json: exits 0', r.status === 0, `status ${r.status} — ${r.stderr?.trim()}`);
   check('json: decisionChanges is in the output', out.includes('"decisionChanges"'), out);
   check('json: the long decimal round-trips', out.includes(LONG_OPERAND), out);
+}
+
+// 6. The execution time and every count that is not a metric value are written with the same
+//    thousands separator whatever the machine's locale is.
+{
+  const german = { ...process.env, LANG: 'de_DE.UTF-8', LC_ALL: 'de_DE.UTF-8' };
+  const locale = await childLocale(german);
+  check('locale: the child runs in German', locale === 'de-DE', `locale ${locale}`);
+  const r = await run('large-counts', 'table', german);
+  const out = r.stdout ?? '';
+  check('locale: exits 0', r.status === 0, `status ${r.status} — ${r.stderr?.trim()}`);
+  for (const line of [
+    'Records:    12,345',
+    'Matched:    10,234',
+    'Time:       4,821ms',
+    'Metric Values Changed: 5,210',
+    'Increased:             4,100',
+    'Decreased:             1,110',
+    'Measured:              5,002',
+    'Matched Δ:  -1,234',
+    'Decisions Changed: 3,700',
+  ]) {
+    check(`locale: prints "${line}"`, out.includes(line), out);
+  }
+  check('locale: the effect row prints 3,456 records', out.includes('3,456'), out);
+  check('locale: the rule stat prints 2,468 matches', out.includes('2,468'), out);
+  check('locale: no count is written with a dot', !/\d\.\d{3}(?!\d)/.test(out), out);
 }
 
 server.close();
