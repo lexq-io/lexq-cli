@@ -309,7 +309,7 @@ console.log(`\n  stub: ${baseUrl}\n`);
   check('error: no raw control or direction character', rawIn(r.stderr).length === 0, rawIn(r.stderr).join(', '));
   check(
     'error: the code and message read back unchanged',
-    parsed?.error === 'P-002' && parsed?.message === REFUSAL_MESSAGE,
+    parsed?.errorCode === 'P-002' && parsed?.message === REFUSAL_MESSAGE,
     shown(r.stderr),
   );
 }

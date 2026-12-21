@@ -610,7 +610,7 @@ function runCli(args) {
   check(
     "the CLI reports the engine's error code, message and status",
     run.code === 1 &&
-      run.stderr.includes('"error": "TEST-400"') &&
+      run.stderr.includes('"errorCode": "TEST-400"') &&
       run.stderr.includes('refused by the test engine') &&
       run.stderr.includes('"status": 400'),
     `code=${run.code} err=${run.stderr.slice(0, 300)}`,
