@@ -53,6 +53,7 @@
     "test:dry-run-contexts": "pnpm build && node tests/dry-run-contexts.mjs",
     "test:tool-result": "pnpm build && node tests/tool-result.mjs",
     "test:webhook-secret": "pnpm build && node tests/webhook-secret.mjs",
+    "test:query-params": "pnpm build && node tests/query-params.mjs",
     "test:engine-output": "pnpm build && node tests/engine-output.mjs",
     "test:path-segments": "pnpm build && node tests/path-segments.mjs",
     "prepublishOnly": "pnpm build",

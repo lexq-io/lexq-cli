@@ -28,7 +28,8 @@ export function registerLogTools(server: McpServer, callApi: CallApi): void {
       const params: Record<string, string> = paginationParams(page, size);
       if (taskType) params.taskType = taskType;
       if (status) params.status = status;
-      if (keyword) params.keyword = keyword;
+      // LexQ reads the search text as searchKeyword, as `lexq logs list --keyword` sends it.
+      if (keyword) params.searchKeyword = keyword;
       if (startDate) params.startDate = startDate;
       if (endDate) params.endDate = endDate;
       return callApi('GET', 'failure-logs', { params });
