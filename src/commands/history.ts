@@ -11,6 +11,7 @@ import type {
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { STATS_DEFAULT_WINDOW_DAYS, STATS_MAX_WINDOW_DAYS } from '@/types/constants';
 import { ApiExecutionStatus } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 export function registerHistoryCommands(program: Command): void {
   const history = program
@@ -119,7 +120,7 @@ export function registerHistoryCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<ExecutionHistoryDetail>(
           'GET',
-          `execution/history/${opts.id}`,
+          apiPath`execution/history/${opts.id}`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

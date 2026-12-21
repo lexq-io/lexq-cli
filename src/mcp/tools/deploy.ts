@@ -6,6 +6,7 @@ import { READ_ONLY, DESTRUCTIVE, paginationParams, titled } from './_shared';
 import { MAX_SNAPSHOT_BYTES } from '@/types/constants';
 import { DeploymentScheduleStatus, DeploymentType } from '@/types/enums';
 import { END_DAY, START_DAY } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerDeployTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
@@ -20,7 +21,9 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, memo }) =>
-      callApi('POST', `policy-groups/${groupId}/versions/${versionId}/publish`, { body: { memo } }),
+      callApi('POST', apiPath`policy-groups/${groupId}/versions/${versionId}/publish`, {
+        body: { memo },
+      }),
   );
 
   server.registerTool(
@@ -36,7 +39,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, memo }) =>
-      callApi('POST', `policy-groups/${groupId}/deploy`, {
+      callApi('POST', apiPath`policy-groups/${groupId}/deploy`, {
         body: { versionId, memo },
       }),
   );
@@ -64,7 +67,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, expectedCurrentVersionId, expectedCurrentDeploymentId, memo }) =>
-      callApi('POST', `policy-groups/${groupId}/rollback`, {
+      callApi('POST', apiPath`policy-groups/${groupId}/rollback`, {
         body: { memo, expectedCurrentVersionId, expectedCurrentDeploymentId },
       }),
   );
@@ -81,7 +84,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, memo }) =>
-      callApi('POST', `policy-groups/${groupId}/undeploy`, {
+      callApi('POST', apiPath`policy-groups/${groupId}/undeploy`, {
         body: { memo },
       }),
   );
@@ -102,7 +105,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId, memo }) =>
-      callApi('POST', `policy-groups/${groupId}/schedule`, {
+      callApi('POST', apiPath`policy-groups/${groupId}/schedule`, {
         body: { versionId, memo },
       }),
   );
@@ -117,7 +120,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
-    async ({ groupId }) => callApi('DELETE', `policy-groups/${groupId}/schedule`),
+    async ({ groupId }) => callApi('DELETE', apiPath`policy-groups/${groupId}/schedule`),
   );
 
   server.registerTool(
@@ -171,7 +174,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
         deploymentId: z.string().uuid().describe('Deployment ID'),
       }),
     },
-    async ({ deploymentId }) => callApi('GET', `deployments/${deploymentId}`),
+    async ({ deploymentId }) => callApi('GET', apiPath`deployments/${deploymentId}`),
   );
 
   server.registerTool(
@@ -195,7 +198,8 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
-    async ({ groupId }) => callApi('GET', `deployments/groups/${groupId}/deployable-versions`),
+    async ({ groupId }) =>
+      callApi('GET', apiPath`deployments/groups/${groupId}/deployable-versions`),
   );
 
   server.registerTool(

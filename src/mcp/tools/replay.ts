@@ -14,6 +14,7 @@ import {
 } from './_shared';
 import { EXPORT_FORMATS } from '@/lib/export';
 import { WINDOW_END_DAY, WINDOW_START_DAY } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerReplayTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
@@ -60,10 +61,10 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       ...titled('Get Replay Job Status', READ_ONLY),
       description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary and changedSamples; FAILED carries errorMessage. capped=true means the window exceeded the sample cap and only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
       inputSchema: z.object({
-        jobId: z.string().describe('Replay job ID from lexq_replay_start'),
+        jobId: z.string().uuid().describe('Replay job ID from lexq_replay_start'),
       }),
     },
-    async ({ jobId }) => callApi('GET', `replay/jobs/${jobId}`),
+    async ({ jobId }) => callApi('GET', apiPath`replay/jobs/${jobId}`),
   );
 
   server.registerTool(
@@ -88,10 +89,10 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       description:
         'Cancel a PENDING or RUNNING window replay job. Other states are rejected. VIEWER role cannot cancel.',
       inputSchema: z.object({
-        jobId: z.string().describe('Replay job ID'),
+        jobId: z.string().uuid().describe('Replay job ID'),
       }),
     },
-    async ({ jobId }) => callApi('POST', `replay/jobs/${jobId}/cancel`),
+    async ({ jobId }) => callApi('POST', apiPath`replay/jobs/${jobId}/cancel`),
   );
 
   server.registerTool(
@@ -100,13 +101,13 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       ...titled('Export Replay Result', READ_ONLY),
       description: `Export a COMPLETED window replay job; a job that has not completed is rejected. The two formats carry different things: CSV holds the effect blast radius, whose columns are fixed; JSON holds the changed samples and action parameters, which nest and whose keys differ per tenant. JSON is not a superset of CSV. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: z.object({
-        jobId: z.string().describe('Replay job ID'),
+        jobId: z.string().uuid().describe('Replay job ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
       }),
     },
     async ({ jobId, format }) =>
       limitExport(
-        await callApi('GET', `replay/jobs/${jobId}/export`, { params: { format } }),
+        await callApi('GET', apiPath`replay/jobs/${jobId}/export`, { params: { format } }),
         `lexq replay export --id ${jobId} --as ${format} --output <file>`,
       ),
   );

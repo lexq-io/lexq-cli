@@ -4,6 +4,7 @@ import type { CallApi } from './_shared';
 import { READ_ONLY, ADDITIVE, DESTRUCTIVE, paginationParams, titled } from './_shared';
 import { MAX_DRAFT_VERSIONS_PER_GROUP, MAX_RULES_PER_VERSION } from '@/types/constants';
 import { INSTANT } from '@/lib/dates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerVersionTools(server: McpServer, callApi: CallApi): void {
   server.registerTool(
@@ -18,7 +19,7 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, page, size }) =>
-      callApi('GET', `policy-groups/${groupId}/versions`, {
+      callApi('GET', apiPath`policy-groups/${groupId}/versions`, {
         params: paginationParams(page, size),
       }),
   );
@@ -34,7 +35,7 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, versionId }) =>
-      callApi('GET', `policy-groups/${groupId}/versions/${versionId}`),
+      callApi('GET', apiPath`policy-groups/${groupId}/versions/${versionId}`),
   );
 
   server.registerTool(
@@ -49,7 +50,8 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
         effectiveTo: z.string().optional().describe(`Effective end, ${INSTANT}`),
       }),
     },
-    async ({ groupId, ...body }) => callApi('POST', `policy-groups/${groupId}/versions`, { body }),
+    async ({ groupId, ...body }) =>
+      callApi('POST', apiPath`policy-groups/${groupId}/versions`, { body }),
   );
 
   server.registerTool(
@@ -83,7 +85,7 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, versionId, ...body }) =>
-      callApi('PUT', `policy-groups/${groupId}/versions/${versionId}`, { body }),
+      callApi('PUT', apiPath`policy-groups/${groupId}/versions/${versionId}`, { body }),
   );
 
   server.registerTool(
@@ -98,7 +100,7 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, versionId }) =>
-      callApi('DELETE', `policy-groups/${groupId}/versions/${versionId}`),
+      callApi('DELETE', apiPath`policy-groups/${groupId}/versions/${versionId}`),
   );
 
   server.registerTool(
@@ -112,7 +114,7 @@ export function registerVersionTools(server: McpServer, callApi: CallApi): void 
       }),
     },
     async ({ groupId, versionId }) => {
-      return callApi('POST', `policy-groups/${groupId}/versions/${versionId}/clone`, {
+      return callApi('POST', apiPath`policy-groups/${groupId}/versions/${versionId}/clone`, {
         body: {},
       });
     },

@@ -6,6 +6,7 @@ import { printJson, printTable, printError, type OutputFormat } from '@/lib/outp
 import type { RevealAuditItem } from '@/types/provenance';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { LineageUnavailableReason } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 /**
  * PII reveal itself is console-only by contract, so there is no reveal subcommand here.
@@ -38,7 +39,7 @@ export function registerProvenanceCommands(program: Command): void {
     .action(async (opts) => {
       try {
         const globalOpts = program.opts();
-        const data = await apiRequest('GET', `provenance/${opts.traceId}`, {
+        const data = await apiRequest('GET', apiPath`provenance/${opts.traceId}`, {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
           dryRun: globalOpts.dryRun,

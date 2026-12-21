@@ -13,6 +13,7 @@ import {
   MIN_TRAFFIC_RATE,
   PURGE_AFTER_DAYS,
 } from '@/types/constants';
+import { apiPath } from '@/lib/api-path';
 
 export function registerGroupTools(server: McpServer, callApi: CallApi): void {
   // ── CRUD ──
@@ -38,7 +39,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
-    async ({ groupId }) => callApi('GET', `policy-groups/${groupId}`),
+    async ({ groupId }) => callApi('GET', apiPath`policy-groups/${groupId}`),
   );
 
   server.registerTool(
@@ -131,7 +132,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
           ),
       }),
     },
-    async ({ groupId, ...body }) => callApi('PUT', `policy-groups/${groupId}`, { body }),
+    async ({ groupId, ...body }) => callApi('PUT', apiPath`policy-groups/${groupId}`, { body }),
   );
 
   server.registerTool(
@@ -143,7 +144,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
-    async ({ groupId }) => callApi('DELETE', `policy-groups/${groupId}`),
+    async ({ groupId }) => callApi('DELETE', apiPath`policy-groups/${groupId}`),
   );
 
   server.registerTool(
@@ -199,7 +200,8 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
           ),
       }),
     },
-    async ({ groupId, ...body }) => callApi('POST', `policy-groups/${groupId}/ab-test`, { body }),
+    async ({ groupId, ...body }) =>
+      callApi('POST', apiPath`policy-groups/${groupId}/ab-test`, { body }),
   );
 
   server.registerTool(
@@ -212,7 +214,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
-    async ({ groupId }) => callApi('DELETE', `policy-groups/${groupId}/ab-test`),
+    async ({ groupId }) => callApi('DELETE', apiPath`policy-groups/${groupId}/ab-test`),
   );
 
   server.registerTool(
@@ -233,6 +235,6 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, ...body }) =>
-      callApi('PATCH', `policy-groups/${groupId}/ab-test/traffic-rate`, { body }),
+      callApi('PATCH', apiPath`policy-groups/${groupId}/ab-test/traffic-rate`, { body }),
   );
 }

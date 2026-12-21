@@ -5,6 +5,7 @@ import { READ_ONLY, paginationParams, titled } from './_shared';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { withNotes } from '@/lib/enum-notes';
 import type { LineageUnavailableReason } from '@/types/enums';
+import { apiPath } from '@/lib/api-path';
 
 const UNAVAILABLE_REASON_NOTES = {
   COMPOSITE_EXECUTION:
@@ -29,10 +30,10 @@ export function registerProvenanceTools(server: McpServer, callApi: CallApi): vo
       ...titled('Get Decision Provenance', READ_ONLY),
       description: `Get the lineage of a single decision: what was decided, deterministic why per rule, input facts (PII facts are masked as •••••• with maskedKeys listing them — values are revealable only in the console, audited), the authored/published/deployed responsibility chain, and the rule snapshot fingerprint. lineage.unavailableReason is null when all three layers (authored, published, deployed) are present. Otherwise it says why one or more layers are null: ${withNotes(UNAVAILABLE_REASON_NOTES).join('; ')}.`,
       inputSchema: z.object({
-        traceId: z.string().describe('Trace ID of the execution'),
+        traceId: z.string().uuid().describe('Trace ID of the execution'),
       }),
     },
-    async ({ traceId }) => callApi('GET', `provenance/${traceId}`),
+    async ({ traceId }) => callApi('GET', apiPath`provenance/${traceId}`),
   );
 
   server.registerTool(

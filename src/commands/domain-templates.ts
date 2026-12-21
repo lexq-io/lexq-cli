@@ -7,6 +7,7 @@ import type {
   DomainTemplatePreviewResponse,
   ApplyDomainTemplateResponse,
 } from '@/types/domain-templates';
+import { apiPath } from '@/lib/api-path';
 
 export function registerDomainTemplateCommands(program: Command): void {
   const templates = program
@@ -89,7 +90,7 @@ export function registerDomainTemplateCommands(program: Command): void {
         const globalOpts = program.opts();
         const data = await apiRequest<DomainTemplatePreviewResponse>(
           'GET',
-          `domain-templates/${opts.template}/preview`,
+          apiPath`domain-templates/${opts.template}/preview`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,
@@ -150,7 +151,7 @@ export function registerDomainTemplateCommands(program: Command): void {
 
         const data = await apiRequest<ApplyDomainTemplateResponse>(
           'POST',
-          `domain-templates/${opts.template}/apply`,
+          apiPath`domain-templates/${opts.template}/apply`,
           {
             apiKey: globalOpts.apiKey,
             baseUrl: globalOpts.baseUrl,

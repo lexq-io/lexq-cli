@@ -13,6 +13,7 @@ import {
 import { FACT_KEY_PATTERN } from '@/types/facts';
 import { ValueType } from '@/types/enums';
 import { EXPORT_FORMATS } from '@/lib/export';
+import { apiPath } from '@/lib/api-path';
 
 /** Generated from the engine contract manifest. A literal here would drift. */
 const VALUE_TYPES = ValueType;
@@ -118,7 +119,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
           ),
       }),
     },
-    async ({ factId, ...body }) => callApi('PUT', `schema/facts/${factId}`, { body }),
+    async ({ factId, ...body }) => callApi('PUT', apiPath`schema/facts/${factId}`, { body }),
   );
 
   server.registerTool(
@@ -131,7 +132,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
         factId: z.string().uuid().describe('Fact definition ID'),
       }),
     },
-    async ({ factId }) => callApi('DELETE', `schema/facts/${factId}`),
+    async ({ factId }) => callApi('DELETE', apiPath`schema/facts/${factId}`),
   );
 
   server.registerTool(
@@ -157,7 +158,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       }),
     },
     async ({ groupId, versionId }) =>
-      callApi('GET', `policy-groups/${groupId}/versions/${versionId}/unregistered-facts`),
+      callApi('GET', apiPath`policy-groups/${groupId}/versions/${versionId}/unregistered-facts`),
   );
 
   server.registerTool(
