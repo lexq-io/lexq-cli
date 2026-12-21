@@ -96,11 +96,11 @@
     "@eslint/js": "^9.20.0",
     "@modelcontextprotocol/client": "^2.3.1",
     "@types/node": "^22.12.0",
-    "eslint": "^10.2.0",
+    "eslint": "^10.17.0",
     "knip": "^6.29.0",
     "prettier": "^3.9.6",
     "tsup": "^8.5.1",
     "typescript": "^5.7.0",
-    "typescript-eslint": "^8.24.0"
+    "typescript-eslint": "^8.76.0"
   }
 }
