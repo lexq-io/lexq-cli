@@ -32,6 +32,7 @@ export function registerReplayCommands(program: Command): void {
           list      List replay job history
           get       Poll a job's status, summary, and changed samples
           cancel    Cancel a PENDING/RUNNING job
+          export    Export the result of a completed job
 
         A replay sends no webhook, notification, or event: rule actions produce no outward effects.
       `,

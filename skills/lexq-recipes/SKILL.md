@@ -173,7 +173,7 @@ lexq analytics dry-run --version-id <vid> --debug --json '{
 # Current live version is v1 with 10% discount.
 
 # 1. Clone the live version to create a new DRAFT
-lexq versions clone --group-id <gid> --version-id <v1id>
+lexq versions clone --group-id <gid> --id <v1id>
 # → Save the new version ID (v2)
 
 # 2. Update the discount rule in v2
@@ -413,7 +413,7 @@ a log when the underlying problem was fixed and ignores it when it does not need
 
 ```bash
 # 1. Clone the current live version
-lexq versions clone --group-id <gid> --version-id <currentLiveVersionId>
+lexq versions clone --group-id <gid> --id <currentLiveVersionId>
 # → new DRAFT version ID
 
 # 2. Delete unwanted rules from the clone

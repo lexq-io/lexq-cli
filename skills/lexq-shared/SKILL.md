@@ -97,28 +97,28 @@ else: a file that an export or `analytics dataset template` prints when there is
 
 ## Command Groups
 
-| Group                   | Commands                                                                                                                   | Description                     |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------------|---------------------------------|
-| `auth`                  | `login`, `logout`, `whoami`                                                                                                | Authentication                  |
-| `status`                | (root)                                                                                                                     | API health check                |
-| `groups`                | `list`, `get`, `create`, `update`, `delete`, `reorder` + `ab-test start\|stop\|adjust`                                     | Policy group CRUD + A/B testing |
-| `versions`              | `list`, `get`, `create`, `update`, `delete`, `clone`                                                                       | Version CRUD                    |
-| `rules`                 | `list`, `get`, `create`, `update`, `delete`, `reorder`, `toggle`                                                           | Rule CRUD                       |
-| `facts`                 | `list`, `create`, `update`, `delete`                                                                                       | Fact definition CRUD            |
-| `domain-templates`      | `list`, `preview`, `apply`                                                                                                 | Industry starter packs          |
-| `deploy`                | `publish`, `live`, `rollback`, `undeploy`, `history`, `detail`, `overview`, `schedule`, `unschedule`, `schedules`          | Deployment lifecycle            |
-| `analytics`             | `dry-run`, `dry-run-compare`, `requirements`, `simulation start\|status\|list\|cancel\|export`, `dataset upload\|template` | Testing & analysis              |
-| `profile`               | (root, takes `<groupId>`)                                                                                                  | Per-rule latency profile        |
-| `history`               | `list`, `get`, `stats`                                                                                                     | Execution history               |
-| `replay`                | `decision`, `start`, `list`, `get`, `cancel`                                                                               | Decision replay                 |
-| `provenance`            | `get`, `reveal-audits`                                                                                                     | Decision provenance + PII audit |
-| `logs`                  | `list`, `get`                                                                                                              | Failure logs (read-only)        |
-| `webhook-subscriptions` | `list`, `get`, `save`, `delete`, `test`                                                                                    | Platform event webhooks         |
-| `serve`                 | `--mcp`                                                                                                                    | MCP server over stdio           |
+| Group                   | Commands                                                                                                                                | Description                     |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------|
+| `auth`                  | `login`, `logout`, `whoami`                                                                                                             | Authentication                  |
+| `status`                | (root)                                                                                                                                  | API health check                |
+| `groups`                | `list`, `get`, `create`, `update`, `delete`, `reorder` + `ab-test start\|stop\|adjust`                                                  | Policy group CRUD + A/B testing |
+| `versions`              | `list`, `get`, `create`, `update`, `delete`, `clone`                                                                                    | Version CRUD                    |
+| `rules`                 | `list`, `get`, `create`, `update`, `delete`, `reorder`, `toggle`                                                                        | Rule CRUD                       |
+| `facts`                 | `list`, `create`, `update`, `delete`, `unregistered`, `export`, `action-metadata`                                                       | Fact definition CRUD            |
+| `domain-templates`      | `list`, `preview`, `apply`                                                                                                              | Industry starter packs          |
+| `deploy`                | `publish`, `live`, `rollback`, `undeploy`, `history`, `detail`, `overview`, `deployable`, `diff`, `schedule`, `unschedule`, `schedules` | Deployment lifecycle            |
+| `analytics`             | `dry-run`, `dry-run-compare`, `requirements`, `simulation start\|status\|list\|cancel\|export`, `dataset upload\|template`              | Testing & analysis              |
+| `profile`               | (root, takes `<groupId>`)                                                                                                               | Per-rule latency profile        |
+| `history`               | `list`, `get`, `stats`                                                                                                                  | Execution history               |
+| `replay`                | `decision`, `start`, `list`, `get`, `cancel`, `export`                                                                                  | Decision replay                 |
+| `provenance`            | `get`, `reveal-audits`                                                                                                                  | Decision provenance + PII audit |
+| `logs`                  | `list`, `get`                                                                                                                           | Failure logs (read-only)        |
+| `webhook-subscriptions` | `list`, `get`, `save`, `delete`, `test`                                                                                                 | Platform event webhooks         |
+| `serve`                 | `--mcp`                                                                                                                                 | MCP server over stdio           |
 
 ## Pagination
 
-All list endpoints return one page of results:
+Commands that take `--page` and `--size` return one page of results:
 
 ```json
 {
@@ -132,7 +132,8 @@ All list endpoints return one page of results:
 }
 ```
 
-Use `--page` and `--size` to paginate. Pages are **0-indexed**.
+Pages are **0-indexed**. `groups list`, `rules list` and `domain-templates list` take neither `--page` nor `--size` and
+return the whole list as an array.
 
 ## Error Handling
 

@@ -191,7 +191,8 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     'lexq_simulation_status',
     {
       ...titled('Simulation Status', READ_ONLY),
-      description: 'Get simulation status and results. Poll until status is COMPLETED or FAILED.',
+      description:
+        'Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED.',
       inputSchema: z.object({
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),

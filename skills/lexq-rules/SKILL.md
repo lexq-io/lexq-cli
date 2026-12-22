@@ -314,7 +314,7 @@ Reduces `paymentAmount` by 10%. `__delta` is auto-generated in `generatedVariabl
 ### List Rules
 
 ```bash
-lexq rules list --group-id <gid> --version-id <vid> --page 0 --size 20
+lexq rules list --group-id <gid> --version-id <vid>
 ```
 
 ### Get Rule Detail

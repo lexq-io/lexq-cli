@@ -45,7 +45,7 @@ that includes it.
 ### List Groups
 
 ```bash
-lexq groups list --page 0 --size 20
+lexq groups list
 ```
 
 ### Get Group Detail
@@ -251,12 +251,12 @@ This reverts all traffic to the main version. The test version remains ACTIVE bu
 
 ```
 1. Create two versions (v1 live, v2 DRAFT with changes)
-2. Publish v2: lexq deploy publish --group-id <gid> --version-id <v2id>
+2. Publish v2: lexq deploy publish --group-id <gid> --version-id <v2id> --memo "<memo>"
 3. Confirm your execution requests send contexts.trafficKey
 4. Start A/B: lexq groups ab-test start --group-id <gid> --version-id <v2id> --traffic-rate 10
 5. Monitor: lexq history stats  (compare metrics)
 6. Adjust traffic gradually: 10% → 30% → 50%
-7. Promote winner: lexq deploy live --group-id <gid> --version-id <v2id>
+7. Promote winner: lexq deploy live --group-id <gid> --version-id <v2id> --memo "<memo>"
 8. Stop test: lexq groups ab-test stop --group-id <gid> --force
 ```
 
@@ -267,7 +267,7 @@ This reverts all traffic to the main version. The test version remains ACTIVE bu
 Always list existing groups first to avoid duplicates:
 
 ```bash
-lexq groups list --size 100
+lexq groups list
 lexq groups create --json '{"name": "discount-policy"}'
 ```
 

@@ -315,7 +315,7 @@ datasets. For a larger file there, upload it with the command above and pass the
 lexq analytics simulation status --id <simulationId>
 ```
 
-Simulation is async. Poll until `status` is `COMPLETED` or `FAILED`.
+Simulation is async. Poll until `status` is `COMPLETED`, `FAILED` or `CANCELED`.
 
 | Status      | Meaning                                    |
 |-------------|--------------------------------------------|
