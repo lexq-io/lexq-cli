@@ -55,9 +55,20 @@ lexq domain-templates list
 lexq domain-templates apply --template ECOMMERCE
 # Returns: policyGroupId, policyVersionId, factsCreated, rulesCreated
 
-# 4. Test a rule against your data before shipping
-lexq analytics dry-run --version-id <VERSION_ID> --debug \
-  --json '{"facts":{"loyaltyTier":"PLATINUM","purchaseSubtotalUsd":150}}'
+# 4. Test the rules before shipping. A request must send every fact they read,
+#    and `lexq analytics requirements` lists those facts
+lexq analytics dry-run --version-id <VERSION_ID> --debug --json '{
+  "facts": {
+    "purchaseSubtotalUsd": 240,
+    "loyaltyTier": "PLATINUM",
+    "appliedPromoCode": "",
+    "isFirstPurchase": false,
+    "customerLtvUsd": 4200,
+    "cartCategoryTags": ["apparel"],
+    "loyaltyCreditUsd": 0,
+    "aiSuggestedDiscountPercent": 25
+  }
+}'
 
 # 5. Deploy
 lexq deploy publish --group-id <GROUP_ID> --version-id <VERSION_ID> --memo "v1"
@@ -78,13 +89,13 @@ usage, so a client can ask you before running it.
 ### Claude.ai (cloud, no install)
 
 1. **Customize → Connectors → + Add → Add custom connector**
-2. Name it, enter `https://mcp.lexq.io`, and choose **Sign in now**
-3. On the LexQ page that opens, sign in and generate a new API key for MCP, or choose **I already have an API key** and paste an existing one
+2. Enter `https://mcp.lexq.io` and click **Continue**. Check that the sign-in method is **OAuth** or **Sign in now**, then click **Add**
+3. If the connector shows **Connect**, click it. On the LexQ page that opens, sign in and generate a new API key for MCP, or choose **I already have an API key** and paste an existing one
 4. The tools are now available in every conversation
 
 ### Remote (Streamable HTTP)
 
-For any MCP client that supports remote servers:
+For MCP clients that support remote servers:
 
 ```json
 {
@@ -95,6 +106,12 @@ For any MCP client that supports remote servers:
   }
 }
 ```
+
+Some clients expect more fields next to `url`:
+
+- Claude Code: `"type": "http"`. It skips the server without this field.
+- VS Code: `"type": "http"` and `"tools": ["*"]`. VS Code and Claude Code both read `.mcp.json`, and
+  Claude Code skips a remote server that has this `tools` value.
 
 OAuth 2.1 authentication is handled automatically by your client.
 
@@ -126,14 +143,15 @@ Add to `claude_desktop_config.json`:
 }
 ```
 
-#### VS Code / Cursor
+#### VS Code / Grok Build (formerly Cursor)
 
-`.vscode/mcp.json`:
+Add to `.mcp.json` at the workspace root for VS Code, or to `.cursor/mcp.json` for Grok Build:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "lexq": {
+      "type": "stdio",
       "command": "npx",
       "args": [
         "-y",
@@ -146,6 +164,8 @@ Add to `claude_desktop_config.json`:
 }
 ```
 
+For VS Code, also add `"tools": ["*"]` next to `args`.
+
 > **Prerequisite:** `lexq auth login` must have been run once to store an
 > API key in `~/.lexq/config.json`, or `LEXQ_API_KEY` must be set in the client's
 > environment block.
@@ -157,13 +177,13 @@ browse the registry find both the npm package and the hosted endpoint in that on
 
 ## Protocol Support
 
-The local stdio server and the hosted Streamable HTTP endpoint both serve two MCP
-revisions from one set of tool definitions, so a client sees the same tools either way.
+The local stdio server and the hosted Streamable HTTP endpoint each serve the MCP revisions
+below from a single set of tool definitions, so a client sees the same tools in every revision.
 
 | Revision | How a client reaches it |
 |----------|-------------------------|
 | `2026-07-28` | A per-request `_meta` envelope. No handshake. |
-| `2025-11-25` | The `initialize` handshake. |
+| `2025-11-25` and earlier | The `initialize` handshake. |
 
 There is nothing to configure. The server answers in whichever revision the opening message
 used, so a client can move to 2026-07-28 on its own schedule and one that has not moved

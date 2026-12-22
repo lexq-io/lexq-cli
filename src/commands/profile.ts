@@ -48,7 +48,7 @@ export function registerProfileCommands(program: Command): void {
 
         Examples:
           $ lexq profile <groupId>
-          $ lexq profile <groupId> --cache MISS --from 2026-07-01T00:00:00Z
+          $ lexq profile <groupId> --cache MISS --from 2026-07-01T00:00:00Z --to 2026-07-02T00:00:00Z
           $ lexq profile <groupId> --rule <ruleId> --version-id <versionId>
       `,
     )

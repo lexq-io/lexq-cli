@@ -247,7 +247,7 @@ lexq profile <groupId> --rule <ruleId>
 
 # Defaults: live version, last 24h, cache HIT
 lexq profile <groupId> --version-id <vid> --cache MISS \
-  --from 2026-07-01T00:00:00Z --to 2026-08-01T00:00:00Z
+  --from 2026-07-01T00:00:00Z --to 2026-07-02T00:00:00Z
 ```
 
 `--from` / `--to` are ISO-8601 **instants** here (`2026-07-01T00:00:00Z`), unlike `replay start`
