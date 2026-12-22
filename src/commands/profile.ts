@@ -60,6 +60,12 @@ export function registerProfileCommands(program: Command): void {
         if (opts.cache && !ProfileCacheState.includes(opts.cache)) {
           throw new Error(`--cache must be one of: ${ProfileCacheState.join(' | ')}`);
         }
+        // LexQ does not read cacheState for a single rule, so --cache would have no effect.
+        if (opts.cache && opts.rule) {
+          throw new Error(
+            '--cache does not apply with --rule: a rule detail lists each cache state separately.',
+          );
+        }
 
         const params: Record<string, string> = {};
         if (opts.versionId) params.versionId = opts.versionId;

@@ -129,6 +129,9 @@ jobs:
       - name: Webhook secret
         run: node tests/webhook-secret.mjs
 
+      - name: Query parameters
+        run: node tests/query-params.mjs
+
       - name: Engine output as sent
         run: node tests/engine-output.mjs
 
