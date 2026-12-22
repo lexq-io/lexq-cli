@@ -8,7 +8,8 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
-import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import type {
   PolicyGroupSummary,
   PolicyGroupDetail,
@@ -219,16 +220,7 @@ export function registerGroupCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Delete group ${opts.id}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Delete group ${opts.id}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>('DELETE', apiPath`policy-groups/${opts.id}`, {
           apiKey: globalOpts.apiKey,
@@ -236,7 +228,7 @@ export function registerGroupCommands(program: Command): void {
           dryRun: globalOpts.dryRun,
           verbose: globalOpts.verbose,
         });
-        console.log(`✓ Group ${opts.id} deleted.`);
+        printDone(globalOpts.format, `Group ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -280,7 +272,7 @@ export function registerGroupCommands(program: Command): void {
           verbose: globalOpts.verbose,
           body,
         });
-        console.log(`✓ ${groupIds.length} groups reordered.`);
+        printDone(globalOpts.format, `${groupIds.length} groups reordered.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -368,16 +360,7 @@ export function registerGroupCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Stop A/B test for group ${opts.groupId}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Stop A/B test for group ${opts.groupId}?`, opts.force || globalOpts.dryRun);
 
         const data = await apiRequest<unknown>(
           'DELETE',

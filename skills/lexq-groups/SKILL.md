@@ -112,8 +112,7 @@ lexq groups reorder --group-ids "<gid_A>,<gid_B>,<gid_C>"
 ### Delete Group
 
 ```bash
-lexq groups delete --id <groupId>
-# Prompts for confirmation. Use --force to skip.
+# Asks for confirmation on a terminal. Without one, pass --force.
 lexq groups delete --id <groupId> --force
 ```
 
@@ -123,7 +122,7 @@ versions and rules. Otherwise it is permanently deleted after 30 days, together 
 versions, rules, simulations, and schedules. Deleting an already-archived group is a no-op.
 
 A deployed group cannot be deleted (`P-020`). Undeploy it first with
-`lexq deploy undeploy --group-id <gid> --memo "<reason>"`, which also ends a running A/B test.
+`lexq deploy undeploy --group-id <gid> --memo "<reason>" --force`, which also ends a running A/B test.
 
 Archiving cancels any pending scheduled deployment and closes the priority gap — remaining groups
 are renumbered 1…N.
@@ -242,8 +241,7 @@ lexq groups ab-test adjust --group-id <groupId> --traffic-rate 50
 ### Stop A/B Test
 
 ```bash
-lexq groups ab-test stop --group-id <groupId>
-# Prompts for confirmation. Use --force to skip.
+# Asks for confirmation on a terminal. Without one, pass --force.
 lexq groups ab-test stop --group-id <groupId> --force
 ```
 

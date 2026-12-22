@@ -594,13 +594,19 @@ function runCli(args) {
   const before = requests.length;
   const run = await runCli(['analytics', 'dataset', 'upload', '--file', 'data.csv']);
   const sent = requests[before];
+  let printed;
+  try {
+    printed = JSON.parse(run.stdout);
+  } catch {
+    printed = undefined;
+  }
   check(
     'a relative path from the working directory still works for the CLI',
     run.code === 0 &&
       requests.length === before + 1 &&
       sent.type === 'text/csv' &&
       sent.bytes.equals(csv) &&
-      run.stdout.includes('✓ Dataset uploaded: datasets/test/'),
+      String(printed?.path).startsWith('datasets/test/'),
     `code=${run.code} out=${run.stdout.slice(0, 300)} err=${run.stderr.slice(0, 300)}`,
   );
 }

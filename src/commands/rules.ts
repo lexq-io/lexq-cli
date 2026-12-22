@@ -3,12 +3,14 @@ import dedent from 'dedent';
 import { apiRequest, apiRequestWithMeta } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
 import {
+  printDone,
   printJson,
   printTable,
   printError,
   printUnregisteredFactsWarning,
   type OutputFormat,
 } from '@/lib/output';
+import { confirm } from '@/lib/prompt';
 import type {
   PolicyRuleSummary,
   PolicyRuleDetail,
@@ -268,16 +270,7 @@ export function registerRuleCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
 
-        if (!opts.force) {
-          const { createInterface } = await import('node:readline/promises');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await rl.question(`Delete rule ${opts.id}? [y/N] `);
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            console.log('Canceled.');
-            return;
-          }
-        }
+        await confirm(`Delete rule ${opts.id}?`, opts.force || globalOpts.dryRun);
 
         await apiRequest<void>(
           'DELETE',
@@ -289,7 +282,7 @@ export function registerRuleCommands(program: Command): void {
             verbose: globalOpts.verbose,
           },
         );
-        console.log(`✓ Rule ${opts.id} deleted.`);
+        printDone(globalOpts.format, `Rule ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -338,7 +331,7 @@ export function registerRuleCommands(program: Command): void {
             body,
           },
         );
-        console.log(`✓ ${ruleIds.length} rules reordered.`);
+        printDone(globalOpts.format, `${ruleIds.length} rules reordered.`);
       } catch (error) {
         printError(error);
         process.exit(1);
@@ -384,7 +377,7 @@ export function registerRuleCommands(program: Command): void {
             body: { isEnabled },
           },
         );
-        console.log(`✓ Rule ${opts.id} ${isEnabled ? 'enabled' : 'disabled'}.`);
+        printDone(globalOpts.format, `Rule ${opts.id} ${isEnabled ? 'enabled' : 'disabled'}.`);
       } catch (error) {
         printError(error);
         process.exit(1);

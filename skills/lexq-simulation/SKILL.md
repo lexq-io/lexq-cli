@@ -335,7 +335,7 @@ lexq analytics simulation list --status COMPLETED --from 2025-01-01 --to 2025-01
 ### Cancel Simulation
 
 ```bash
-lexq analytics simulation cancel --id <simulationId>
+# Asks for confirmation on a terminal. Without one, pass --force.
 lexq analytics simulation cancel --id <simulationId> --force
 ```
 
