@@ -257,8 +257,9 @@ permissions, the CLI tightens them the next time it saves the file.
 ### Environment variables
 
 These are read by the MCP server (`lexq serve --mcp`) and take precedence over the stored
-config. They let an editor or CI target an environment through the client's own config block,
-without writing to `~/.lexq/config.json`. CLI commands use `--api-key` and `--base-url` instead.
+config unless they are empty. They let an editor or CI target an environment through the
+client's own config block, without writing to `~/.lexq/config.json`. CLI commands use
+`--api-key` and `--base-url` instead.
 
 | Variable | Overrides |
 |----------|-----------|

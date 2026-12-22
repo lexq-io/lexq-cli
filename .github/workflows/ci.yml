@@ -143,3 +143,6 @@ jobs:
 
       - name: Rules toggle accepts only true or false
         run: node tests/rules-toggle.mjs
+
+      - name: Local server settings
+        run: node tests/local-server-settings.mjs

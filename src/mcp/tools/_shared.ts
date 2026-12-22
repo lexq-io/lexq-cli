@@ -91,15 +91,16 @@ export function titled(title: string, hints: ToolHints) {
 }
 
 /**
- * Where the stdio MCP server sends requests. The environment comes first, then
- * ~/.lexq/config.json. The same variables the test suites use let Inspector, CI and a
- * client's env block target any environment without touching the config file.
+ * Where the stdio MCP server sends requests. Environment variables come first, then
+ * ~/.lexq/config.json. An empty variable counts as unset, so it does not hide the stored value.
+ * The same variables the test suites use let Inspector, CI and a client's env block target any
+ * environment without touching the config file.
  */
 export function localApiOptions(): ApiClientOptions {
   const stored = loadConfig();
   return {
-    baseUrl: process.env.PARTNER_BASE_URL ?? stored.baseUrl,
-    apiKey: process.env.LEXQ_API_KEY ?? stored.apiKey,
+    baseUrl: process.env.PARTNER_BASE_URL || stored.baseUrl,
+    apiKey: process.env.LEXQ_API_KEY || stored.apiKey,
   };
 }
 

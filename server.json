@@ -39,7 +39,7 @@
         {
           "name": "LEXQ_API_KEY",
           "description": "LexQ API key. Or leave it unset and run `lexq auth login` once.",
-          "isRequired": true,
+          "isRequired": false,
           "isSecret": true,
           "format": "string"
         }
