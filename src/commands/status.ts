@@ -27,6 +27,8 @@ export function registerStatusCommand(program: Command): void {
         const info = await apiRequest<WhoAmIResponse>('GET', 'whoami', {
           apiKey: globalOpts.apiKey,
           baseUrl: globalOpts.baseUrl,
+          dryRun: globalOpts.dryRun,
+          verbose: globalOpts.verbose,
         });
         printJson({
           status: 'ok',

@@ -375,9 +375,9 @@ const savedAsSent = (file) => existsSync(file) && readFileSync(file).equals(Buff
 {
   const args = ['analytics', 'dataset', 'template', '--group-id', 'g', '--version-id', 'v'];
   const piped = await run(args);
-  check('template piped: unescaped, byte-order mark kept', piped.stdout === CSV + LF, shown(piped.stdout));
+  check('template piped: unescaped, byte-order mark kept', piped.stdout === CSV, shown(piped.stdout));
   const tty = await run(args, { tty: true });
-  check('template on a terminal: escaped, CRLF kept', tty.stdout === CSV_ON_TERMINAL + LF, shown(tty.stdout));
+  check('template on a terminal: escaped, CRLF kept', tty.stdout === CSV_ON_TERMINAL, shown(tty.stdout));
   const file = join(SAVED, 'template.csv');
   const saved = await run([...args, '--output', file]);
   check('template --output: the file holds the bytes the server sent', savedAsSent(file), saved.stderr.trim());

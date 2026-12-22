@@ -59,6 +59,7 @@
     "test:path-segments": "pnpm build && node tests/path-segments.mjs",
     "test:rules-toggle": "pnpm build && node tests/rules-toggle.mjs",
     "test:local-server-settings": "pnpm build && node tests/local-server-settings.mjs",
+    "test:global-options": "pnpm build && node tests/global-options.mjs",
     "prepublishOnly": "pnpm build",
     "knip": "knip",
     "format": "prettier --write \"src/**/*.ts\"",

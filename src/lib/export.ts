@@ -85,14 +85,15 @@ export function fileFormat(command: Command): ExportFormat {
 }
 
 /**
- * Fetch an export and either write it to a file or print it.
+ * Fetch an export or a dataset template and either write it to a file or print it.
  *
- * Export endpoints return a file, not the usual `{ result, data }` envelope, so the body
+ * These endpoints return a file, not the usual `{ result, data }` envelope, so the body
  * arrives here as text, with any byte-order mark it starts with, and is not re-serialized. A
  * serializer would put a quote before that mark, which tells Excel the file is UTF-8, and would
  * wrap JSON in a second layer of quoting.
  *
- * `printFormat` is the root `--format`, which decides how a written file is reported.
+ * `printFormat` is the root `--format`, which decides how a written file is reported, and
+ * `savedLabel` is what that report says before the file's path.
  */
 export async function runExport(
   path: string,
@@ -101,9 +102,10 @@ export async function runExport(
     params?: Record<string, string>;
     output?: string;
     printFormat: OutputFormat;
+    savedLabel?: string;
   },
 ): Promise<void> {
-  const { output, params, printFormat, ...clientOptions } = options;
+  const { output, params, printFormat, savedLabel = 'Exported to', ...clientOptions } = options;
 
   const body = await apiRequest<string>('GET', path, {
     ...clientOptions,
@@ -115,14 +117,12 @@ export async function runExport(
   // silently produce `{}`, which is what this command did before the transport learned to
   // read the body.
   if (typeof body !== 'string') {
-    throw new Error(
-      `Export did not return a file (${path}). Re-run with --verbose to see the response headers.`,
-    );
+    throw new Error(`LexQ did not return a file (${path}).`);
   }
 
   if (output) {
     writeFileSync(output, body, 'utf-8');
-    printDone(printFormat, `Exported to ${output}`);
+    printDone(printFormat, `${savedLabel} ${output}`);
     return;
   }
 

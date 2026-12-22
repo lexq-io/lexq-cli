@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Command } from 'commander';
 import dedent from 'dedent';
-import { apiRequest, notAuthenticated, readFileText, refusal } from '@/lib/api-client';
+import { apiRequest } from '@/lib/api-client';
 import { uploadDataset } from '@/lib/dataset-upload';
 import { DRY_RUN_LIMIT_NOTE } from '@/lib/dry-run-limit';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
@@ -18,7 +18,7 @@ import {
   type OutputFormat,
 } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
-import { safeFile, safeJson, safeLine } from '@/lib/safe-json';
+import { safeJson, safeLine } from '@/lib/safe-json';
 import type {
   DryRunCompareResponse,
   DryRunResponse,
@@ -27,7 +27,6 @@ import type {
   SimulationHistoryResponse,
   SimulationStartResponse,
 } from '@/types/analytics';
-import { loadConfig } from '@/lib/config';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
 import { SimulationDatasetSource, SimulationDatasetType, SimulationStatus } from '@/types/enums';
 import { apiPath } from '@/lib/api-path';
@@ -641,34 +640,20 @@ export function registerAnalyticsCommands(program: Command): void {
     .action(async (opts, command) => {
       try {
         const globalOpts = program.opts();
-        const config = loadConfig();
-        const baseUrl = globalOpts.baseUrl ?? config.baseUrl;
-        const apiKey = globalOpts.apiKey ?? config.apiKey;
 
-        if (!apiKey) throw notAuthenticated();
-
-        const fmt = fileFormat(command);
-        const url = new URL(
+        await runExport(
           apiPath`analytics/groups/${opts.groupId}/versions/${opts.versionId}/dataset-template`,
-          baseUrl.endsWith('/') ? baseUrl : baseUrl + '/',
+          fileFormat(command),
+          {
+            apiKey: globalOpts.apiKey,
+            baseUrl: globalOpts.baseUrl,
+            dryRun: globalOpts.dryRun,
+            verbose: globalOpts.verbose,
+            output: opts.output,
+            printFormat: globalOpts.format,
+            savedLabel: 'Template saved to',
+          },
         );
-        url.searchParams.set('format', fmt);
-
-        const response = await fetch(url.toString(), {
-          headers: { 'X-API-KEY': apiKey, Accept: '*/*' },
-        });
-
-        if (!response.ok) throw await refusal(response);
-
-        const text = await readFileText(response, true);
-
-        if (opts.output) {
-          writeFileSync(opts.output as string, text, 'utf-8');
-          printDone(globalOpts.format, `Template saved to ${opts.output}`);
-        } else {
-          // As with an export: escaped on a terminal, unescaped when piped or redirected.
-          console.log(process.stdout.isTTY ? safeFile(text) : text);
-        }
       } catch (error) {
         printError(error);
         process.exit(1);

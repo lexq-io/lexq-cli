@@ -48,7 +48,14 @@ export function registerAuthCommands(program: Command): void {
     )
     .action(async () => {
       try {
-        const format = program.opts().format;
+        const { format, dryRun } = program.opts();
+        if (dryRun) {
+          printDone(
+            format,
+            `Nothing was saved. Without --dry-run, this command saves the key you enter to ${getConfigPath()}.`,
+          );
+          return;
+        }
         const line = await readLine('Enter your API Key: ');
         if (line === null) throw new Error('No API key was given. Nothing was saved.');
         const apiKey = line.trim();
@@ -69,8 +76,16 @@ export function registerAuthCommands(program: Command): void {
     .description('Remove stored credentials')
     .action(() => {
       try {
+        const { format, dryRun } = program.opts();
+        if (dryRun) {
+          printDone(
+            format,
+            `Nothing was removed. Without --dry-run, this command deletes ${getConfigPath()}.`,
+          );
+          return;
+        }
         deleteConfig();
-        printDone(program.opts().format, 'Credentials removed.');
+        printDone(format, 'Credentials removed.');
       } catch (error) {
         printError(error);
         process.exit(1);

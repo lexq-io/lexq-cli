@@ -1,5 +1,6 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
+import { printError } from '@/lib/output';
 import { startMcpServer } from '@/mcp/server';
 
 export function registerServeCommand(program: Command): void {
@@ -16,6 +17,7 @@ export function registerServeCommand(program: Command): void {
 
           Starts a stdio MCP server that exposes the full LexQ toolset for policy management.
           Used by Claude Desktop, Cursor, and other MCP clients that start a local server.
+          The API key comes from --api-key, then LEXQ_API_KEY, then lexq auth login.
 
         Claude Desktop config (Claude menu in the menu bar > Settings > Developer > Edit Config):
           {
@@ -38,6 +40,16 @@ export function registerServeCommand(program: Command): void {
         process.exit(1);
       }
 
-      startMcpServer();
+      const { apiKey, baseUrl, verbose, dryRun } = program.opts();
+      if (dryRun) {
+        printError(
+          new Error(
+            'serve --mcp does not take --dry-run: its tools can only send requests, not preview them. Nothing was started.',
+          ),
+        );
+        process.exit(1);
+      }
+
+      startMcpServer({ apiKey, baseUrl, verbose });
     });
 }

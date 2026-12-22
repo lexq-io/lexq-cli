@@ -3,10 +3,15 @@
 // LexQ CLI: Local Server Settings Test
 // ---------------------------------------------------------------
 //
-// `lexq serve --mcp` takes its API key from LEXQ_API_KEY and its base URL from PARTNER_BASE_URL.
-// For a variable that is unset or empty, it takes the value from ~/.lexq/config.json. An empty
-// variable used to override the stored value: with an empty key, tools failed with AUTH even after
-// `lexq auth login`, and with an empty base URL they failed with "Invalid URL".
+// `lexq serve --mcp` takes its API key and its base URL from --api-key and --base-url. For an
+// option that is not given, it takes LEXQ_API_KEY or PARTNER_BASE_URL, and for a variable that is
+// unset or empty, the value from ~/.lexq/config.json. It used to ignore the options, so its tools
+// used a different key from the one given. An empty variable used to override the stored value:
+// with an empty key, tools failed with AUTH even after `lexq auth login`, and with an empty base
+// URL they failed with "Invalid URL".
+//
+// With --verbose it writes the method and URL of each request, and the status of the answer, to
+// stderr. It refuses --dry-run.
 //
 // The test starts the server against a stub on 127.0.0.1, with a HOME of its own, and reads the
 // key and the base URL from the request that the stub receives.
@@ -15,6 +20,7 @@
 //   pnpm build && node tests/local-server-settings.mjs
 // ---------------------------------------------------------------
 
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -68,51 +74,59 @@ writeFileSync(
   JSON.stringify({ apiKey: 'stored-key', baseUrl: `${origin}/stored` }),
 );
 
-/** Starts the server with these variables and calls one tool. */
-async function whoami(home, variables) {
+const WHOAMI = { name: 'lexq_whoami', arguments: {} };
+
+/** Starts the server with these variables and options, and calls one tool. */
+async function call(home, variables, options = [], tool = WHOAMI) {
   const before = received.length;
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [CLI, 'serve', '--mcp'],
+    args: [CLI, 'serve', '--mcp', ...options],
     cwd: home,
     env: { HOME: home, ...variables },
     stderr: 'pipe',
   });
+  let stderr = '';
+  transport.stderr.on('data', (chunk) => (stderr += chunk));
   const client = new Client({ name: 'local-server-settings-test', version: '0.0.0' });
   await client.connect(transport);
-  const result = await client.callTool({ name: 'lexq_whoami', arguments: {} }, { timeout: 10_000 });
+  const result = await client.callTool(tool, { timeout: 10_000 });
   await client.close();
   return {
     isError: result.isError === true,
     text: result.content?.[0]?.text ?? '',
     sent: received.slice(before),
+    stderr,
   };
 }
 
-// The request path shows which base URL was used: the stored one or the one in PARTNER_BASE_URL.
+// The request path shows which base URL was used: the stored one, the one in PARTNER_BASE_URL or
+// the one given as an option.
 const url = `${origin}/env`;
-for (const [name, variables, key, path] of [
-  ['neither variable is set', {}, 'stored-key', '/stored/whoami'],
+const BOTH_VARIABLES = { LEXQ_API_KEY: 'env-key', PARTNER_BASE_URL: url };
+const BOTH_OPTIONS = ['--api-key', 'option-key', '--base-url', `${origin}/option`];
+for (const [name, variables, options, key, path] of [
+  ['no variable and no option', {}, [], 'stored-key', '/stored/whoami'],
+  ['both variables', BOTH_VARIABLES, [], 'env-key', '/env/whoami'],
   [
-    'both variables are set',
-    { LEXQ_API_KEY: 'env-key', PARTNER_BASE_URL: url },
-    'env-key',
-    '/env/whoami',
-  ],
-  [
-    'LEXQ_API_KEY is empty',
+    'an empty LEXQ_API_KEY',
     { LEXQ_API_KEY: '', PARTNER_BASE_URL: url },
+    [],
     'stored-key',
     '/env/whoami',
   ],
   [
-    'PARTNER_BASE_URL is empty',
+    'an empty PARTNER_BASE_URL',
     { LEXQ_API_KEY: 'env-key', PARTNER_BASE_URL: '' },
+    [],
     'env-key',
     '/stored/whoami',
   ],
+  ['both options', {}, BOTH_OPTIONS, 'option-key', '/option/whoami'],
+  ['both options and both variables', BOTH_VARIABLES, BOTH_OPTIONS, 'option-key', '/option/whoami'],
+  ['only --api-key', {}, ['--api-key', 'option-key'], 'option-key', '/stored/whoami'],
 ]) {
-  const r = await whoami(loggedIn, variables);
+  const r = await call(loggedIn, variables, options);
   check(
     `${name}: sends ${key} to ${path}`,
     !r.isError && r.sent.length === 1 && r.sent[0].key === key && r.sent[0].path === path,
@@ -120,12 +134,69 @@ for (const [name, variables, key, path] of [
   );
 }
 
-{
-  const r = await whoami(loggedOut, { LEXQ_API_KEY: '', PARTNER_BASE_URL: url });
+for (const [name, home, variables, options, error] of [
+  [
+    'an empty LEXQ_API_KEY and no stored key',
+    loggedOut,
+    { LEXQ_API_KEY: '', PARTNER_BASE_URL: url },
+    [],
+    '"errorCode": "AUTH"',
+  ],
+  // As in any other command, an empty option does not fall back to another key or base URL.
+  ['an empty --api-key', loggedIn, BOTH_VARIABLES, ['--api-key', ''], '"errorCode": "AUTH"'],
+  ['an empty --base-url', loggedIn, BOTH_VARIABLES, ['--base-url', ''], 'Invalid URL'],
+]) {
+  const r = await call(home, variables, options);
   check(
-    'LEXQ_API_KEY is empty and no key is stored: fails with AUTH and sends nothing',
-    r.isError && r.text.includes('"errorCode": "AUTH"') && r.sent.length === 0,
+    `${name}: fails with ${error} and sends nothing`,
+    r.isError && r.text.includes(error) && r.sent.length === 0,
     `sent ${JSON.stringify(r.sent)}, answer ${r.text}`,
+  );
+}
+
+// The tool that uploads a file from this computer builds its request apart from the others.
+{
+  const file = join(root, 'data.csv');
+  writeFileSync(file, 'age\n25\n');
+  const r = await call(loggedIn, BOTH_VARIABLES, BOTH_OPTIONS, {
+    name: 'lexq_dataset_upload_file',
+    arguments: { file },
+  });
+  check(
+    'lexq_dataset_upload_file: sends option-key to the base URL given',
+    r.sent.length === 1 &&
+      r.sent[0].key === 'option-key' &&
+      r.sent[0].path === '/option/analytics/datasets/upload',
+    `sent ${JSON.stringify(r.sent)}, answer ${r.text}`,
+  );
+}
+
+{
+  const r = await call(loggedIn, {}, ['--verbose']);
+  check(
+    '--verbose: writes the request URL and the status to stderr, without the key',
+    !r.isError &&
+      r.stderr.includes(`→ GET ${origin}/stored/whoami\n`) &&
+      r.stderr.includes('← 200 OK') &&
+      !r.stderr.includes('stored-key'),
+    `stderr ${r.stderr}, answer ${r.text}`,
+  );
+}
+
+// stdin stays open here, as a client keeps it, so a server that started would not exit.
+{
+  const child = spawn(process.execPath, [CLI, '--dry-run', 'serve', '--mcp'], {
+    cwd: loggedIn,
+    env: { HOME: loggedIn },
+    timeout: 10_000,
+  });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => (stderr += chunk));
+  const status = await new Promise((resolve) => child.on('close', resolve));
+  check(
+    '--dry-run: exits 1 with CLI_ERROR and starts no server',
+    status === 1 && stderr.includes('"errorCode": "CLI_ERROR"') && stderr.includes('--dry-run'),
+    `exit ${status}, stderr ${stderr}`,
   );
 }
 

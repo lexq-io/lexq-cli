@@ -8,7 +8,13 @@ import { datasetContentType, uploadDataset } from '@/lib/dataset-upload';
 import { errorOutput } from '@/lib/error-output';
 import { stringifyJson } from '@/lib/lossless-json';
 import { MAX_DATASET_SIZE } from '@/types/constants';
-import { ADDITIVE, localApiOptions, titled, type McpToolResult } from './tools/_shared';
+import {
+  ADDITIVE,
+  localApiOptions,
+  titled,
+  type McpToolResult,
+  type ServeOptions,
+} from './tools/_shared';
 import { datasetBlock, UPLOADED_DATASET_SOURCE } from './tools/analytics';
 
 const MAX_DATASET_MB = MAX_DATASET_SIZE / 1024 / 1024;
@@ -96,7 +102,7 @@ async function readDatasetFile(
  * server at mcp.lexq.io registers, and there the same read would hand a caller that server's own
  * files. So neither registerAllTools nor anything `@lexq/cli/mcp` exports may import this module.
  */
-export function registerLocalTools(server: McpServer): void {
+export function registerLocalTools(server: McpServer, options: ServeOptions): void {
   server.registerTool(
     'lexq_dataset_upload_file',
     {
@@ -130,7 +136,7 @@ export function registerLocalTools(server: McpServer): void {
       if ('error' in read) return refuse(new Error(read.error));
 
       try {
-        const uploaded = await uploadDataset(read.bytes, read.filename, localApiOptions());
+        const uploaded = await uploadDataset(read.bytes, read.filename, localApiOptions(options));
         return {
           content: [
             { type: 'text', text: stringifyJson(uploaded, 2) ?? '' },

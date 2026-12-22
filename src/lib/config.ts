@@ -5,7 +5,6 @@ import { join } from 'node:path';
 export interface LexqConfig {
   apiKey?: string;
   baseUrl: string;
-  format: 'json' | 'table';
 }
 
 const CONFIG_DIR = join(homedir(), '.lexq');
@@ -32,7 +31,6 @@ function restrict(target: string, mode: number): void {
 
 const DEFAULT_CONFIG: LexqConfig = {
   baseUrl: 'https://api.lexq.io/api/v1/partners',
-  format: 'json',
 };
 
 export function loadConfig(): LexqConfig {

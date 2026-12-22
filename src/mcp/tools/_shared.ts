@@ -18,7 +18,8 @@ export interface McpToolResult {
  * Function signature for making API calls.
  * Injected into tool registration functions for testability and reuse.
  *
- * - lexq serve --mcp (stdio): createCallApiFromConfig() reads ~/.lexq/config.json.
+ * - lexq serve --mcp (stdio) builds one from its command-line options, environment variables and
+ *   ~/.lexq/config.json.
  * - A host serving these tools over HTTP passes its own CallApi.
  *
  * A CallApi should tell a file from an envelope with isFileResponse, read JSON bodies with
@@ -90,25 +91,30 @@ export function titled(title: string, hints: ToolHints) {
   return { title, annotations: { ...hints, title } };
 }
 
+/** The root options that `lexq serve --mcp` was started with. */
+export type ServeOptions = Pick<ApiClientOptions, 'apiKey' | 'baseUrl' | 'verbose'>;
+
 /**
- * Where the stdio MCP server sends requests. Environment variables come first, then
- * ~/.lexq/config.json. An empty variable counts as unset, so it does not hide the stored value.
- * The same variables the test suites use let Inspector, CI and a client's env block target any
- * environment without touching the config file.
+ * Where the stdio MCP server sends requests. The options it was started with come first, then
+ * environment variables, then ~/.lexq/config.json. An empty variable counts as unset, so it does
+ * not hide the stored value. An empty option is used as given, as in any other command: it fails
+ * instead of falling back to another key or base URL. The same variables the test suites use let
+ * Inspector, CI and a client's env block target any environment without touching the config file.
  */
-export function localApiOptions(): ApiClientOptions {
+export function localApiOptions(options: ServeOptions): ApiClientOptions {
   const stored = loadConfig();
   return {
-    baseUrl: process.env.PARTNER_BASE_URL || stored.baseUrl,
-    apiKey: process.env.LEXQ_API_KEY || stored.apiKey,
+    baseUrl: options.baseUrl ?? (process.env.PARTNER_BASE_URL || stored.baseUrl),
+    apiKey: options.apiKey ?? (process.env.LEXQ_API_KEY || stored.apiKey),
+    verbose: options.verbose,
   };
 }
 
 /**
- * Creates a CallApi bound to the local config file (~/.lexq/config.json).
+ * Creates a CallApi that uses the key and base URL localApiOptions gives.
  * Used by the CLI's stdio MCP server.
  */
-export function createCallApiFromConfig(): CallApi {
+export function createCallApiFromConfig(options: ServeOptions): CallApi {
   return async (method, path, opts) => {
     try {
       // Inline content goes as text/plain, the same as the hosted server sends it. The
@@ -121,7 +127,7 @@ export function createCallApiFromConfig(): CallApi {
       }
 
       const { data, meta, status } = await apiRequestWithMeta(method, path, {
-        ...localApiOptions(),
+        ...localApiOptions(options),
         body: opts?.body,
         form,
         params: opts?.params,
