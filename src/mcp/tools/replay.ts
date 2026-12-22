@@ -11,6 +11,7 @@ import {
   limitExport,
   paginationParams,
   titled,
+  toolInput,
 } from './_shared';
 import { EXPORT_FORMATS } from '@/lib/export';
 import { WINDOW_END_DAY, WINDOW_START_DAY } from '@/lib/dates';
@@ -22,7 +23,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Replay a Decision', READ_ONLY),
       description: `Re-evaluate a past execution (traceId) against a candidate version and return the decision diff (decisionChanged, effect changes, fired rules) plus a determinism verdict. Synchronous. ${SINGLE_REPLAY_FAILED_NOTE} ${DRY_RUN_LIMIT_NOTE} A replay sends no webhook, notification, or event: rule actions produce no outward effects.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         traceId: z.string().describe('Trace ID of the past execution to replay'),
         candidateVersionId: z.string().uuid().describe('Version to re-evaluate against'),
       }),
@@ -37,7 +38,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       ...titled('Start Window Replay (Blast Radius)', DESTRUCTIVE),
       description:
         'Submit an async job that replays a date window of past executions against a candidate version and measures the blast radius (how many decisions change). Billed per replayed record (REPLAY metric); VIEWER role cannot submit. Poll with lexq_replay_status.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         candidateVersionId: z.string().uuid().describe('Version to re-evaluate against'),
         from: z.string().describe(WINDOW_START_DAY),
         to: z.string().describe(WINDOW_END_DAY),
@@ -60,7 +61,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Get Replay Job Status', READ_ONLY),
       description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary and changedSamples; FAILED carries errorMessage. capped=true means the window exceeded the sample cap and only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID from lexq_replay_start'),
       }),
     },
@@ -73,7 +74,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       ...titled('List Replay Jobs', READ_ONLY),
       description:
         'List window replay job history (reverse-chronological). Lightweight items — use lexq_replay_status for summary and changed samples.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
       }),
@@ -88,7 +89,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       ...titled('Cancel Replay Job', DESTRUCTIVE),
       description:
         'Cancel a PENDING or RUNNING window replay job. Other states are rejected. VIEWER role cannot cancel.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID'),
       }),
     },
@@ -100,7 +101,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Export Replay Result', READ_ONLY),
       description: `Export a COMPLETED window replay job; a job that has not completed is rejected. The two formats carry different things: CSV holds the effect blast radius, whose columns are fixed; JSON holds the changed samples and action parameters, which nest and whose keys differ per tenant. JSON is not a superset of CSV. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
       }),

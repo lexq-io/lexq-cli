@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, paginationParams, titled } from './_shared';
+import { READ_ONLY, paginationParams, titled, toolInput } from './_shared';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { withNotes } from '@/lib/enum-notes';
 import type { LineageUnavailableReason } from '@/types/enums';
@@ -29,7 +29,7 @@ export function registerProvenanceTools(server: McpServer, callApi: CallApi): vo
     {
       ...titled('Get Decision Provenance', READ_ONLY),
       description: `Get the lineage of a single decision: what was decided, deterministic why per rule, input facts (PII facts are masked as •••••• with maskedKeys listing them — values are revealable only in the console, audited), the authored/published/deployed responsibility chain, and the rule snapshot fingerprint. lineage.unavailableReason is null when all three layers (authored, published, deployed) are present. Otherwise it says why one or more layers are null: ${withNotes(UNAVAILABLE_REASON_NOTES).join('; ')}.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         traceId: z.string().uuid().describe('Trace ID of the execution'),
       }),
     },
@@ -42,7 +42,7 @@ export function registerProvenanceTools(server: McpServer, callApi: CallApi): vo
       ...titled('List PII Reveal Audits', READ_ONLY),
       description:
         'List the PII reveal audit ledger — who revealed which fact of which trace, and when. Metadata only; revealed values are never stored or returned. Use for monthly access-log inspection and SIEM collection.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         traceId: z.string().optional().describe('Filter by trace ID (exact match)'),

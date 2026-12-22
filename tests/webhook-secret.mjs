@@ -133,8 +133,8 @@ check('save lists `secret`', plainSave?.inputSchema?.properties?.secret !== unde
 {
   const got = await plain.save({ ...ARGS, color: 'blue' });
   check(
-    'an argument the tool does not list is dropped, and the rest is saved',
-    !got.isError && same(got.requests, [{ method: 'POST', path: 'webhook-subscriptions', body: SENT }]),
+    'an argument the tool does not list is refused by name, and nothing reaches the API',
+    got.isError && got.text.includes('"color"') && got.requests.length === 0,
     show(got),
   );
 }
@@ -155,10 +155,10 @@ const { secret: _secret, ...plainProperties } = plainSave.inputSchema.properties
 
 check('save lists no `secret`', save !== undefined && !('secret' in save.inputSchema.properties));
 check(
-  'save is otherwise the tool the default lists, and accepts no other argument',
+  'save is otherwise the tool the default lists',
   same(save, {
     ...plainSave,
-    inputSchema: { ...plainSave.inputSchema, properties: plainProperties, additionalProperties: false },
+    inputSchema: { ...plainSave.inputSchema, properties: plainProperties },
   }),
   show(save),
 );

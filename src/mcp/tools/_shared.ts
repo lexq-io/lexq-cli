@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { apiRequestWithMeta, type ApiClientOptions } from '@/lib/api-client';
 import { loadConfig } from '@/lib/config';
 import { CONSOLE_URL } from '@/lib/console';
@@ -89,6 +90,39 @@ interface ToolHints {
  */
 export function titled(title: string, hints: ToolHints) {
   return { title, annotations: { ...hints, title } };
+}
+
+/**
+ * Arguments that an MCP client adds to every tool for its own use and sends to the server with the
+ * tool's own. They are dropped, not refused. Gemini CLI adds `wait_for_previous`, which orders the
+ * calls of one turn.
+ */
+const CLIENT_ARGUMENTS = ['wait_for_previous'];
+
+function dropClientArguments(args: unknown): unknown {
+  if (typeof args !== 'object' || args === null || Array.isArray(args)) return args;
+  return Object.fromEntries(
+    Object.entries(args).filter(([name]) => !CLIENT_ARGUMENTS.includes(name)),
+  );
+}
+
+/**
+ * The input of a tool that takes arguments. A call with an argument that neither `shape` nor
+ * CLIENT_ARGUMENTS lists is refused with an error that names the argument, and the tool does not
+ * run. With z.object() the argument would be dropped and the tool would run without it:
+ * lexq_deploy_live called with `dryRun: true` would deploy.
+ *
+ * An object inside `shape` has to be a z.strictObject() as well. With z.object(),
+ * lexq_facts_update would drop a misspelled `allowedValues` from `valueDomain`, and the {} that
+ * is left would remove the value domain.
+ *
+ * A tool that takes no arguments uses `z.object({})` instead. It has no argument to misspell.
+ */
+export function toolInput<Shape extends z.ZodRawShape>(
+  shape: Shape,
+  params?: Parameters<typeof z.strictObject>[1],
+) {
+  return z.preprocess(dropClientArguments, z.strictObject(shape, params));
 }
 
 /** The root options that `lexq serve --mcp` was started with. */

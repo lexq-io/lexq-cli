@@ -9,6 +9,7 @@ import {
   limitExport,
   paginationParams,
   titled,
+  toolInput,
 } from './_shared';
 import { FACT_KEY_PATTERN } from '@/types/facts';
 import { ValueType } from '@/types/enums';
@@ -28,7 +29,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('List Fact Definitions', READ_ONLY),
       description: `List all fact definitions (input variable schema): key, name, type, description, PII and system flags, and value domain. ${IS_REQUIRED_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         keyword: z.string().optional().describe('Search keyword'),
@@ -46,7 +47,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Create Fact Definition', ADDITIVE),
       description: `Register a new input variable. Key starts with a letter, then letters, numbers, and underscores (e.g. paymentAmount). Casing is not enforced. Types: ${VALUE_TYPES.join(', ')}.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         key: z
           .string()
           .regex(FACT_KEY_PATTERN)
@@ -62,7 +63,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
             'Mark as PII — masked on every read surface, revealable only in the console (audited)',
           ),
         valueDomain: z
-          .object({
+          .strictObject({
             allowedValues: z
               .array(z.union([z.string(), z.number()]))
               .optional()
@@ -87,7 +88,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       ...titled('Update Fact Definition', DESTRUCTIVE),
       description:
         'Update a fact definition. The key is immutable. The type can change only while no rule references the fact; if any does, the call fails with FD-007 and reports the count. Rules in deleted groups do not count. Only the fields you send are changed. System facts (isBlocked, blockReason) accept changes to name, description, PII, and the value domain; isRequired is ignored, and their type cannot change (FD-003).',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         factId: z.string().uuid().describe('Fact definition ID'),
         name: z.string().optional().describe('Display name'),
         description: z.string().optional().describe('Description. Send "" to remove it.'),
@@ -103,7 +104,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
           .optional()
           .describe('PII flag — enables/disables masking (changeable even on system facts)'),
         valueDomain: z
-          .object({
+          .strictObject({
             allowedValues: z
               .array(z.union([z.string(), z.number()]))
               .optional()
@@ -128,7 +129,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       ...titled('Delete Fact Definition', DESTRUCTIVE),
       description:
         'Delete a fact definition. System facts cannot be deleted. Neither can a fact that any rule references: that call fails with FD-006 and reports the count. Rules in deleted groups do not count. Remove the references first.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         factId: z.string().uuid().describe('Fact definition ID'),
       }),
     },
@@ -152,7 +153,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       ...titled('List Unregistered Facts', READ_ONLY),
       description:
         "List facts referenced by a version's rules but not yet defined (read-only). Keys that rules only read do not block publish/deploy; a rule whose action targetVar is not a registered fact is rejected at save and publish with ACT-032. Version-wide: covers every rule in the version. Each entry carries the inferred type, suggested name, and where it is referenced (condition/action). Registering one with lexq_facts_create before the version is published makes the engine check request values for it against its type (P-060) and any value domain (P-052).",
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID'),
       }),
@@ -166,7 +167,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Export Fact Catalog', READ_ONLY),
       description: `Export the fact catalog. The two formats carry different things: CSV is the catalog as it stands, system facts included, for reading in a spreadsheet, without value domains; JSON lists each definition with only the fields a new definition takes (key, name, type, description, isRequired, isPii, valueDomain), without IDs. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Export format'),
         keyword: z.string().optional().describe('Filter by key or name'),
       }),

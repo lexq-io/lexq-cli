@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, paginationParams, titled } from './_shared';
+import { READ_ONLY, paginationParams, titled, toolInput } from './_shared';
 import { FailureStatus, TaskType } from '@/types/enums';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { FAILURE_LOG_LOOKBACK_DAYS } from '@/types/constants';
@@ -14,7 +14,7 @@ export function registerLogTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('List Failure Logs', READ_ONLY),
       description: `List system failure logs from background tasks (platform event webhooks, scheduled deployments). Without dates the window is ${FAILURE_LOG_LOOKBACK_DAYS} days back through today, in the organization time zone; pass startDate to look further back. ${FAILURE_LOG_CONSOLE_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         taskType: z.enum(TaskType).optional().describe('Task type'),
@@ -41,7 +41,7 @@ export function registerLogTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Get Failure Log', READ_ONLY),
       description: `Get failure log detail by ID. ${FAILURE_LOG_CONSOLE_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         logId: z.string().uuid().describe('Failure log ID'),
       }),
     },

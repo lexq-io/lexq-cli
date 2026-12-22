@@ -25,9 +25,9 @@ import { registerDomainTemplateTools } from './tools/domain-templates';
 export interface RegisterOptions {
   /**
    * Leave the `secret` input out of lexq_webhook_subscriptions_save. The tool then refuses a
-   * call that still carries `secret`, or any other argument it does not list, and saves
-   * nothing. The refusal for `secret` names `lexq webhook-subscriptions save`,
-   * `lexq serve --mcp` and the LexQ API as the places that take one. Off by default.
+   * call that still carries `secret`, and saves nothing. The refusal names
+   * `lexq webhook-subscriptions save`, `lexq serve --mcp` and the LexQ API as the places that
+   * take one. Off by default.
    */
   omitWebhookSecret?: boolean;
 }

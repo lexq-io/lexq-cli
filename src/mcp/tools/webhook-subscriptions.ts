@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, DESTRUCTIVE, paginationParams, titled } from './_shared';
+import { READ_ONLY, DESTRUCTIVE, paginationParams, titled, toolInput } from './_shared';
 import { PlatformEventType, WebhookPayloadFormat } from '@/types/enums';
 import { withNotes } from '@/lib/enum-notes';
 import { apiPath } from '@/lib/api-path';
@@ -30,7 +30,7 @@ export function registerWebhookSubscriptionTools(
       ...titled('List Webhook Subscriptions', READ_ONLY),
       description:
         'List platform event webhook subscriptions. These receive deployment lifecycle notifications: publish, deploy, rollback, and undeploy, plus a deployment being scheduled or a schedule being canceled.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
       }),
@@ -46,7 +46,7 @@ export function registerWebhookSubscriptionTools(
     {
       ...titled('Get Webhook Subscription', READ_ONLY),
       description: 'Get webhook subscription detail by ID.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },
@@ -71,18 +71,16 @@ export function registerWebhookSubscriptionTools(
     isActive: z.boolean().optional().default(true).describe('Whether the subscription is active'),
   });
 
-  /* With the secret left out, the input is strict. A plain object drops a field it does not
-     list and says nothing, so a secret sent anyway would be dropped and the subscription saved
-     without it, while the user believes the secret they sent is in use. A strict object also
-     refuses any other unlisted field, which the default schema drops. */
+  /* With the secret left out, a call that sends one anyway is refused, like a call with any other
+     argument the tool does not list. SECRET_REFUSED also says where a secret can be set. */
   const inputSchema = options.omitSecret
-    ? z.strictObject(saveSchema.omit({ secret: true }).shape, {
+    ? toolInput(saveSchema.omit({ secret: true }).shape, {
         error: (issue) =>
           issue.code === 'unrecognized_keys' && issue.keys.includes('secret')
             ? SECRET_REFUSED
             : undefined,
       })
-    : saveSchema;
+    : toolInput(saveSchema.shape);
 
   server.registerTool(
     'lexq_webhook_subscriptions_save',
@@ -99,7 +97,7 @@ export function registerWebhookSubscriptionTools(
     {
       ...titled('Delete Webhook Subscription', DESTRUCTIVE),
       description: 'Delete a webhook subscription by ID.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },
@@ -112,7 +110,7 @@ export function registerWebhookSubscriptionTools(
       ...titled('Test Webhook Subscription', { ...DESTRUCTIVE, openWorldHint: true }),
       description:
         'Send a test event to verify webhook connectivity. Returns the HTTP status code and success/failure message.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         id: z.string().uuid().describe('Webhook subscription ID'),
       }),
     },

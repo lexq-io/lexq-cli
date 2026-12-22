@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, ADDITIVE, DESTRUCTIVE, titled } from './_shared';
+import { READ_ONLY, ADDITIVE, DESTRUCTIVE, titled, toolInput } from './_shared';
 import {
   ConflictResolutionMode,
   ConflictResolutionStrategy,
@@ -35,7 +35,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Get Policy Group', READ_ONLY),
       description:
         'Get a single policy group by ID. Its currentVersionId and currentDeploymentId are what lexq_deploy_rollback expects, and previousVersionName is the version a rollback restores.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
@@ -47,7 +47,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Create Policy Group', ADDITIVE),
       description: `Create a new policy group. Requires name. Priority is auto-assigned (appended last, tenant-wide); use lexq_groups_reorder to change order. Optionally set conflict resolution, activation group, and description. Policy groups that share an activationGroup form a cluster and must share the same activationMode / activationStrategy / executionLimit; executionLimit is how many of those groups run, not how many rules. A tenant can have at most ${MAX_GROUPS_PER_TENANT} groups that are not ARCHIVED; archive groups you no longer use to free a slot.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         name: z.string().describe('Group name (unique among non-ARCHIVED)'),
         description: z.string().optional().describe('Group description'),
         activationMode: z
@@ -95,7 +95,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Update Policy Group', DESTRUCTIVE),
       description:
         'Update a policy group. Only provided fields are updated; omitted fields remain unchanged, except that activationMode becomes EXCLUSIVE when the request adds an activationGroup to a group without one and sends no activationMode. A deleted group cannot be updated (409 P-059).',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         name: z.string().optional().describe('New name'),
         description: z.string().optional().describe('New description'),
@@ -140,7 +140,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Delete Policy Group', DESTRUCTIVE),
       description: `Delete (archive) a policy group. A deployed group cannot be deleted (P-020); undeploy it first with lexq_deploy_undeploy, which also ends a running A/B test. This cannot be undone. The group no longer appears in lexq_groups_list and its name can be reused right away. Calls that change it (settings, versions, rules, starting an A/B test, publish, deploy, rollback, scheduling a deployment) return 409 P-059. If it was ever executed, deployed, or replayed, it is kept for audit; otherwise it is permanently deleted after ${PURGE_AFTER_DAYS} days.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
@@ -153,7 +153,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Reorder Policy Groups', DESTRUCTIVE),
       description:
         'Reorder policy groups by priority. Priority is tenant-wide and flat (1...N continuous); array index 0 = priority 1 (highest precedence). activationGroup is not affected — this only changes priority.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupIds: z
           .array(z.string().uuid())
           .describe('Group IDs in desired priority order (index 0 = priority 1)'),
@@ -184,7 +184,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         '"contexts") is rejected with C-001 (400), even when its value is empty or null. ' +
         "Starting cancels the group's pending scheduled deployment. Starting while a test is " +
         'already running replaces its challenger and traffic rate.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         testVersionId: z
           .string()
@@ -210,7 +210,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Stop A/B Test', DESTRUCTIVE),
       description:
         'Stop a running A/B test. All traffic is restored to the control (current) version.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
@@ -222,7 +222,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Adjust A/B Test', DESTRUCTIVE),
       description: 'Adjust traffic rate of a running A/B test.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         trafficRate: z
           .number()

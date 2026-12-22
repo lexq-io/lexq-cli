@@ -10,6 +10,7 @@ import {
   limitExport,
   paginationParams,
   titled,
+  toolInput,
 } from './_shared';
 import { parseJson, stringifyJson } from '@/lib/lossless-json';
 import { EXPORT_FORMATS } from '@/lib/export';
@@ -66,7 +67,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
           decisionTraces    — per-rule decision (SELECTED / NO_MATCH / BLOCKED / etc.)
         
         Example facts: {"paymentAmount": 100000, "customerTier": "VIP"}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         versionId: z.string().uuid().describe('Policy version ID to test against'),
         facts: z.string().describe('JSON string of facts object, e.g. {"paymentAmount":100000}'),
         contexts: z.string().optional().describe(CONTEXTS_ARG),
@@ -97,7 +98,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
           resultA / resultB — full DryRunResponse for each version
           diff.mutatedDiff   — changes in mutatedFacts between A and B (key → {before, after})
           diff.generatedDiff — changes in generatedVariables between A and B`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         versionIdA: z.string().uuid().describe('Baseline version ID'),
         versionIdB: z.string().uuid().describe('Candidate version ID'),
         facts: z.string().describe('JSON string of facts object'),
@@ -119,7 +120,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       ...titled('Analyze Requirements', READ_ONLY),
       description:
         'Analyze which input facts a version requires. Returns required keys, types, and an example request body.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID'),
       }),
@@ -177,7 +178,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
           "options": { "baselinePolicyVersionId": "<uuid>", "includeRuleStats": true }
         }
       `,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         body: z.string().describe('JSON string of SimulationRequest'),
       }),
     },
@@ -193,7 +194,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       ...titled('Simulation Status', READ_ONLY),
       description:
         'Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),
     },
@@ -205,7 +206,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     {
       ...titled('List Simulations', READ_ONLY),
       description: 'List simulation history with optional filters.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         status: z.enum(SimulationStatus).optional().describe('Filter by status'),
@@ -227,7 +228,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     {
       ...titled('Cancel Simulation', DESTRUCTIVE),
       description: 'Cancel a running or pending simulation.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),
     },
@@ -239,7 +240,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     {
       ...titled('Export Simulation', READ_ONLY),
       description: `Export simulation results as JSON or CSV. Returns the raw data. ${EXPORT_LIMIT_NOTE}`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         simulationId: z.string().uuid().describe('Simulation ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
       }),
@@ -280,7 +281,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
 
         JSON example: [{"userId":"user_001","paymentAmount":150000}, {"userId":"user_002","paymentAmount":50000}]
       `,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         content: z.string().describe('CSV or JSON content as string'),
         filename: z
           .string()
@@ -320,7 +321,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       ...titled('Download Dataset Template', READ_ONLY),
       description:
         'Generate a sample CSV or JSON template based on the required facts of a version. Use this to understand the expected data format before uploading a dataset.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID'),
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Template format'),

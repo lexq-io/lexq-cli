@@ -2,7 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import dedent from 'dedent';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, DESTRUCTIVE, paginationParams, titled } from './_shared';
+import { READ_ONLY, DESTRUCTIVE, paginationParams, titled, toolInput } from './_shared';
 import { MAX_SNAPSHOT_BYTES } from '@/types/constants';
 import { DeploymentScheduleStatus, DeploymentType } from '@/types/enums';
 import { END_DAY, START_DAY } from '@/lib/dates';
@@ -14,7 +14,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Publish Version', DESTRUCTIVE),
       description: `Publish a DRAFT version (DRAFT → ACTIVE). Locks the version from further edits. Must have at least one rule. Undefined facts that rules only read do not block publishing; call lexq_facts_unregistered first to review them. Publishing fails if an action's targetVar is not a registered fact (ACT-032), if a MUTATE_FACT uses a registered fact that is not a NUMBER fact (ACT-035), if a SET_FACT value does not match the data type of its targetVar (ACT-036), if a value in a rule is over a value limit (P-064), or if the version's rules exceed ${MAX_SNAPSHOT_BYTES / 1024} KB (P-053). Publishing also fails if the version's effective end has already passed (P-058); move the end into the future with lexq_versions_update first.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID to publish'),
         memo: z.string().min(1).describe('Publish memo (required)'),
@@ -32,7 +32,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Deploy to Live', DESTRUCTIVE),
       description:
         'Deploy an ACTIVE (published) version to live traffic. Takes effect immediately. Versions whose effective start date has not arrived are rejected (P-037) — use lexq_deploy_schedule for those. Versions whose effective end has passed are rejected (P-058). Undefined facts do not block deployment; use lexq_facts_unregistered to review what the version references but has not defined.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID to deploy'),
         memo: z.string().min(1).describe('Deployment memo (required)'),
@@ -53,7 +53,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
 
         Pass the currentVersionId and currentDeploymentId from that call as expectedCurrentVersionId and expectedCurrentDeploymentId. If anyone deployed, rolled back or undeployed in between, the rollback is rejected with 409 and nothing changes: P-062 if another version or no version is live, P-063 if the same version is live but from a newer deployment. Read the group again and check with the user before retrying.
       `,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         expectedCurrentVersionId: z
           .string()
@@ -78,7 +78,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Undeploy', DESTRUCTIVE),
       description:
         'Remove the live version from traffic. The version stays ACTIVE but no longer serves requests.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         memo: z.string().min(1).describe('Undeploy reason (required)'),
       }),
@@ -95,7 +95,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Schedule Deployment', DESTRUCTIVE),
       description:
         "Schedule an ACTIVE version with a future effective start date to auto-deploy at that time (Scheduled Deployment). The time is the version's effectiveFrom, set on the DRAFT before publishing; this call takes no time of its own. One pending schedule per group; manual deploy/rollback/undeploy, starting an A/B test, or archiving the group cancels it. A scheduled deployment uses exactly the rules that were scheduled; if they do not match when it runs, it fails with HASH_MISMATCH and nothing is deployed.",
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z
           .string()
@@ -116,7 +116,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Cancel Scheduled Deployment', DESTRUCTIVE),
       description:
         'Cancel the pending scheduled deployment for a group. The version itself is not affected. Fails with P-039 if no pending schedule exists.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
@@ -128,7 +128,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('List Scheduled Deployments', READ_ONLY),
       description: `List scheduled deployments across all groups (all statuses: ${DeploymentScheduleStatus.join(', ')}), newest first.`,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
       }),
@@ -142,7 +142,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Deployment History', READ_ONLY),
       description: 'List deployment history across all groups.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         groupId: z.string().uuid().optional().describe('Filter by group ID'),
@@ -170,7 +170,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Deployment Detail', READ_ONLY),
       description:
         'Get detailed info about a specific deployment including snapshot hash and integrity check.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         deploymentId: z.string().uuid().describe('Deployment ID'),
       }),
     },
@@ -194,7 +194,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('List Deployable Versions', READ_ONLY),
       description:
         'List ACTIVE (published) versions that can be deployed for a group. Use this to find which versions are available before calling deploy live.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
@@ -208,7 +208,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
       ...titled('Deployment Diff', READ_ONLY),
       description:
         'Compare rule snapshots between two versions. Shows added, removed, and modified rules. Useful for reviewing changes before deploying a new version.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         baseVersionId: z.string().uuid().describe('Base version ID (typically the current live)'),
         targetVersionId: z
           .string()
