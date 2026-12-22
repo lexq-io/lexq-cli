@@ -73,7 +73,8 @@ This is the typical lifecycle. **Always follow this order:**
 
 ## Global Options
 
-Every command accepts these flags:
+Every command accepts these flags, with one exception: `lexq serve --mcp` refuses `--dry-run`. Its tools can only
+send requests, not preview them.
 
 | Flag                     | Description                                | Default                               |
 |--------------------------|--------------------------------------------|---------------------------------------|
@@ -81,7 +82,7 @@ Every command accepts these flags:
 | `--api-key <key>`        | Override stored API key                    | from config                           |
 | `--base-url <url>`       | Override API base URL                      | `https://api.lexq.io/api/v1/partners` |
 | `--dry-run`              | Preview the HTTP request without executing | off                                   |
-| `--verbose`              | Show request/response details              | off                                   |
+| `--verbose`              | Show URL, status and duration per request  | off                                   |
 | `--no-color`             | Disable colored output                     | off                                   |
 
 **Agent best practice:** Leave `--format` at its default, `json`, and parse the output programmatically. Use

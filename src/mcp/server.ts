@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { McpServer } from '@modelcontextprotocol/server';
-import { createCallApiFromConfig } from './tools/_shared';
+import { createCallApiFromConfig, type ServeOptions } from './tools/_shared';
 import { registerLocalTools } from './local-tools';
 import { registerAllTools, SERVER_INFO, SERVER_INSTRUCTIONS } from './register';
 
@@ -34,9 +34,9 @@ function getVersion(): string {
  *
  * `legacy` stays at its default of `'serve'`. The clients that run this today speak 2025.
  */
-export function startMcpServer(): void {
+export function startMcpServer(options: ServeOptions): void {
   const version = getVersion();
-  const callApi = createCallApiFromConfig();
+  const callApi = createCallApiFromConfig(options);
 
   serveStdio(
     () => {
@@ -45,7 +45,7 @@ export function startMcpServer(): void {
         { instructions: SERVER_INSTRUCTIONS },
       );
       registerAllTools(server, callApi);
-      registerLocalTools(server);
+      registerLocalTools(server, options);
       return server;
     },
     {

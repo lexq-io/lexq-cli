@@ -52,7 +52,7 @@ export function createCli(): Command {
       'Override API base URL — must include the API prefix, e.g. https://api.lexq.io/api/v1/partners',
     )
     .option('--dry-run', 'Preview the HTTP request without executing')
-    .option('--verbose', 'Show request/response details')
+    .option('--verbose', 'Show URL, status and duration per request')
     .option('--no-color', 'Disable colored output');
 
   // M1: Auth & Infrastructure

@@ -233,7 +233,7 @@ lexq webhook-subscriptions list | get | save | delete | test
 | `--api-key <key>`        | Override stored API key                    |
 | `--base-url <url>`       | Override API base URL                      |
 | `--dry-run`              | Preview the HTTP request without executing |
-| `--verbose`              | Show request/response details              |
+| `--verbose`              | Show URL, status and duration per request  |
 | `--no-color`             | Disable colored output                     |
 
 `--format` only changes how results are printed. A command that writes a file, such as `lexq facts export`, chooses the file's format with `--as csv` or `--as json`.
@@ -245,8 +245,7 @@ Config is stored at `~/.lexq/config.json`:
 ```json
 {
   "apiKey": "YOUR_API_KEY",
-  "baseUrl": "https://api.lexq.io/api/v1/partners",
-  "format": "json"
+  "baseUrl": "https://api.lexq.io/api/v1/partners"
 }
 ```
 
@@ -256,10 +255,11 @@ permissions, the CLI tightens them the next time it saves the file.
 
 ### Environment variables
 
-These are read by the MCP server (`lexq serve --mcp`) and take precedence over the stored
-config unless they are empty. They let an editor or CI target an environment through the
-client's own config block, without writing to `~/.lexq/config.json`. CLI commands use
-`--api-key` and `--base-url` instead.
+Only the MCP server (`lexq serve --mcp`) reads these. They take precedence over the stored
+config unless they are empty, and `--api-key` and `--base-url` take precedence over them.
+The variables let an editor or CI target an environment through the client's own config block,
+without writing to `~/.lexq/config.json`. On a shared computer, give the server its key in
+`LEXQ_API_KEY`, not in `--api-key`: other users can see the options of a running command.
 
 | Variable | Overrides |
 |----------|-----------|

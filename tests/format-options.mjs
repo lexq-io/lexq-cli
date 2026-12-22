@@ -14,8 +14,7 @@
 //   extension, or, when the name says nothing, when `--format` was given and `--as` was not.
 //
 // Requests are read from `--dry-run`, which stops before anything is written, so `--output`
-// names no real file. The dataset template does not honor `--dry-run`, so its request goes to
-// a local server.
+// names no real file.
 //
 // Usage:
 //   pnpm build && node tests/format-options.mjs
@@ -23,7 +22,6 @@
 
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('../dist/index.js', import.meta.url));
@@ -52,10 +50,7 @@ if (!existsSync(CLI)) {
   process.exit(1);
 }
 
-/**
- * Runs the CLI and resolves with its exit code and output. Asynchronous, so the local server
- * below can answer while the CLI waits.
- */
+/** Runs the CLI and resolves with its exit code and output. */
 function run(args) {
   return new Promise((resolve) => {
     execFile(process.execPath, [CLI, ...args], { encoding: 'utf8' }, (error, stdout, stderr) => {
@@ -64,7 +59,8 @@ function run(args) {
   });
 }
 
-const DRY = ['--dry-run', '--api-key', 'test'];
+// Nothing listens on this address, so a command that ignored --dry-run would fail here.
+const DRY = ['--dry-run', '--api-key', 'test', '--base-url', 'http://127.0.0.1:9'];
 const UUID = '11111111-1111-4111-8111-111111111111';
 const FORMAT_NOTE = 'Note: --format sets how results are printed, not the file.';
 
@@ -163,6 +159,12 @@ const cases = [
     file: 'json',
     note: 'Note: blast-radius.CSV will hold json. Pass --as csv to write csv.',
   },
+  {
+    name: '--format json on dataset template, without --as',
+    args: ['--format', 'json', 'analytics', 'dataset', 'template', '--group-id', UUID, '--version-id', UUID],
+    file: 'csv',
+    note: `${FORMAT_NOTE} This file is csv`,
+  },
 ];
 
 for (const c of cases) {
@@ -175,40 +177,6 @@ for (const c of cases) {
     `exit ${r.code}: ${line} | ${r.stderr.trim()}`,
   );
 }
-
-// The dataset template sends its request even with --dry-run, so a local server takes it.
-const seen = [];
-const server = createServer((req, res) => {
-  seen.push(req.url);
-  res.writeHead(200, { 'content-type': 'text/csv' });
-  res.end('amount\n');
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}/api/v1/partners`;
-const template = await run([
-  '--api-key',
-  'test',
-  '--base-url',
-  base,
-  '--format',
-  'json',
-  'analytics',
-  'dataset',
-  'template',
-  '--group-id',
-  UUID,
-  '--version-id',
-  UUID,
-]);
-server.close();
-check(
-  '--format json on dataset template, without --as: asks for csv, with the note',
-  template.code === 0 &&
-    seen.length === 1 &&
-    seen[0].includes('format=csv') &&
-    template.stderr.includes(`${FORMAT_NOTE} This file is csv`),
-  `exit ${template.code}: ${seen.join(' ')} | ${template.stderr.trim()}`,
-);
 
 // ── --as keeps its own check ───────────────────────────────────
 const asTable = await run([...DRY, 'facts', 'export', '--as', 'table']);

@@ -36,8 +36,8 @@ export interface RegisterOptions {
  * Registers all MCP tools on the given server.
  *
  * @param server - McpServer instance
- * @param callApi - how tool calls reach the LexQ API. The stdio server builds one from
- *   ~/.lexq/config.json; a host passes its own.
+ * @param callApi - how tool calls reach the LexQ API. The stdio server builds one from its
+ *   command-line options, environment variables and ~/.lexq/config.json; a host passes its own.
  * @param options - see RegisterOptions.
  */
 export function registerAllTools(

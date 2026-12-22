@@ -62,6 +62,7 @@ const FAILS = '33333333-3333-4333-8333-333333333333';
 const TOO_LARGE = '44444444-4444-4444-8444-444444444444';
 const ERROR_ON_200 = '55555555-5555-4555-8555-555555555555';
 const NOT_LEXQ = '66666666-6666-4666-8666-666666666666';
+const WITH_TEMPLATE = '77777777-7777-4777-8777-777777777777';
 
 const FACTS = '{"amount":1.50,"rate":0.0000001,"count":3}';
 
@@ -123,6 +124,10 @@ const uploadRefused =
 
 const versionNotFound = '{"result":"ERROR","errorCode":"P-002","message":"Policy version not found."}';
 
+// A dataset template in JSON is a file, not an envelope, and its Content-Disposition header says so.
+const template = '[ {\n  "amount" : 1.50\n} ]';
+const templateHeaders = { 'content-disposition': 'attachment; filename="template.json"' };
+
 const stats =
   '{"result":"SUCCESS","data":{"totalExecutions":10,"successCount":10,"noMatchCount":0,' +
   '"failureCount":0,"successRate":100.0,"avgLatencyMs":12.0}}';
@@ -140,7 +145,7 @@ function route(path) {
   if (path.endsWith(`/policy-groups/${GROUP}/profile`)) return [200, profile];
   if (path.endsWith('/execution/history/stats')) return [200, stats];
   if (path.endsWith('/analytics/datasets/upload')) return [400, uploadRefused];
-  // Every dataset template request is refused here.
+  if (path.endsWith(`/versions/${WITH_TEMPLATE}/dataset-template`)) return [200, template, templateHeaders];
   if (path.endsWith('/dataset-template')) return [404, versionNotFound];
   return [404, '{"result":"ERROR","errorCode":"NOT_FOUND","message":"no fixture"}'];
 }
@@ -156,8 +161,8 @@ const server = createServer((req, res) => {
   req.on('end', () => {
     const path = new URL(req.url ?? '/', 'http://stub').pathname;
     received.push({ method: req.method, path, body });
-    const [status, answer] = route(path);
-    res.writeHead(status, { 'content-type': 'application/json' });
+    const [status, answer, headers] = route(path);
+    res.writeHead(status, { 'content-type': 'application/json', ...headers });
     res.end(answer);
   });
 });
@@ -323,8 +328,7 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   );
 }
 
-// `analytics dataset template` requests its file without the API client, and a refusal still
-// prints the code, message and status LexQ sent.
+// A command that asks for a file prints the code, message and status LexQ sent when it is refused.
 {
   const r = await cli('analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', OK);
   const out = parse(r.stderr);
@@ -335,9 +339,22 @@ console.log(`\n  ${DIM}stub: ${baseUrl}${NC}\n`);
   );
 }
 
-// A command run with no API key sends nothing and prints AUTH with status 401. `auth whoami` and
-// `analytics dataset template` look for the key themselves, and print the same error as a command
-// that goes through the API client. HOME holds no stored key.
+// A JSON file is printed as LexQ sent it, with its layout and its numbers.
+{
+  const r = await cli(
+    ...['analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', WITH_TEMPLATE],
+    ...['--as', 'json'],
+  );
+  check(
+    'cli dataset template --as json: prints the file as sent',
+    r.status === 0 && r.stdout === `${template}\n`,
+    r.stdout + r.stderr,
+  );
+}
+
+// A command run with no API key sends nothing and prints AUTH with status 401. `auth whoami` looks
+// for the key itself, and prints the same error as a command that leaves it to the API client. HOME
+// holds no stored key.
 {
   const sentBefore = received.length;
   for (const [name, args] of [

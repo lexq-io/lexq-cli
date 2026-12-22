@@ -28,7 +28,7 @@ export class ApiError extends Error {
 /**
  * The error thrown, before anything is sent, when there is no API key.
  *
- * Exported for `auth whoami` and `analytics dataset template`, which look for the key themselves.
+ * Exported for `auth whoami`, which looks for the key itself.
  */
 export function notAuthenticated(): ApiError {
   return new ApiError(401, 'AUTH', 'Not authenticated. Run "lexq auth login" first.');
@@ -56,7 +56,7 @@ type RequestOptions = ApiClientOptions & {
  * tells Excel a CSV export is UTF-8, so a file the CLI writes out keeps it. An MCP tool's text is
  * read, not opened in a spreadsheet, and leaves it out.
  */
-export async function readFileText(response: Response, keepByteOrderMark = false): Promise<string> {
+async function readFileText(response: Response, keepByteOrderMark = false): Promise<string> {
   if (!keepByteOrderMark) return response.text();
   return new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer());
 }
@@ -159,10 +159,8 @@ function assertOk<T>(response: Response, json: ApiResponse<T>): void {
  * message. An intermediary between the caller and the API (a proxy or gateway, possibly the
  * caller's own) can refuse with a page of its own or with no body at all, and then the status is
  * all there is to report.
- *
- * Exported for `analytics dataset template`, which requests its file without this client.
  */
-export async function refusal(response: Response): Promise<ApiError> {
+async function refusal(response: Response): Promise<ApiError> {
   let json: Partial<ApiResponse<unknown>> | undefined;
   try {
     json = parseJson(await response.text()) as Partial<ApiResponse<unknown>>;
