@@ -7,8 +7,8 @@
 LexQ CLI (`@lexq/cli`, binary: `lexq`) manages a policy execution engine. Policies are business rules (if-then) that
 evaluate input facts and produce actions: change a number such as a discount, set a fact, or record a rejection.
 
-The CLI also doubles as an **MCP server** — run `lexq serve --mcp` to expose the full command inventory as MCP tools to
-any MCP-compatible AI client.
+The CLI also doubles as an **MCP server** — run `lexq serve --mcp` to offer its commands as MCP tools to any
+MCP-compatible AI client.
 
 This file tells you how to use the CLI as an AI agent.
 
@@ -145,7 +145,7 @@ Connect via:
 - **Cloud:** `https://mcp.lexq.io` (OAuth 2.1)
 - **Local stdio:** `npx @lexq/cli serve --mcp`
 
-The MCP toolset mirrors the CLI command inventory one-to-one.
+Every command in the inventory above has an MCP tool, except `auth login`, `auth logout`, `status`, and `serve`.
 
 ## API Shape
 
@@ -170,7 +170,10 @@ The MCP toolset mirrors the CLI command inventory one-to-one.
 | `WH-` error on subscription | Webhook URL must be HTTPS and return 2xx for a POST                 |
 | Network error               | Check `lexq status` for API health                                  |
 
-`errorCode` is of the form `<domain>-<number>` (`P-002`, `ACT-016`). See `lexq-shared/SKILL.md` for the prefix table.
+When LexQ refuses a call, `errorCode` is of the form `<domain>-<number>` (`P-002`, `ACT-016`). See
+`lexq-shared/SKILL.md` for the prefix table. The CLI sets the other codes itself: `AUTH` when there is no API key,
+`UNKNOWN` when an error response has no LexQ code, such as one from a proxy, and `CLI_ERROR` for other errors. Some
+usage errors, such as a missing `--memo` or an unknown option, print plain text without a code.
 
 ## Contributing in This Repo (coding agents)
 

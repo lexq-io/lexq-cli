@@ -78,11 +78,12 @@ lexq rules create --group-id <gid> --version-id <vid> --json '{
 lexq rules create --group-id <gid> --version-id <vid> --json '{
   "name": "Base Tier - 5%",
   "condition": {
-    "type": "SINGLE",
-    "field": "paymentAmount",
-    "operator": "GREATER_THAN_OR_EQUAL",
-    "value": 30000,
-    "valueType": "NUMBER"
+    "type": "GROUP",
+    "operator": "AND",
+    "children": [
+      { "type": "SINGLE", "field": "paymentAmount", "operator": "GREATER_THAN_OR_EQUAL", "value": 30000, "valueType": "NUMBER" },
+      { "type": "SINGLE", "field": "paymentAmount", "operator": "LESS_THAN", "value": 100000, "valueType": "NUMBER" }
+    ]
   },
   "actions": [{
     "type": "MUTATE_FACT",
@@ -176,7 +177,8 @@ lexq analytics dry-run --version-id <vid> --debug --json '{
 lexq versions clone --group-id <gid> --id <v1id>
 # → Save the new version ID (v2)
 
-# 2. Update the discount rule in v2
+# 2. Update the discount rule in v2. Its ID differs from the one in v1, so list v2's rules first
+lexq rules list --group-id <gid> --version-id <v2id>
 lexq rules update --group-id <gid> --version-id <v2id> --id <ruleId> --json '{
   "actions": [{
     "type": "MUTATE_FACT",
