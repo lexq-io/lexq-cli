@@ -2621,8 +2621,7 @@
             "type": "string"
           },
           "isActive": {
-            "default": true,
-            "description": "Whether the subscription is active",
+            "description": "Whether the subscription is active. A new subscription is always active. An update that omits this turns the subscription on, so send false to keep an inactive subscription inactive.",
             "type": "boolean"
           },
           "name": {
@@ -2631,8 +2630,7 @@
             "type": "string"
           },
           "payloadFormat": {
-            "default": "GENERIC",
-            "description": "Payload format",
+            "description": "Payload format. When omitted, a new subscription uses GENERIC and an update keeps the current format.",
             "enum": [
               "GENERIC",
               "SLACK"
@@ -2640,7 +2638,7 @@
             "type": "string"
           },
           "secret": {
-            "description": "HMAC-SHA256 signing secret",
+            "description": "HMAC-SHA256 signing secret. When omitted, an update keeps the current secret.",
             "type": "string"
           },
           "subscribedEvents": {
