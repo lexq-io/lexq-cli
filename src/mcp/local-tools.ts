@@ -12,6 +12,7 @@ import {
   ADDITIVE,
   localApiOptions,
   titled,
+  toolInput,
   type McpToolResult,
   type ServeOptions,
 } from './tools/_shared';
@@ -122,7 +123,7 @@ export function registerLocalTools(server: McpServer, options: ServeOptions): vo
         Returns the stored path and a ready-to-use dataset block for lexq_simulation_start:
           dataset: { "type": "UPLOADED", "source": "${UPLOADED_DATASET_SOURCE}", "path": "<returned path>" }
       `,
-      inputSchema: z.object({
+      inputSchema: toolInput({
         file: z
           .string()
           .min(1)

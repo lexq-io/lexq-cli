@@ -149,3 +149,6 @@ jobs:
 
       - name: Global options
         run: node tests/global-options.mjs
+
+      - name: Unknown arguments
+        run: node tests/unknown-arguments.mjs

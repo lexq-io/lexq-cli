@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, ADDITIVE, titled } from './_shared';
+import { READ_ONLY, ADDITIVE, titled, toolInput } from './_shared';
 import { apiPath } from '@/lib/api-path';
 
 /**
@@ -33,7 +33,7 @@ export function registerDomainTemplateTools(server: McpServer, callApi: CallApi)
       ...titled('Preview Domain Template', READ_ONLY),
       description:
         'Preview exactly what a domain template will provision before applying it: the fact definitions it registers (an input with a value domain carries its allowed values or range), the sample rules it creates with a description of each, and an apply plan. This is a read-only dry run; nothing is created. factConflicts lists keys this tenant already has with a different type, or with different allowed values or a different range on an input fact. While it is not empty, apply fails with P-061 and creates nothing: delete those facts or change them to match the template, then apply. plan is null for a template that cannot be applied yet.',
-      inputSchema: z.object({
+      inputSchema: toolInput({
         template: TEMPLATE_KEY.describe(
           'Domain template key (e.g. ECOMMERCE). Use lexq_domain_templates_list to see the keys.',
         ),
@@ -48,7 +48,7 @@ export function registerDomainTemplateTools(server: McpServer, callApi: CallApi)
       ...titled('Apply Domain Template', ADDITIVE),
       description:
         "Apply a domain template to the current tenant. Creates the template's fact definitions and a new policy group pre-populated with its sample rules as a DRAFT version. Apply never overwrites existing schema: a key that already exists with the same definition is kept as it is. Run lexq_domain_templates_preview first. If its factConflicts is not empty, apply fails with P-061 and creates nothing until those facts are deleted or changed to match the template. A template whose isAvailable is false cannot be applied.",
-      inputSchema: z.object({
+      inputSchema: toolInput({
         template: TEMPLATE_KEY.describe('Domain template key to apply (e.g. ECOMMERCE).'),
         customName: z
           .string()
