@@ -139,7 +139,9 @@ simulations, and replays can list two groups under that name. These records carr
 tables of `lexq deploy history`, `deploy schedules`, `history list`, and
 `analytics simulation list` (`--format table`), a deleted group's name shows as
 `(deleted) <name>`. To see one group's deployments or executions only, pass its ID to
-`lexq deploy history --group-id` or `lexq history list --group-id`.
+`lexq deploy history --group-id` or `lexq history list --group-id`. For `history list`,
+the window is the last 30 days unless you pass dates, so pass `--start-date` to see earlier
+executions.
 
 ## Conflict Resolution
 

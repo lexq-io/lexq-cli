@@ -34,6 +34,11 @@ Filter options:
 Dates are `yyyy-MM-dd`, whole days in the organization time zone (`tenantTimezone` in
 `lexq auth whoami`), not UTC.
 
+Without dates the window is the last 30 days through today, so an empty list says nothing about
+older executions. To see those, pass `--start-date`; how far back the list goes depends on the
+organization's plan. With `--end-date` alone, the window is the last 30 days through that date.
+A search with `--trace-id` has no default window.
+
 ### Execution Statuses
 
 | Status     | Meaning                                                                                       |

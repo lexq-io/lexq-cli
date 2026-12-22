@@ -48,6 +48,12 @@ export function registerHistoryCommands(program: Command): void {
       'after',
       dedent`
 
+        Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization
+        time zone, so an empty list says nothing about older executions. To see those, pass
+        --start-date; how far back the list goes depends on the organization's plan. With
+        --end-date alone, the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through that date. A search with
+        --trace-id has no default window.
+
         Examples:
           $ lexq history list --status ERROR --format table
           $ lexq history list --group-id <gid> --start-date 2026-04-01 --end-date 2026-04-15
