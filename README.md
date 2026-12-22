@@ -269,6 +269,9 @@ Config is stored at `~/.lexq/config.json`:
 }
 ```
 
+The base URL must start with `https://`. Only `localhost`, `127.0.0.1` and `[::1]` can use `http://`.
+The CLI does not follow redirects.
+
 The file holds an API key in plain text. It is saved with mode `0600` inside a `0700`
 directory, so only its owner can read it. If an older version created it with looser
 permissions, the CLI tightens them the next time it saves the file.

@@ -70,14 +70,32 @@ function describeForm(form: FormData): string[] {
   );
 }
 
+/** What a key is made of: ASCII letters, digits and marks, with no space. */
+const KEY_CHARACTERS = /^[\x21-\x7e]+$/;
+
+/** The hosts that can use http://, as `URL.hostname` writes them. All three are this computer. */
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
 async function doFetch(method: string, path: string, options: RequestOptions): Promise<Response> {
   const config = loadConfig();
   const baseUrl = options.baseUrl ?? config.baseUrl;
-  const apiKey = options.apiKey ?? config.apiKey;
+  const apiKey = (options.apiKey ?? config.apiKey)?.trim();
 
   if (!apiKey) throw notAuthenticated();
+  // fetch refuses a key with a line break inside, and its error repeats the whole key.
+  if (!KEY_CHARACTERS.test(apiKey)) {
+    throw new Error(
+      'The API key has a character that no key has, such as a space, a line break or an accented letter, so nothing was sent. Check the key you passed, or save it again with "lexq auth login".',
+    );
+  }
 
   const url = new URL(path, baseUrl.endsWith('/') ? baseUrl : baseUrl + '/');
+  // The key goes in a header, and http:// sends headers unencrypted.
+  if (url.protocol !== 'https:' && !LOOPBACK_HOSTS.includes(url.hostname)) {
+    throw new Error(
+      `The base URL must start with https://, so nothing was sent to ${url.protocol}//${url.host}. Only localhost, 127.0.0.1 and [::1] can use http://.`,
+    );
+  }
   if (options.params) {
     for (const [key, value] of Object.entries(options.params)) {
       if (value !== undefined && value !== '') url.searchParams.set(key, value);
@@ -117,6 +135,9 @@ async function doFetch(method: string, path: string, options: RequestOptions): P
     method,
     headers,
     body: options.form ?? (options.body ? stringifyJson(options.body) : undefined),
+    // The LexQ API does not redirect https:// requests. Followed, a redirect would take the key to
+    // any host it names, and a 301 or 302 would turn a POST into a GET.
+    redirect: 'manual',
   });
   if (options.verbose) {
     console.error(`← ${response.status} ${response.statusText} (${Date.now() - startTime}ms)`);
@@ -158,9 +179,19 @@ function assertOk<T>(response: Response, json: ApiResponse<T>): void {
  * The error for a refused request. The API refuses with an envelope that carries a code and a
  * message. An intermediary between the caller and the API (a proxy or gateway, possibly the
  * caller's own) can refuse with a page of its own or with no body at all, and then the status is
- * all there is to report.
+ * all there is to report. A redirect is refused here too, with the address it names.
  */
 async function refusal(response: Response): Promise<ApiError> {
+  const location = response.status < 400 ? response.headers.get('location') : null;
+  if (location) {
+    await response.body?.cancel();
+    return new ApiError(
+      response.status,
+      null,
+      `The server redirected the request to ${location}, and the CLI does not follow redirects. Check the base URL.`,
+    );
+  }
+
   let json: Partial<ApiResponse<unknown>> | undefined;
   try {
     json = parseJson(await response.text()) as Partial<ApiResponse<unknown>>;

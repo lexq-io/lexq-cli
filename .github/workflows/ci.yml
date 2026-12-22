@@ -141,6 +141,9 @@ jobs:
       - name: IDs and keys stay in their path segment
         run: node tests/path-segments.mjs
 
+      - name: Where the API key is sent
+        run: node tests/key-destination.mjs
+
       - name: Rules toggle accepts only true or false
         run: node tests/rules-toggle.mjs
 

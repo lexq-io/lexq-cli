@@ -33,7 +33,8 @@ The API key is passed as `X-API-KEY` header on every request. You can also overr
 lexq groups list --api-key lexq_us_override_key
 ```
 
-**Base URL:** `https://api.lexq.io/api/v1/partners` (default). Override with `--base-url`.
+**Base URL:** `https://api.lexq.io/api/v1/partners` (default). Override with `--base-url`, which takes an `https://`
+address, or an `http://` one on `localhost`, `127.0.0.1` or `[::1]`.
 
 ## Core Concepts
 
