@@ -8,6 +8,14 @@ export default tseslint.config(
         files: ['**/*.ts'],
         rules: {
             'no-console': 'off', // stdout is this tool's output
+            'no-restricted-properties': [
+                'error',
+                {
+                    object: 'process',
+                    property: 'exit',
+                    message: 'Use exit() from src/lib/exit.ts, which writes out stdout and stderr first.',
+                },
+            ],
             '@typescript-eslint/no-unused-vars': [
                 'error',
                 {

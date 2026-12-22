@@ -55,6 +55,8 @@
     "test:tool-result": "pnpm build && node tests/tool-result.mjs",
     "test:webhook-secret": "pnpm build && node tests/webhook-secret.mjs",
     "test:query-params": "pnpm build && node tests/query-params.mjs",
+    "test:whole-numbers": "pnpm build && node tests/whole-numbers.mjs",
+    "test:long-output": "pnpm build && node tests/long-output.mjs",
     "test:engine-output": "pnpm build && node tests/engine-output.mjs",
     "test:path-segments": "pnpm build && node tests/path-segments.mjs",
     "test:rules-toggle": "pnpm build && node tests/rules-toggle.mjs",

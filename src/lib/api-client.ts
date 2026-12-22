@@ -1,4 +1,5 @@
 import { loadConfig } from './config';
+import { exit } from './exit';
 import { parseJson, stringifyJson } from './lossless-json';
 import type { ApiResponse, ResponseMeta } from '@/types/api';
 
@@ -105,7 +106,7 @@ async function doFetch(method: string, path: string, options: RequestOptions): P
       console.log(`  ${stringifyJson(options.body, 2) ?? ''}`);
     }
     console.log('\n(Use without --dry-run to execute)');
-    process.exit(0);
+    await exit(0);
   }
 
   if (options.verbose) {

@@ -1,4 +1,5 @@
 import { createCli } from './cli';
+import { exit } from './lib/exit';
 import { printError } from './lib/output';
 
 async function main(): Promise<void> {
@@ -8,7 +9,7 @@ async function main(): Promise<void> {
     await program.parseAsync(process.argv);
   } catch (error) {
     printError(error);
-    process.exit(1);
+    await exit(1);
   }
 }
 

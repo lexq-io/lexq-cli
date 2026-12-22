@@ -1,6 +1,7 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
+import { exit } from '@/lib/exit';
 import { printJson, printError } from '@/lib/output';
 import type { WhoAmIResponse } from '@/types/auth';
 
@@ -39,7 +40,7 @@ export function registerStatusCommand(program: Command): void {
         });
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

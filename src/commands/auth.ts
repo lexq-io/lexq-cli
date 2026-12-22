@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { saveConfig, deleteConfig, loadConfig, getConfigPath } from '@/lib/config';
 import { apiRequest, notAuthenticated } from '@/lib/api-client';
+import { exit } from '@/lib/exit';
 import { printDone, printJson, printError } from '@/lib/output';
 import { readLine } from '@/lib/prompt';
 import type { WhoAmIResponse } from '@/types/auth';
@@ -66,7 +67,7 @@ export function registerAuthCommands(program: Command): void {
         if (format === 'table') console.log('  Run "lexq auth whoami" to verify.');
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -74,7 +75,7 @@ export function registerAuthCommands(program: Command): void {
   auth
     .command('logout')
     .description('Remove stored credentials')
-    .action(() => {
+    .action(async () => {
       try {
         const { format, dryRun } = program.opts();
         if (dryRun) {
@@ -88,7 +89,7 @@ export function registerAuthCommands(program: Command): void {
         printDone(format, 'Credentials removed.');
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -135,7 +136,7 @@ export function registerAuthCommands(program: Command): void {
         });
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

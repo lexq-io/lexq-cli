@@ -3,6 +3,7 @@ import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
 import { PlatformEventType, type WebhookPayloadFormat } from '@/types/enums';
@@ -82,7 +83,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -107,7 +108,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -169,7 +170,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -204,7 +205,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         printDone(globalOpts.format, `Webhook subscription ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -245,7 +246,7 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }
