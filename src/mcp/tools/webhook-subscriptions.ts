@@ -65,10 +65,19 @@ export function registerWebhookSubscriptionTools(
     payloadFormat: z
       .enum(WebhookPayloadFormat)
       .optional()
-      .default('GENERIC')
-      .describe('Payload format'),
-    secret: z.string().optional().describe('HMAC-SHA256 signing secret'),
-    isActive: z.boolean().optional().default(true).describe('Whether the subscription is active'),
+      .describe(
+        'Payload format. When omitted, a new subscription uses GENERIC and an update keeps the current format.',
+      ),
+    secret: z
+      .string()
+      .optional()
+      .describe('HMAC-SHA256 signing secret. When omitted, an update keeps the current secret.'),
+    isActive: z
+      .boolean()
+      .optional()
+      .describe(
+        'Whether the subscription is active. A new subscription is always active. An update that omits this turns the subscription on, so send false to keep an inactive subscription inactive.',
+      ),
   });
 
   /* With the secret left out, a call that sends one anyway is refused, like a call with any other

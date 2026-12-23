@@ -143,10 +143,14 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
           name                string      Subscription name (required, unique per tenant)
           webhookUrl          string      Webhook endpoint URL (required)
           subscribedEvents    string[]    ${PlatformEventType.join(', ')}
-          payloadFormat       string      ${withNotes(FORMAT_NOTES).join(' or ')}  [default: GENERIC]
+          payloadFormat       string      ${withNotes(FORMAT_NOTES).join(' or ')} (optional)
           secret              string      HMAC-SHA256 signing secret (optional)
-          isActive            boolean     Enable/disable (optional)  [default: true]
+          isActive            boolean     Enable/disable (optional)
           id                  string      Provide to update, omit to create
+
+        A new subscription uses GENERIC when payloadFormat is omitted, and is always active.
+        An update keeps the current payloadFormat and secret when they are omitted, but turns
+        the subscription on when isActive is omitted. Send "isActive": false to keep it inactive.
 
         When secret is set, an X-LexQ-Signature header (sha256=hex) is sent for verification.
       `,

@@ -57,8 +57,11 @@ const ARGS = {
   webhookUrl: 'https://hooks.example.com/lexq',
   subscribedEvents: ['DEPLOYED'],
 };
-/** What the tool adds to ARGS before it sends them: the two defaults. */
-const SENT = { ...ARGS, payloadFormat: 'GENERIC', isActive: true };
+/**
+ * What the tool sends for ARGS. It adds nothing: a payloadFormat it added to an update would
+ * replace the saved one.
+ */
+const SENT = ARGS;
 
 /** Sorts object keys, so two schemas compare by content and not by key order. */
 function canonical(value) {
@@ -126,6 +129,29 @@ check('save lists `secret`', plainSave?.inputSchema?.properties?.secret !== unde
   check(
     'a secret goes to the API with the rest',
     !got.isError && same(got.requests, [{ method: 'POST', path: 'webhook-subscriptions', body: { ...SENT, secret: SECRET } }]),
+    show(got),
+  );
+}
+
+{
+  const got = await plain.save({ ...ARGS, id: SUBSCRIPTION_ID });
+  check(
+    'an update sends no payloadFormat and no isActive when the call has neither',
+    !got.isError &&
+      same(got.requests, [
+        { method: 'POST', path: 'webhook-subscriptions', body: { ...ARGS, id: SUBSCRIPTION_ID } },
+      ]),
+    show(got),
+  );
+}
+
+{
+  const args = { ...ARGS, id: SUBSCRIPTION_ID, payloadFormat: 'SLACK', isActive: false };
+  const got = await plain.save(args);
+  check(
+    'an update sends the payloadFormat and isActive that the call has',
+    !got.isError &&
+      same(got.requests, [{ method: 'POST', path: 'webhook-subscriptions', body: args }]),
     show(got),
   );
 }
