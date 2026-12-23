@@ -57,6 +57,7 @@
     "test:query-params": "pnpm build && node tests/query-params.mjs",
     "test:engine-output": "pnpm build && node tests/engine-output.mjs",
     "test:path-segments": "pnpm build && node tests/path-segments.mjs",
+    "test:key-destination": "pnpm build && node tests/key-destination.mjs",
     "test:rules-toggle": "pnpm build && node tests/rules-toggle.mjs",
     "test:local-server-settings": "pnpm build && node tests/local-server-settings.mjs",
     "test:global-options": "pnpm build && node tests/global-options.mjs",
