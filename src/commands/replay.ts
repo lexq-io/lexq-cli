@@ -6,6 +6,7 @@ import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
 import type {
@@ -15,6 +16,7 @@ import type {
 } from '@/types/replay';
 import { WINDOW_END_DAY, WINDOW_START_DAY, utcMinute } from '@/lib/dates';
 import { apiPath } from '@/lib/api-path';
+import { wholeNumber } from '@/lib/whole-number';
 
 export function registerReplayCommands(program: Command): void {
   const replay = program
@@ -72,7 +74,7 @@ export function registerReplayCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -102,7 +104,9 @@ export function registerReplayCommands(program: Command): void {
           from: opts.from,
           to: opts.to,
         };
-        if (opts.maxRecords) body.maxRecords = Number(opts.maxRecords);
+        if (opts.maxRecords !== undefined) {
+          body.maxRecords = wholeNumber('--max-records', opts.maxRecords);
+        }
 
         const data = await apiRequest<ReplayJobSubmitResponse>('POST', 'replay/jobs', {
           apiKey: globalOpts.apiKey,
@@ -114,7 +118,7 @@ export function registerReplayCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -157,7 +161,7 @@ export function registerReplayCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -185,7 +189,7 @@ export function registerReplayCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -217,7 +221,7 @@ export function registerReplayCommands(program: Command): void {
         printDone(globalOpts.format, `Replay job ${opts.id} canceled.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -257,7 +261,7 @@ export function registerReplayCommands(program: Command): void {
         });
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

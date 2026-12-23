@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest, apiRequestWithMeta } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
+import { exit } from '@/lib/exit';
 import {
   printDone,
   printJson,
@@ -86,7 +87,7 @@ export function registerRuleCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -113,7 +114,7 @@ export function registerRuleCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -205,7 +206,7 @@ export function registerRuleCommands(program: Command): void {
         printUnregisteredFactsWarning(meta?.unregisteredFacts ?? []);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -254,7 +255,7 @@ export function registerRuleCommands(program: Command): void {
         printUnregisteredFactsWarning(meta?.unregisteredFacts ?? []);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -285,7 +286,7 @@ export function registerRuleCommands(program: Command): void {
         printDone(globalOpts.format, `Rule ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -334,7 +335,7 @@ export function registerRuleCommands(program: Command): void {
         printDone(globalOpts.format, `${ruleIds.length} rules reordered.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -380,7 +381,7 @@ export function registerRuleCommands(program: Command): void {
         printDone(globalOpts.format, `Rule ${opts.id} ${isEnabled ? 'enabled' : 'disabled'}.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

@@ -1,6 +1,7 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
+import { exit } from '@/lib/exit';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
 import type {
@@ -66,7 +67,7 @@ export function registerDomainTemplateCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -102,7 +103,7 @@ export function registerDomainTemplateCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -156,7 +157,7 @@ export function registerDomainTemplateCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

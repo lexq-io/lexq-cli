@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import type { RevealAuditItem } from '@/types/provenance';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
@@ -48,7 +49,7 @@ export function registerProvenanceCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -114,7 +115,7 @@ export function registerProvenanceCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

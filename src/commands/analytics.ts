@@ -9,6 +9,7 @@ import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import { formatCount } from '@/lib/format-count';
 import { parseJson, type LosslessNumber } from '@/lib/lossless-json';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import {
   groupLabel,
   printDone,
@@ -103,7 +104,7 @@ export function registerAnalyticsCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -153,7 +154,7 @@ export function registerAnalyticsCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -210,7 +211,7 @@ export function registerAnalyticsCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -292,7 +293,7 @@ export function registerAnalyticsCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -435,7 +436,7 @@ export function registerAnalyticsCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -490,7 +491,7 @@ export function registerAnalyticsCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -522,7 +523,7 @@ export function registerAnalyticsCommands(program: Command): void {
         printDone(globalOpts.format, `Simulation ${opts.id} canceled.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -558,7 +559,7 @@ export function registerAnalyticsCommands(program: Command): void {
         });
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -614,7 +615,7 @@ export function registerAnalyticsCommands(program: Command): void {
         printJson(result);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -656,7 +657,7 @@ export function registerAnalyticsCommands(program: Command): void {
         );
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

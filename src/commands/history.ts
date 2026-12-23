@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { groupLabel, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import type {
   ExecutionHistorySummary,
@@ -98,7 +99,7 @@ export function registerHistoryCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -131,7 +132,7 @@ export function registerHistoryCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -195,7 +196,7 @@ export function registerHistoryCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

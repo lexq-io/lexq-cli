@@ -1,5 +1,6 @@
 import { type Command } from 'commander';
 import dedent from 'dedent';
+import { exit } from '@/lib/exit';
 import { printError } from '@/lib/output';
 import { startMcpServer } from '@/mcp/server';
 
@@ -30,14 +31,14 @@ export function registerServeCommand(program: Command): void {
           }
       `,
     )
-    .action((opts) => {
+    .action(async (opts) => {
       if (!opts.mcp) {
         console.error(
           'Error: --mcp flag is required.\n' +
             'Usage: lexq serve --mcp\n\n' +
             'Starts a stdio MCP server for Claude Desktop, Cursor, and other MCP clients that start a local server.',
         );
-        process.exit(1);
+        await exit(1);
       }
 
       const { apiKey, baseUrl, verbose, dryRun } = program.opts();
@@ -47,7 +48,7 @@ export function registerServeCommand(program: Command): void {
             'serve --mcp does not take --dry-run: its tools can only send requests, not preview them. Nothing was started.',
           ),
         );
-        process.exit(1);
+        await exit(1);
       }
 
       startMcpServer({ apiKey, baseUrl, verbose });

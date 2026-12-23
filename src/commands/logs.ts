@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import type { PageResponse } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import type { FailureLogResponse } from '@/types/logs';
 import { FailureStatus, TaskType } from '@/types/enums';
@@ -99,7 +100,7 @@ export function registerLogCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -129,7 +130,7 @@ export function registerLogCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

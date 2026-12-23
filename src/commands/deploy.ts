@@ -2,6 +2,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import type { PageResponse, UnregisteredFact } from '@/types/api';
+import { exit } from '@/lib/exit';
 import {
   groupLabel,
   printDone,
@@ -93,7 +94,7 @@ export function registerDeployCommands(program: Command): void {
         printDone(globalOpts.format, `Version ${opts.versionId} published.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -130,7 +131,7 @@ export function registerDeployCommands(program: Command): void {
         printDone(globalOpts.format, `Version ${opts.versionId} deployed to live.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -193,7 +194,7 @@ export function registerDeployCommands(program: Command): void {
         printDone(globalOpts.format, `Group ${opts.groupId} rolled back.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -230,7 +231,7 @@ export function registerDeployCommands(program: Command): void {
         printDone(globalOpts.format, `Group ${opts.groupId} undeployed.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -290,7 +291,7 @@ export function registerDeployCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -318,7 +319,7 @@ export function registerDeployCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -364,7 +365,7 @@ export function registerDeployCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -396,7 +397,7 @@ export function registerDeployCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -429,7 +430,7 @@ export function registerDeployCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -476,7 +477,7 @@ export function registerDeployCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -514,7 +515,7 @@ export function registerDeployCommands(program: Command): void {
         printDone(globalOpts.format, `Scheduled deployment canceled for group ${opts.groupId}.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -578,7 +579,7 @@ export function registerDeployCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

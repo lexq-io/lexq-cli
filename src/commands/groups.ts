@@ -8,6 +8,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { parseJson } from '@/lib/lossless-json';
+import { exit } from '@/lib/exit';
 import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
 import type {
@@ -22,6 +23,7 @@ import type {
 import { ConflictResolutionMode, PolicyGroupStatus } from '@/types/enums';
 import { utcMinute } from '@/lib/dates';
 import { apiPath } from '@/lib/api-path';
+import { wholeNumber } from '@/lib/whole-number';
 
 export function registerGroupCommands(program: Command): void {
   const groups = program
@@ -85,7 +87,7 @@ export function registerGroupCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -106,7 +108,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -153,7 +155,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -191,7 +193,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -231,7 +233,7 @@ export function registerGroupCommands(program: Command): void {
         printDone(globalOpts.format, `Group ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -275,7 +277,7 @@ export function registerGroupCommands(program: Command): void {
         printDone(globalOpts.format, `${groupIds.length} groups reordered.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -330,7 +332,7 @@ export function registerGroupCommands(program: Command): void {
         const globalOpts = program.opts();
         const body: StartAbTestRequest = {
           testVersionId: opts.versionId,
-          trafficRate: Number(opts.trafficRate),
+          trafficRate: wholeNumber('--traffic-rate', opts.trafficRate),
         };
         const data = await apiRequest<PolicyGroupDetail>(
           'POST',
@@ -346,7 +348,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -375,7 +377,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -400,7 +402,7 @@ export function registerGroupCommands(program: Command): void {
       try {
         const globalOpts = program.opts();
         const body: AdjustTrafficRateRequest = {
-          trafficRate: Number(opts.trafficRate),
+          trafficRate: wholeNumber('--traffic-rate', opts.trafficRate),
         };
         const data = await apiRequest<unknown>(
           'PATCH',
@@ -416,7 +418,7 @@ export function registerGroupCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

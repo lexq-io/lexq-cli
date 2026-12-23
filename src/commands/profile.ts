@@ -9,6 +9,7 @@ import { type Command } from 'commander';
 import dedent from 'dedent';
 import { apiRequest } from '@/lib/api-client';
 import { PERCENTILE_MIN_N } from '@/lib/percentiles';
+import { exit } from '@/lib/exit';
 import { printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { ProfileCacheState } from '@/types/enums';
 import type { ProfileOverview, RuleLatencyDetail } from '@/types/profile';
@@ -148,7 +149,7 @@ export function registerProfileCommands(program: Command): void {
         );
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }

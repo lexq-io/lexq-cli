@@ -4,6 +4,7 @@ import { apiRequest, apiRequestWithMeta } from '@/lib/api-client';
 import { formatValueDomainMismatchWarning } from '@/lib/value-domain-warning';
 import { EXPORT_FORMATS, fileFormat, runExport } from '@/lib/export';
 import type { PageResponse, UnregisteredFact } from '@/types/api';
+import { exit } from '@/lib/exit';
 import { printDone, printJson, printTable, printError, type OutputFormat } from '@/lib/output';
 import { confirm } from '@/lib/prompt';
 import { isLosslessNumber, parseJson } from '@/lib/lossless-json';
@@ -84,7 +85,7 @@ export function registerFactCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -141,7 +142,7 @@ export function registerFactCommands(program: Command): void {
         }
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -209,7 +210,7 @@ export function registerFactCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -277,7 +278,7 @@ export function registerFactCommands(program: Command): void {
         if (warning) console.error(`\n${warning}\n`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -309,7 +310,7 @@ export function registerFactCommands(program: Command): void {
         printDone(globalOpts.format, `Fact ${opts.id} deleted.`);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -351,7 +352,7 @@ export function registerFactCommands(program: Command): void {
         });
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 
@@ -379,7 +380,7 @@ export function registerFactCommands(program: Command): void {
         printJson(data);
       } catch (error) {
         printError(error);
-        process.exit(1);
+        await exit(1);
       }
     });
 }
