@@ -12,8 +12,7 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
     'lexq_history_list',
     {
       ...titled('List Execution History', READ_ONLY),
-      description:
-        'List policy execution history. Shows trace ID, group, version, status, match result, and latency.',
+      description: `List policy execution history. Shows trace ID, group, version, status, match result, and latency. Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization time zone, so an empty list says nothing about older executions. To see those, pass startDate; how far back the list goes depends on the organization's plan. With endDate alone, the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through that date. A search with traceId has no default window.`,
       inputSchema: toolInput({
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),

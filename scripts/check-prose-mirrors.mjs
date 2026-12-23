@@ -98,7 +98,7 @@ const PROSE_MIRRORS = [
   },
   {
     constant: 'STATS_DEFAULT_WINDOW_DAYS',
-    label: 'execution stats default window',
+    label: 'execution list and stats default window',
     pattern: /the window is the last (\d+) days/g,
     expected: (v) => String(v),
   },

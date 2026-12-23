@@ -1308,7 +1308,7 @@
         "readOnlyHint": true,
         "title": "List Execution History"
       },
-      "description": "List policy execution history. Shows trace ID, group, version, status, match result, and latency.",
+      "description": "List policy execution history. Shows trace ID, group, version, status, match result, and latency. Without dates the window is the last 30 days through today, in the organization time zone, so an empty list says nothing about older executions. To see those, pass startDate; how far back the list goes depends on the organization's plan. With endDate alone, the window is the last 30 days through that date. A search with traceId has no default window.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
