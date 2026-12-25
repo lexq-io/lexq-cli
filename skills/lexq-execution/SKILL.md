@@ -41,16 +41,16 @@ A search with `--trace-id` has no default window.
 
 ### Execution Statuses
 
-| Status     | Meaning                                                                                       |
-|------------|-----------------------------------------------------------------------------------------------|
-| `SUCCESS`  | At least one rule matched and actions executed                                                |
-| `NO_MATCH` | No rules matched — or the version was not evaluated at all (e.g. outside its effective dates) |
-| `ERROR`    | Engine error during evaluation                                                                |
-| `TIMEOUT`  | Execution exceeded time limit                                                                 |
+| Status     | Meaning                                        |
+|------------|------------------------------------------------|
+| `SUCCESS`  | At least one rule matched and actions executed |
+| `NO_MATCH` | No rules matched                               |
+| `ERROR`    | Engine error during evaluation                 |
+| `TIMEOUT`  | Execution exceeded time limit                  |
 
-A version outside its effective date range is filtered before evaluation, so no per-rule trace is produced for it. If a
-rule you expect never appears in `decisionTraces`, check the version's `effectiveFrom` / `effectiveTo` with
-`lexq versions get`.
+If a rule you expect never appears in `decisionTraces`, check that it is enabled and that `policyVersionId` in the
+traces is the version you expect. After a live version's `effectiveTo` passes, calls run a version that was live
+earlier, or fail with `P-019` if there is none to go back to.
 
 ### Get Execution Detail
 
