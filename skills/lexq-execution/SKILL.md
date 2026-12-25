@@ -236,9 +236,10 @@ lexq replay export --id <jobId> --as csv --output blast-radius.csv
 Replay reports whether the outcome is `DETERMINISTIC` or `REPLAY_MAY_DIFFER` — the latter when the
 original execution depended on values the replay cannot reproduce.
 
-Only a `COMPLETED` job can be exported. The two formats answer different questions — CSV carries
-the effect blast radius, whose columns are fixed, and JSON carries the changed samples and action
-parameters, which nest and whose keys differ per tenant.
+Only a `COMPLETED` job can be exported. Both formats carry the execution counts, the effect blast
+radius and the changed samples (up to a limit), the last two with each action's parameters. In CSV,
+each of the three is a separate section with fixed columns. JSON keeps the parameters as an object,
+including any that have no CSV column.
 
 ## 6. Latency Profile
 

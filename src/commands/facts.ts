@@ -326,10 +326,10 @@ export function registerFactCommands(program: Command): void {
       'after',
       dedent`
 
-        The two formats carry different things. CSV is the catalog as it stands, system
-        facts included, for reading in a spreadsheet. JSON matches the shape that
-        batch create accepts, so it can be fed straight back in — which is why it leaves
-        out the fields that endpoint does not take.
+        Both formats list the facts, system facts included, with their value domains, and
+        neither has IDs. CSV is for reading in a spreadsheet and marks the system facts.
+        JSON has only the fields a new definition takes (key, name, type, description,
+        isRequired, isPii, valueDomain).
 
         Examples:
           $ lexq facts export --output facts.csv

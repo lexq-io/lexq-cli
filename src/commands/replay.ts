@@ -238,9 +238,10 @@ export function registerReplayCommands(program: Command): void {
 
         Only COMPLETED jobs can be exported.
 
-        The two formats carry different things. CSV holds the effect blast radius, whose
-        columns are fixed. JSON holds the changed samples and action parameters, which
-        nest and whose keys differ per tenant. JSON is not a superset of CSV.
+        Both formats carry the execution counts, the effect blast radius and the changed
+        samples (up to a limit), the last two with each action's parameters. In CSV, each
+        of the three is a separate section with fixed columns. JSON keeps the parameters
+        as an object, including any that have no CSV column.
 
         Examples:
           $ lexq replay export --id <jobId> --as csv --output blast-radius.csv
