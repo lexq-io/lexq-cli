@@ -166,7 +166,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
     'lexq_facts_export',
     {
       ...titled('Export Fact Catalog', READ_ONLY),
-      description: `Export the fact catalog. The two formats carry different things: CSV is the catalog as it stands, system facts included, for reading in a spreadsheet, without value domains; JSON lists each definition with only the fields a new definition takes (key, name, type, description, isRequired, isPii, valueDomain), without IDs. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
+      description: `Export the fact catalog. Both formats list the facts, system facts included, with their value domains, and neither has IDs. CSV is for reading in a spreadsheet and marks the system facts; JSON has only the fields a new definition takes (key, name, type, description, isRequired, isPii, valueDomain). Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: toolInput({
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Export format'),
         keyword: z.string().optional().describe('Filter by key or name'),
