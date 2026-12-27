@@ -112,6 +112,7 @@ deploy history
 deploy detail --id ID
 deploy overview
 deploy deployable --group-id ID
+deploy gate --group-id ID --version-id ID
 deploy diff --base ID --target ID
 deploy schedule --group-id ID --version-id ID --memo m
 deploy unschedule --group-id ID --force
@@ -126,6 +127,11 @@ analytics simulation cancel --id ID --force
 analytics simulation export --id ID --output written.csv
 analytics dataset upload --file data.csv
 analytics dataset template --group-id ID --version-id ID --output written.csv
+verify start --version-id ID
+verify status --id ID
+verify list
+verify acknowledge --id ID --reason r --force
+verify export --id ID --output written.csv
 profile ID
 history list
 history get --id ID

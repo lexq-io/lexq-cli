@@ -10,6 +10,7 @@ import { registerRuleCommands } from './commands/rules';
 import { registerFactCommands } from './commands/facts';
 import { registerDeployCommands } from './commands/deploy';
 import { registerAnalyticsCommands } from './commands/analytics';
+import { registerVerifyCommands } from './commands/verify';
 import { registerProfileCommands } from './commands/profile';
 import { registerHistoryCommands } from './commands/history';
 import { registerReplayCommands } from './commands/replay';
@@ -73,6 +74,7 @@ export function createCli(): Command {
   // M3: Deployment & Analytics
   registerDeployCommands(program);
   registerAnalyticsCommands(program);
+  registerVerifyCommands(program);
   registerProfileCommands(program);
 
   // M3+: Execution History, Failure Logs

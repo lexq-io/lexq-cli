@@ -1,5 +1,5 @@
 {
-  "toolCount": 75,
+  "toolCount": 81,
   "tools": [
     {
       "annotations": {
@@ -42,7 +42,7 @@
         "readOnlyHint": false,
         "title": "Start A/B Test"
       },
-      "description": "Start an A/B test on a policy group. Requires a challenger version ID and traffic rate. The challenger must be a published version of the same group; a version from another group is rejected with P-016. The split is computed from contexts.trafficKey on each execution request; requests that omit it never reach the challenger and the test stays at 0%. An execution request that still sends a field under the old name \"context\" (now \"contexts\") is rejected with C-001 (400), even when its value is empty or null. Starting cancels the group's pending scheduled deployment. Starting while a test is already running replaces its challenger and traffic rate.",
+      "description": "Start an A/B test on a policy group. Requires a challenger version ID and traffic rate. The challenger must be a published version of the same group; a version from another group is rejected with P-016. The split is computed from contexts.trafficKey on each execution request; requests that omit it never reach the challenger and the test stays at 0%. An execution request that still sends a field under the old name \"context\" (now \"contexts\") is rejected with C-001 (400), even when its value is empty or null. Starting cancels the group's pending scheduled deployment. Starting while a test is already running replaces its challenger and traffic rate. When the organization's deploy gate is on, a version that lacks a dry run, an Impact Simulation, or a verification is rejected (P-071). lexq_deploy_gate shows what is missing.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -269,6 +269,40 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": true,
+        "title": "Deploy Gate Status"
+      },
+      "description": "Show what a version still needs to pass the organization's deploy gate. The deploy gate is a setting of the organization. When it is on, only a version with a dry run, an Impact Simulation, and a verification can be deployed, scheduled, or used in an A/B test. The gate never blocks publish, rollback, or undeploy.\n- enabled: whether the gate is on. When it is off, missing blocks nothing.\n- snapshotHash: null when the draft's rules cannot be published as they are, for example because none is enabled. missing then lists everything, so fix the rules first.\n- missing: what the version still lacks: DRY_RUN (a dry run), SIMULATION (an Impact Simulation), VERIFICATION (a verification).\n- unresolvedVerificationId: set when VERIFICATION is missing although a verification of these rules has completed. Its findings or undecided results are not acknowledged, or it did not run every check.\n\nA run counts only for the version it ran on, not for a clone of it. One made on the draft still counts after publishing, unless the enabled rules changed in between, or the type or value domain of a fact they read. A simulation with 0 processed records does not count. A verification with findings or undecided results counts once it is acknowledged. An organization admin turns the gate on or off in the LexQ console: Settings → Organization (https://console.lexq.io/settings/organization).",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "groupId": {
+            "description": "Policy group ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Version ID to check",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "lexq_deploy_gate",
+      "title": "Deploy Gate Status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
         "title": "Deployment History"
       },
       "description": "List deployment history across all groups.",
@@ -321,7 +355,7 @@
         "readOnlyHint": false,
         "title": "Deploy to Live"
       },
-      "description": "Deploy an ACTIVE (published) version to live traffic. Takes effect immediately. Versions whose effective start date has not arrived are rejected (P-037) — use lexq_deploy_schedule for those. Versions whose effective end has passed are rejected (P-058). Undefined facts do not block deployment; use lexq_facts_unregistered to review what the version references but has not defined.",
+      "description": "Deploy an ACTIVE (published) version to live traffic. Takes effect immediately. Versions whose effective start date has not arrived are rejected (P-037) — use lexq_deploy_schedule for those. Versions whose effective end has passed are rejected (P-058). When the organization's deploy gate is on, a version that lacks a dry run, an Impact Simulation, or a verification is rejected (P-071). lexq_deploy_gate shows what is missing. Undefined facts do not block deployment; use lexq_facts_unregistered to review what the version references but has not defined.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -377,7 +411,7 @@
         "readOnlyHint": false,
         "title": "Publish Version"
       },
-      "description": "Publish a DRAFT version (DRAFT → ACTIVE). Locks the version from further edits. Must have at least one rule. Undefined facts that rules only read do not block publishing; call lexq_facts_unregistered first to review them. Publishing fails if an action's targetVar is not a registered fact (ACT-032), if a MUTATE_FACT uses a registered fact that is not a NUMBER fact (ACT-035), if a SET_FACT value does not match the data type of its targetVar (ACT-036), if a value in a rule is over a value limit (P-064), or if the version's rules exceed 128 KB (P-053). Publishing also fails if the version's effective end has already passed (P-058); move the end into the future with lexq_versions_update first.",
+      "description": "Publish a DRAFT version (DRAFT → ACTIVE). Locks the version from further edits. Must have at least one enabled rule. Undefined facts that rules only read do not block publishing; call lexq_facts_unregistered first to review them. Publishing fails if an action's targetVar is not a registered fact (ACT-032), if a MUTATE_FACT uses a registered fact that is not a NUMBER fact (ACT-035), if a SET_FACT value does not match the data type of its targetVar (ACT-036), if a value in a rule is over a value limit (P-064), or if the version's rules exceed 128 KB (P-053). Publishing also fails if the version's effective end has already passed (P-058); move the end into the future with lexq_versions_update first.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -464,7 +498,7 @@
         "readOnlyHint": false,
         "title": "Schedule Deployment"
       },
-      "description": "Schedule an ACTIVE version with a future effective start date to auto-deploy at that time (Scheduled Deployment). The time is the version's effectiveFrom, set on the DRAFT before publishing; this call takes no time of its own. One pending schedule per group; manual deploy/rollback/undeploy, starting an A/B test, or archiving the group cancels it. A scheduled deployment uses exactly the rules that were scheduled; if they do not match when it runs, it fails with HASH_MISMATCH and nothing is deployed.",
+      "description": "Schedule an ACTIVE version with a future effective start date to auto-deploy at that time (Scheduled Deployment). The time is the version's effectiveFrom, set on the DRAFT before publishing; this call takes no time of its own. One pending schedule per group; manual deploy/rollback/undeploy, starting an A/B test, or archiving the group cancels it. A scheduled deployment uses exactly the rules that were scheduled; if they do not match when it runs, it fails with HASH_MISMATCH and nothing is deployed. When the organization's deploy gate is on, a version that lacks a dry run, an Impact Simulation, or a verification is rejected (P-071). lexq_deploy_gate shows what is missing. The gate is checked again when the schedule runs, so a schedule made before the gate was turned on can fail then with DEPLOY_ERROR.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2350,6 +2384,167 @@
       },
       "name": "lexq_simulation_status",
       "title": "Simulation Status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Acknowledge Verification"
+      },
+      "description": "Acknowledge the result of a verification with a reason. Acknowledging records that someone reviewed the findings and undecided results and will use the rules as they are. The deploy gate then counts the verification. The reason, who acknowledged it, and the time stay with the verification and cannot be changed or removed. Use this after the user has seen each finding and undecided result and has given the reason. Only a COMPLETED verification that ran every check and has findings or undecided results can be acknowledged (AN-054), and only once (AN-055).",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "Why the rules are right as they are (required)",
+            "minLength": 1,
+            "type": "string"
+          },
+          "verificationId": {
+            "description": "Verification ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verificationId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "name": "lexq_verify_acknowledge",
+      "title": "Acknowledge Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Export Verification Result"
+      },
+      "description": "Export the result of a COMPLETED verification; one that has not completed is rejected. JSON has everything lexq_verify_status returns. CSV has a section for each part of the result, with rule names, and leaves out the inputs found (witness). Returns the file contents as text. An export longer than 100,000 characters is refused.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "default": "json",
+            "description": "Export format",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          },
+          "verificationId": {
+            "description": "Verification ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verificationId"
+        ],
+        "type": "object"
+      },
+      "name": "lexq_verify_export",
+      "title": "Export Verification Result"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List Verifications"
+      },
+      "description": "List verifications, newest first, for all versions or for one. Each item has the status and the counts (summary), without the report. Use lexq_verify_status for the report.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 0,
+            "description": "Page number",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size": {
+            "default": 20,
+            "description": "Page size",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Filter by version ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "lexq_verify_list",
+      "title": "List Verifications"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Start Verification"
+      },
+      "description": "Start a verification of one version. A dry run shows the result of one input. A verification considers every input the execution API accepts for the version, and looks for inputs that match no rule, rules that no input can match, rule pairs whose order changes the result, and rules that match but never fire. Takes a DRAFT or a published version and checks its enabled rules. Asynchronous: poll with lexq_verify_status. Not billed and not counted toward the plan's usage.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "versionId": {
+            "description": "Version ID to verify",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "lexq_verify_start",
+      "title": "Start Verification"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Verification Status"
+      },
+      "description": "Get the status of a verification and, once it is COMPLETED, its result. Poll until status is COMPLETED or FAILED (see errorMessage). summary has the counts and report has the details:\n- gap: whether some input matches no rule. outcome is NO_GAP (every input matches a rule); VALUE_GAP (some input matches no rule although every fact has a value its conditions can compare); NULL_GAP (some input matches no rule, but only when a fact is null); KIND_GAP (some input matches no rule, but only when a fact has a type its conditions cannot compare, such as text for a number); UNKNOWN (undecided). With NULL_GAP, nullFields lists each fact for which a null alone is enough. It can be empty when several must be null together, and incomplete when unknownReason is set.\n- rules: every enabled rule. reach is REACHABLE (some input matches the rule); UNREACHABLE (no input matches it, so it never fires); UNKNOWN (undecided).\n- conflicts: rule pairs whose order changes the result: some input fires both, and an action of one reads a fact that the other changes, or both write different values to the same fact. keys lists those facts, and firstRuleId runs first.\n- alwaysLosingRules: rules that some input matches but that never fire, because earlier rules in the same mutex group always win. It is null when the verification ran before this check was added; verify again then.\n- inputBlock: set when the version cannot accept any input, for example because a rule requires a fact name that LexQ reserves. Nothing else is checked then.\n\nwitness is an input that shows the finding; use it as the facts of a dry run to try it. witnessOmitted is true when an input was found but could not be included. Except for NULL_GAP, a result with an unknownReason is undecided: it means neither that a problem exists nor that it does not. Verifying again may decide it, unless the reason is CONDITION_TOO_LARGE (a condition has text that is too long to check). To fix a finding, change the rules (in a new version if this one is published) and verify again. If the rules are right as they are, acknowledge the verification with a reason.\n\nWhen the result is longer than 100,000 characters, the report is left out and a second text block says so. If the call fails because the result is too large, lexq_verify_list still has the status and the counts.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "verificationId": {
+            "description": "Verification ID from lexq_verify_start",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verificationId"
+        ],
+        "type": "object"
+      },
+      "name": "lexq_verify_status",
+      "title": "Get Verification Status"
     },
     {
       "annotations": {

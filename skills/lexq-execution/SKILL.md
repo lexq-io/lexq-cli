@@ -188,6 +188,11 @@ the pending schedule, and the schedule's `canceledReason` says which one.
 A scheduled deployment uses exactly the rules that were scheduled. If they do not match when it
 runs, it fails with `HASH_MISMATCH` and nothing is deployed.
 
+When your organization has turned on the deploy gate, `lexq deploy schedule` rejects a version that lacks
+a dry run, an Impact Simulation, or a verification (`P-071`). The gate is checked again when the
+schedule runs, so a schedule made before the gate was turned on can fail then with `DEPLOY_ERROR`.
+`lexq deploy gate` shows what is missing.
+
 ## 4. Decision Provenance
 
 Every execution is sealed with a `traceId`. Provenance answers "why did this decision happen"

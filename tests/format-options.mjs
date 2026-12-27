@@ -124,6 +124,12 @@ const cases = [
     note: `${FORMAT_NOTE} This file is json`,
   },
   {
+    name: '--format table on verify export, without --as',
+    args: ['verify', 'export', '--id', UUID, '--format', 'table'],
+    file: 'json',
+    note: `${FORMAT_NOTE} This file is json`,
+  },
+  {
     name: '--format json on replay export, without --as',
     args: ['replay', 'export', '--id', UUID, '--format', 'json'],
     file: 'json',

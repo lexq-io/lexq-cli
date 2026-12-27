@@ -3,7 +3,7 @@
 // LexQ CLI — Export Limit Test
 // ═══════════════════════════════════════════════════════════════
 //
-// The three export tools return a whole file as text. A file longer than the limit their
+// The export tools return a whole file as text. A file longer than the limit their
 // descriptions state is refused rather than cut, because a cut file reads as the whole thing.
 // The refusal says where to download the file instead.
 //
@@ -59,7 +59,13 @@ const MARKER = 'export-marker-7c2e';
 const BOM = String.fromCharCode(0xfeff); // byte-order mark
 const SIMULATION_ID = '00000000-0000-4000-8000-000000000001';
 const JOB_ID = '00000000-0000-4000-8000-000000000002';
-const EXPORT_TOOLS = ['lexq_facts_export', 'lexq_simulation_export', 'lexq_replay_export'];
+const VERIFICATION_ID = '00000000-0000-4000-8000-000000000003';
+const EXPORT_TOOLS = [
+  'lexq_facts_export',
+  'lexq_simulation_export',
+  'lexq_verify_export',
+  'lexq_replay_export',
+];
 
 /** A CSV of exactly `length` characters, with quotes, commas and line breaks. */
 function csvOf(length) {
@@ -220,6 +226,11 @@ const refusals = [
     name: 'lexq_simulation_export',
     args: { simulationId: SIMULATION_ID, format: 'csv' },
     command: `lexq analytics simulation export --id ${SIMULATION_ID} --as csv --output <file>`,
+  },
+  {
+    name: 'lexq_verify_export',
+    args: { verificationId: VERIFICATION_ID, format: 'csv' },
+    command: `lexq verify export --id ${VERIFICATION_ID} --as csv --output <file>`,
   },
   {
     name: 'lexq_replay_export',

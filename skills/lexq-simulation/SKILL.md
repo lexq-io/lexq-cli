@@ -1,6 +1,6 @@
 ---
 name: lexq-simulation
-description: Testing a LexQ policy version with the lexq CLI before it goes live, including fact requirements, dry runs, Dry Run Compare between two versions, and Impact Simulation on past executions or an uploaded dataset. Use before publishing or deploying a version, or when checking what a rule change would do.
+description: Testing a LexQ policy version with the lexq CLI before it goes live, including fact requirements, dry runs, Dry Run Compare between two versions, Impact Simulation on past executions or an uploaded dataset, verification of every input the version can receive, and the deploy gate. Use before publishing or deploying a version, when checking what a rule change would do, or when a deployment is rejected with P-071.
 ---
 
 # LexQ CLI — Simulation & Testing
@@ -9,15 +9,16 @@ description: Testing a LexQ policy version with the lexq CLI before it goes live
 
 ## Overview
 
-LexQ provides three levels of pre-deploy validation:
+LexQ has these ways to test a version before it goes live:
 
-| Tool                | Scope                      | When to Use                        |
-|---------------------|----------------------------|------------------------------------|
-| **Dry Run**         | Single input               | Quick validation of one scenario   |
-| **Dry Run Compare** | Single input, two versions | Side-by-side version comparison    |
-| **Simulation**      | Batch (historical data)    | Full regression test before deploy |
+| Tool                | Scope                               | When to Use                            |
+|---------------------|-------------------------------------|----------------------------------------|
+| **Dry Run**         | Single input                        | Quick validation of one scenario       |
+| **Dry Run Compare** | Single input, two versions          | Side-by-side version comparison        |
+| **Verification**    | Every input the version can receive | Finding the cases your dry runs missed |
+| **Simulation**      | Batch (historical data)             | Full regression test before deploy     |
 
-**Golden rule:** Always dry-run before publishing, always simulate before deploying to production.
+**Golden rule:** Always dry-run and verify before publishing, always simulate before deploying to production.
 
 ## 1. Requirements Analysis
 
@@ -426,6 +427,146 @@ the same. A record where one action replaced another counts toward the `REMOVED`
 action and the `ADDED` entry for the new one. It is `null` without a baseline and in the other cases
 listed in [Reading Decision Changes](https://docs.lexq.io/guides/simulation#reading-decision-changes).
 
+## 5. Verification
+
+A dry run shows the result of one input. A verification considers every input the execution API
+accepts for the version, and looks for inputs that match no rule, rules that no input can match,
+rule pairs whose order changes the result, and rules that match but never fire.
+
+### Start Verification
+
+```bash
+lexq verify start --version-id <vid>
+# → returns a verificationId
+```
+
+It takes a DRAFT or a published version and checks its enabled rules. Verify the draft, while you
+can still change the rules. A verification is not billed and does not count toward the plan's usage.
+
+### Check Verification Status (Poll)
+
+```bash
+lexq verify status --id <verificationId>
+```
+
+Verification is async. Poll until `status` is `COMPLETED` or `FAILED`.
+
+| Status      | Meaning                                              |
+|-------------|------------------------------------------------------|
+| `PENDING`   | Queued                                               |
+| `RUNNING`   | In progress                                          |
+| `COMPLETED` | Done. `summary` has the counts, `report` the details |
+| `FAILED`    | An error occurred. See `errorMessage`                |
+
+### Reading a Verification Report
+
+- `gap`: whether some input matches no rule. No action runs for such an input.
+- `rules`: every enabled rule, with its `reach`.
+- `conflicts`: rule pairs whose order changes the result. Some input fires both, and an action of one
+  reads a fact that the other changes, or both write different values to the same fact. `keys` lists
+  those facts, and `firstRuleId` runs first.
+- `alwaysLosingRules`: rules that some input matches but that never fire, because earlier rules in
+  the same mutex group always win. It is `null` when the verification ran before this check was
+  added; verify again then.
+- `inputBlock`: set when the version cannot accept any input, for example because a rule requires a
+  fact name that LexQ reserves. Nothing else is checked then.
+
+`witness`, in `gap` and in each conflict, is an input that shows the finding. Use it as the `facts`
+of a dry run to try it. `witnessOmitted` is `true` when an input was found but could not be included.
+
+### Gap Outcomes
+
+| Outcome     | Meaning                                                                                                              |
+|-------------|----------------------------------------------------------------------------------------------------------------------|
+| `NO_GAP`    | Every input matches a rule                                                                                           |
+| `VALUE_GAP` | Some input matches no rule although every fact has a value its conditions can compare                                |
+| `NULL_GAP`  | Some input matches no rule, but only when a fact is null                                                             |
+| `KIND_GAP`  | Some input matches no rule, but only when a fact has a type its conditions cannot compare, such as text for a number |
+| `UNKNOWN`   | Undecided                                                                                                            |
+
+With `NULL_GAP`, `nullFields` lists each fact for which a null alone is enough. It can be empty when
+several must be null together, and incomplete when `unknownReason` is set.
+
+### Rule Reach
+
+`REACHABLE` (some input matches the rule), `UNREACHABLE` (no input matches it, so it never fires),
+`UNKNOWN` (undecided)
+
+### Undecided Results
+
+A result with an `unknownReason` is undecided, except a `NULL_GAP` (see above). An undecided result
+means neither that a problem exists nor that it does not.
+
+| Reason                 | Meaning                                                                               |
+|------------------------|---------------------------------------------------------------------------------------|
+| `CHECK_TIMEOUT`        | The check ran out of time                                                             |
+| `CHECK_RESOURCE_LIMIT` | The check reached its computation limit                                               |
+| `JOB_DEADLINE`         | The verification ran out of time                                                      |
+| `MEMORY_LIMIT`         | The verification ran out of memory                                                    |
+| `SOLVER_INCOMPLETE`    | The check could not reach an answer                                                   |
+| `SOLVER_ERROR`         | An error occurred during the verification                                             |
+| `CONDITION_TOO_LARGE`  | A condition has text that is too long to check. Verifying again gives the same answer |
+
+For any reason but the last, verifying again may decide the result.
+
+### Acknowledge a Verification
+
+To fix a finding, change the rules (in a new version if this one is published) and verify again. If
+the rules are right as they are, acknowledge the verification with a reason:
+
+```bash
+# Asks for confirmation on a terminal. Without one, pass --force.
+lexq verify acknowledge --id <verificationId> \
+  --reason "Guest orders get no discount on purpose" --force
+```
+
+**The decision is the user's.** Show them each finding and undecided result first, and pass the
+reason they give. The reason, who acknowledged it, and the time stay with the verification and
+cannot be changed or removed. The deploy gate then counts the verification. Only a `COMPLETED`
+verification that ran every check and has findings or undecided results can be acknowledged
+(`AN-054`), and only once (`AN-055`).
+
+### List and Export Verifications
+
+```bash
+lexq verify list --version-id <vid>
+lexq verify export --id <verificationId> --as json --output verification.json
+```
+
+`--as csv` writes a section for each part of the result, with rule names, and leaves out the inputs
+found. Only a `COMPLETED` verification can be exported.
+
+## 6. Deploy Gate
+
+The deploy gate is a setting of the organization. When it is on, only a version with all of these
+can be deployed, scheduled, or used in an A/B test. Any other version is rejected with `P-071`.
+
+| Requirement    | What counts                                                                                                            |
+|----------------|------------------------------------------------------------------------------------------------------------------------|
+| `DRY_RUN`      | A successful dry run of the version. A Dry Run Compare counts for both of its versions                                 |
+| `SIMULATION`   | A completed Impact Simulation with the version as `policyVersionId` (not the baseline) and at least 1 processed record |
+| `VERIFICATION` | A completed verification that ran every check and either has no findings or undecided results, or was acknowledged     |
+
+A run counts only for the version it ran on, not for a clone of it. One made on the draft still
+counts after publishing, unless the enabled rules changed in between, or the type or value domain of
+a fact they read.
+
+```bash
+# What does this version still need?
+lexq deploy gate --group-id <gid> --version-id <vid>
+```
+
+- `enabled`: whether the gate is on. When it is off, `missing` blocks nothing.
+- `snapshotHash`: `null` when the draft's rules cannot be published as they are, for example because
+  none is enabled. `missing` then lists everything, so fix the rules first.
+- `missing`: what the version still lacks.
+- `unresolvedVerificationId`: set when `VERIFICATION` is missing although a verification of these
+  rules has completed. Its findings or undecided results are not acknowledged, or it did not run
+  every check.
+
+The gate never blocks publish, rollback, or undeploy. An organization admin turns it on or off in
+the console: Settings → Organization (https://console.lexq.io/settings/organization).
+
 ## Agent Workflow: Validate Before Deploy
 
 ```bash
@@ -437,10 +578,16 @@ lexq analytics dry-run --version-id <vid> --debug --json '{
   "facts": { "paymentAmount": 150000, "customerTier": "VIP" }
 }'
 
-# 3. If dry-run looks good, publish
+# 3. Check every input the version can receive. Poll until COMPLETED, then read the findings. Fix
+#    the ones that are not intended, then dry-run and verify again. Acknowledge the rest with the
+#    user's reason
+lexq verify start --version-id <vid>
+lexq verify status --id <verificationId>
+
+# 4. If both look good, publish
 lexq deploy publish --group-id <gid> --version-id <vid> --memo "Validated by agent"
 
-# 4. Run simulation comparing new vs. current live version
+# 5. Run simulation comparing new vs. current live version
 lexq analytics simulation start --json '{
   "policyVersionId": "<newVersionId>",
   "dataset": { "type": "HISTORICAL", "source": "EXECUTION_LOGS", "from": "2025-01-01", "to": "2025-01-31" },
@@ -451,9 +598,9 @@ lexq analytics simulation start --json '{
   }
 }'
 
-# 5. Poll until complete
+# 6. Poll until complete
 lexq analytics simulation status --id <simId>
 
-# 6. If results acceptable, deploy
+# 7. If results acceptable, deploy
 lexq deploy live --group-id <gid> --version-id <newVersionId> --memo "Simulation passed"
 ```

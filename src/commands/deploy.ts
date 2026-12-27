@@ -13,6 +13,7 @@ import {
   type OutputFormat,
 } from '@/lib/output';
 import type {
+  DeployGateStatus,
   DeploymentSummary,
   DeploymentDetail,
   DeploymentStatus,
@@ -26,6 +27,14 @@ import type {
 import { DeploymentType } from '@/types/enums';
 import { SCHEDULE_TICK_MAX_MILLIS } from '@/types/constants';
 import { END_DAY, START_DAY, utcMinute } from '@/lib/dates';
+import {
+  GATE_CONSOLE_NOTE,
+  GATE_COUNTING_NOTE,
+  GATE_FIELD_NOTES,
+  GATE_NOTE,
+  GATE_REJECTION_NOTE,
+  GATE_SCHEDULE_NOTE,
+} from '@/lib/deploy-gate';
 import { apiPath } from '@/lib/api-path';
 import { confirm } from '@/lib/prompt';
 
@@ -51,9 +60,10 @@ export function registerDeployCommands(program: Command): void {
           detail      Get deployment detail with integrity check
           overview    Show all groups' deployment status at a glance
           deployable  List ACTIVE versions available for deployment
+          gate        Show what a version still needs to pass the deploy gate
           diff        Compare rule snapshots between two versions
 
-        Always dry-run before publishing. Cannot deploy a DRAFT — publish first.
+        Always dry-run and verify before publishing. Cannot deploy a DRAFT — publish first.
       `,
     );
 
@@ -112,6 +122,8 @@ export function registerDeployCommands(program: Command): void {
         Takes effect immediately. The version starts receiving production traffic.
         A version whose effective start has not arrived (P-037) or whose effective end
         has passed (P-058) is rejected.
+
+        ${GATE_REJECTION_NOTE} "lexq deploy gate" shows what is missing.
 
         Example:
           $ lexq deploy live --group-id <gid> --version-id <vid> --memo "Go live — v3"
@@ -401,6 +413,51 @@ export function registerDeployCommands(program: Command): void {
       }
     });
 
+  // ── gate ──
+  deploy
+    .command('gate')
+    .description('Show what a version still needs to pass the deploy gate')
+    .requiredOption('--group-id <groupId>', 'Policy group ID')
+    .requiredOption('--version-id <versionId>', 'Policy version ID')
+    .addHelpText(
+      'after',
+      dedent`
+
+        ${GATE_NOTE}
+
+        - enabled: ${GATE_FIELD_NOTES.enabled}
+        - snapshotHash: ${GATE_FIELD_NOTES.snapshotHash}
+        - missing: ${GATE_FIELD_NOTES.missing}
+        - unresolvedVerificationId: ${GATE_FIELD_NOTES.unresolvedVerificationId}
+
+        ${GATE_COUNTING_NOTE}
+
+        ${GATE_CONSOLE_NOTE}
+
+        Example:
+          $ lexq deploy gate --group-id <gid> --version-id <vid>
+      `,
+    )
+    .action(async (opts) => {
+      try {
+        const globalOpts = program.opts();
+        const data = await apiRequest<DeployGateStatus>(
+          'GET',
+          apiPath`policy-groups/${opts.groupId}/versions/${opts.versionId}/deploy-gate`,
+          {
+            apiKey: globalOpts.apiKey,
+            baseUrl: globalOpts.baseUrl,
+            dryRun: globalOpts.dryRun,
+            verbose: globalOpts.verbose,
+          },
+        );
+        printJson(data);
+      } catch (error) {
+        printError(error);
+        await exit(1);
+      }
+    });
+
   // ── diff ──
   deploy
     .command('diff')
@@ -451,6 +508,8 @@ export function registerDeployCommands(program: Command): void {
         this command takes no time of its own.
         One pending schedule per group. Manual deploy/rollback/undeploy, starting
         an A/B test, or archiving the group cancels the pending schedule.
+
+        ${GATE_REJECTION_NOTE} "lexq deploy gate" shows what is missing. ${GATE_SCHEDULE_NOTE}
 
         Example:
           $ lexq deploy schedule --group-id <gid> --version-id <vid> --memo "Q4 pricing"

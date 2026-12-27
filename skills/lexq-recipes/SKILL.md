@@ -428,7 +428,14 @@ lexq rules create --group-id <gid> --version-id <newVid> --json '{...}'
 # 4. Dry-run test multiple scenarios
 lexq analytics dry-run --version-id <newVid> --debug --json '{"facts":{...}}'
 
-# 5. Run simulation against live baseline
+# 5. Check every input the new version can receive. Poll until COMPLETED, then read the findings.
+#    In the draft, fix the ones that are not intended, then dry-run and verify again
+lexq verify start --version-id <newVid>
+lexq verify status --id <verificationId>
+# If the user says that the remaining findings are intended, record that with their reason
+lexq verify acknowledge --id <verificationId> --reason "<their reason>" --force
+
+# 6. Run simulation against live baseline
 lexq deploy publish --group-id <gid> --version-id <newVid> --memo "v2 migration"
 lexq analytics simulation start --json '{
   "policyVersionId": "<newVid>",
@@ -436,7 +443,7 @@ lexq analytics simulation start --json '{
   "options": {"baselinePolicyVersionId":"<currentLiveVersionId>","includeRuleStats":true}
 }'
 
-# 6. If simulation passes, deploy
+# 7. If simulation passes, deploy
 lexq deploy live --group-id <gid> --version-id <newVid> --memo "Migration complete"
 ```
 

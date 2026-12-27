@@ -49,7 +49,7 @@ export function registerAnalyticsCommands(program: Command): void {
           simulation       Batch test against historical data (start, status, list, cancel, export)
           dataset          Upload datasets and download templates
 
-        Workflow: facts check → dry-run → publish → simulation → deploy
+        Workflow: facts check → dry-run → verify → publish → simulation → deploy
       `,
     );
 
