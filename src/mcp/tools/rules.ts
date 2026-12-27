@@ -69,7 +69,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
         Create a rule in a DRAFT version. It goes last in priority order; lexq_rules_reorder changes the order.
 
         An action's targetVar must be a registered fact (ACT-032 otherwise). Keys a rule only reads (condition fields, refVar) may stay unregistered.
-        Actions must use facts in the data types they are registered with. MUTATE_FACT's targetVar must be a NUMBER fact, and so must its refVar if that key is registered (ACT-035 otherwise). SET_FACT's value must match the data type of its targetVar (ACT-036 otherwise). For example, "10" does not match a NUMBER fact. A null value matches any data type.
+        MUTATE_FACT's targetVar must be a NUMBER fact, and so must its refVar if that key is registered (ACT-035 otherwise). SET_FACT's value must match the data type of its targetVar (ACT-036 otherwise). For example, "10" does not match a NUMBER fact. A null value matches any data type.
 
         Condition: { type: "SINGLE", field, operator, value, valueType } or { type: "GROUP", operator: ${oneOf(LogicalOperator)}, children: [...] }
         Value types: ${ValueType.join(', ')}
@@ -96,7 +96,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
           refVar is allowed only with PERCENTAGE and ASSIGN, ADD or SUB. DIV with AMOUNT needs a nonzero operand.
           rounding: { scale: integer (0..${MAX_ROUNDING_SCALE}), mode?: ${oneOf(RoundingPolicy)} }. mode defaults to HALF_UP. Without rounding, the result keeps at most ${MAX_RESULT_SIGNIFICANT_DIGITS} significant digits and at most ${MAX_NUMBER_FRACTION_DIGITS} digits after the decimal point, rounded half-even.
           At execution, a result or {targetVar}__delta with more than ${MAX_NUMBER_INTEGER_DIGITS} digits before the decimal point fails the call with ACT-034. Send smaller values or change the calculation.
-        - SET_FACT: { targetVar, value }, where value matches the data type of targetVar. The request does not have to send targetVar.
+        - SET_FACT: { targetVar, value }. The request does not have to send targetVar.
         - BLOCK: { reason? } sets isBlocked to true and blockReason to the reason, or "Policy Violation" without one. It does not stop later actions or rules; the caller enforces the block. Only BLOCK writes these two keys: a SET_FACT or MUTATE_FACT targeting either is rejected (ACT-033).
 
         Every condition is checked against the input facts before any action runs, so a condition never sees a value an action writes in the same request. The winning rules' actions then run in priority order, each on the values the actions before it left.

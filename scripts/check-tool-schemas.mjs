@@ -216,6 +216,20 @@ if (unannotated.length > 0) {
   process.exit(1);
 }
 
+/* By default, Claude Code cuts the instructions, and the description of a tool that loads
+   upfront, after this many characters, and Claude sees only the text before the cut. The limit
+   is under "Tool search for MCP server authors" at https://code.claude.com/docs/en/mcp. */
+const MAX_TEXT_CHARS = 4096;
+const tooLong = [
+  ['SERVER_INSTRUCTIONS', SERVER_INSTRUCTIONS],
+  ...[...tools, ...localTools].map((tool) => [tool.name, tool.description ?? '']),
+].filter(([, text]) => text.length > MAX_TEXT_CHARS);
+if (tooLong.length > 0) {
+  console.error(`✗ longer than ${MAX_TEXT_CHARS} characters, so Claude Code can cut the end off\n`);
+  for (const [name, text] of tooLong) console.error(`  ${name}: ${text.length} characters`);
+  process.exit(1);
+}
+
 const snapshots = [
   { label: 'tools', file: SNAPSHOT, listed: tools },
   { label: 'local-only tools', file: LOCAL_SNAPSHOT, listed: localTools },
