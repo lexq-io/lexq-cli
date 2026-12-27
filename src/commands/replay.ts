@@ -239,9 +239,13 @@ export function registerReplayCommands(program: Command): void {
         Only COMPLETED jobs can be exported.
 
         Both formats carry the execution counts, the effect blast radius and the changed
-        samples (up to a limit), the last two with each action's parameters. In CSV, each
-        of the three is a separate section with fixed columns. JSON keeps the parameters
-        as an object, including any that have no CSV column.
+        samples, the last two with each action's parameters. In CSV, each of the three is
+        a separate section with fixed columns. JSON keeps the parameters as an object,
+        including any that have no CSV column.
+
+        The file can list more changed samples than "lexq replay get" shows.
+        changedCount is how many decisions changed, and exportedChangedCount is how
+        many of those the file lists, which can be fewer.
 
         Examples:
           $ lexq replay export --id <jobId> --as csv --output blast-radius.csv

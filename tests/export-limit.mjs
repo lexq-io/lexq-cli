@@ -252,6 +252,26 @@ for (const { name, args, command } of refusals) {
 }
 
 {
+  const status =
+    'lexq_replay_status for the summary and the first changed samples, which can be long too.';
+  const args = { jobId: JOB_ID, format: 'json' };
+  const json = texts(
+    await call('lexq_replay_export', args, { type: 'application/json', body: over }),
+  );
+  check(
+    'a JSON replay export refusal suggests format csv and lexq_replay_status',
+    json.includes(`Pass format csv, which is usually shorter, or call ${status}`),
+    json,
+  );
+  const csv = texts(await call('lexq_replay_export', { ...args, format: 'csv' }, { body: over }));
+  check(
+    'a CSV replay export refusal suggests lexq_replay_status, not format csv',
+    csv.includes(`Call ${status}`) && !csv.includes('format csv'),
+    csv,
+  );
+}
+
+{
   // Longer than the limit, so that only the error check keeps it from being taken for an export.
   const message = `the job has not completed ${'.'.repeat(LIMIT)}`;
   const result = await call(
