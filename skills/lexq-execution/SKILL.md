@@ -237,9 +237,13 @@ Replay reports whether the outcome is `DETERMINISTIC` or `REPLAY_MAY_DIFFER` —
 original execution depended on values the replay cannot reproduce.
 
 Only a `COMPLETED` job can be exported. Both formats carry the execution counts, the effect blast
-radius and the changed samples (up to a limit), the last two with each action's parameters. In CSV,
-each of the three is a separate section with fixed columns. JSON keeps the parameters as an object,
-including any that have no CSV column.
+radius and the changed samples, the last two with each action's parameters. In CSV, each of the
+three is a separate section with fixed columns. JSON keeps the parameters as an object, including
+any that have no CSV column.
+
+`lexq replay get` lists changed samples only up to a limit, and the exported file can list more.
+`changedCount` is how many decisions changed, and `exportedChangedCount` is how many of those the
+file lists, which can be fewer.
 
 ## 6. Latency Profile
 

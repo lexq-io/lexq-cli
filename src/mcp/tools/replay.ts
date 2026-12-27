@@ -60,7 +60,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     'lexq_replay_status',
     {
       ...titled('Get Replay Job Status', READ_ONLY),
-      description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary, changedCount and changedSamples; FAILED carries errorMessage. changedCount counts every replayed execution whose decision changed; changedSamples lists them only up to a limit, and is null when it lists none. capped=true means the window had more executions than the sample cap (maxRecords), so only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
+      description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary, changedCount, changedSamples and exportedChangedCount; FAILED carries errorMessage. changedCount counts every replayed execution whose decision changed; changedSamples lists them only up to a limit, and is null when it lists none. The file from lexq_replay_export can list more, and exportedChangedCount is how many it lists. capped=true means the window had more executions than the sample cap (maxRecords), so only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
       inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID from lexq_replay_start'),
       }),
@@ -100,7 +100,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     'lexq_replay_export',
     {
       ...titled('Export Replay Result', READ_ONLY),
-      description: `Export a COMPLETED window replay job; a job that has not completed is rejected. Both formats carry the execution counts, the effect blast radius and the changed samples (up to a limit), the last two with each action's parameters. In CSV, each of the three is a separate section with fixed columns; JSON keeps the parameters as an object, including any that have no CSV column. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
+      description: `Export a COMPLETED window replay job; a job that has not completed is rejected. Both formats carry the execution counts, the effect blast radius and the changed samples, the last two with each action's parameters. In CSV, each of the three is a separate section with fixed columns; JSON keeps the parameters as an object, including any that have no CSV column. The file can list more changed samples than lexq_replay_status returns. changedCount is how many decisions changed, and exportedChangedCount is how many of those the file lists, which can be fewer. Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
@@ -110,6 +110,9 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
       limitExport(
         await callApi('GET', apiPath`replay/jobs/${jobId}/export`, { params: { format } }),
         `lexq replay export --id ${jobId} --as ${format} --output <file>`,
+        format === 'json'
+          ? 'Pass format csv, which is usually shorter, or call lexq_replay_status for the summary and the first changed samples, which can be long too.'
+          : 'Call lexq_replay_status for the summary and the first changed samples, which can be long too.',
       ),
   );
 }
