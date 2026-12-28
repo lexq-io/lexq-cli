@@ -193,9 +193,8 @@ Each trace carries a `status` (what happened) and a `reasonCode` (why).
 | `ACTION_ERROR`        | Action execution failed (e.g. required fact absent)      |
 | `ENGINE_ERROR`        | Internal engine failure                                  |
 
-A version outside its effective date range is filtered **before** evaluation — no trace is produced for it at all. If a
-rule you expect never appears in `decisionTraces`, check the version's `effectiveFrom` / `effectiveTo` with
-`lexq versions get`.
+If a rule you expect never appears in `decisionTraces`, use `lexq rules list` to check that it is enabled. A dry run
+evaluates the version you name even outside its effective period (`effectiveFrom` to `effectiveTo`).
 
 #### `reasonDetail` on unevaluable conditions
 
