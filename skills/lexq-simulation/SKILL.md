@@ -191,7 +191,7 @@ Each trace carries a `status` (what happened) and a `reasonCode` (why).
 | `MUTEX_LIMIT_REACHED` | Mutex group's max rules already fired                    |
 | `GROUP_PRIORITY_LOST` | Another group in the same activation group won           |
 | `GROUP_LIMIT_REACHED` | Group's `executionLimit` reached                         |
-| `ACTION_ERROR`        | Action execution failed (e.g. required fact absent)      |
+| `ACTION_ERROR`        | Action execution failed (e.g. a null in a calculation)   |
 | `ENGINE_ERROR`        | Internal engine failure                                  |
 
 If a rule you expect never appears in `decisionTraces`, use `lexq rules list` to check that it is enabled. A dry run
@@ -217,8 +217,10 @@ Each code says **who fixes it**.
 to the rule, not to your request, so changing the payload will not help — the rule fails the
 same way for every caller.
 
-A rule from another group referencing facts you did not send yields `FACT_NOT_PROVIDED` — this
-is normal, not an error.
+An execution or dry run fails before any rule is evaluated if it leaves out a fact that an enabled
+rule reads (`P-015`), so `FACT_NOT_PROVIDED` is rare in a trace. It also fails if such a fact is
+registered and its value has the wrong type (`P-060`) or is outside its value domain (`P-052`). For
+a published version, both checks use the fact definitions from the time it was published.
 
 ## 3. Dry Run Compare
 
@@ -267,11 +269,21 @@ see [Choosing the Baseline](https://docs.lexq.io/guides/simulation#choosing-the-
 
 ### Dataset Types
 
-| Type         | Source           | Description                               |
-|--------------|------------------|-------------------------------------------|
-| `HISTORICAL` | `EXECUTION_LOGS` | Replay past executions from a date range  |
-| `MANUAL`     | `REQUEST_BODY`   | Provide `manualData` array in the request |
-| `UPLOADED`   | `UPLOADED_FILE`  | Reference an uploaded dataset by `path`   |
+| Type         | Source           | Description                                                          |
+|--------------|------------------|----------------------------------------------------------------------|
+| `HISTORICAL` | `EXECUTION_LOGS` | Replay past executions from a date range                             |
+| `MANUAL`     | `REQUEST_BODY`   | Put the records in `dataset.manualData`, one set of facts per record |
+| `UPLOADED`   | `UPLOADED_FILE`  | Reference an uploaded dataset by `path`                              |
+
+```json
+"dataset": {
+  "type": "MANUAL",
+  "source": "REQUEST_BODY",
+  "manualData": [{ "paymentAmount": 150000 }]
+}
+```
+
+`manualData` outside `dataset` is ignored, and the simulation then processes 0 records.
 
 `HISTORICAL` takes `from` / `to` as `yyyy-MM-dd`, whole days in the organization time zone, both
 inclusive.
@@ -431,7 +443,7 @@ listed in [Reading Decision Changes](https://docs.lexq.io/guides/simulation#read
 
 A dry run shows the result of one input. A verification considers every input the execution API
 accepts for the version, and looks for inputs that match no rule, rules that no input can match,
-rule pairs whose order changes the result, and rules that match but never fire.
+rule pairs whose order may change the result, and rules that match but never fire.
 
 ### Start Verification
 
@@ -462,30 +474,77 @@ Verification is async. Poll until `status` is `COMPLETED` or `FAILED`.
 
 - `gap`: whether some input matches no rule. No action runs for such an input.
 - `rules`: every enabled rule, with its `reach`.
-- `conflicts`: rule pairs whose order changes the result. Some input fires both, and an action of one
-  reads a fact that the other changes, or both write different values to the same fact. `keys` lists
-  those facts, and `firstRuleId` runs first.
+- `conflicts`: rule pairs whose order may change the result. Some input fires both, and an action of
+  one reads a fact that the other changes, or both write different values to the same fact.
+  `keys` lists those facts, and `firstRuleId` runs first. In a mutex group the order also decides
+  which rules fire. That alone is not a finding here.
 - `alwaysLosingRules`: rules that some input matches but that never fire, because earlier rules in
   the same mutex group always win. It is `null` when the verification ran before this check was
   added; verify again then.
 - `inputBlock`: set when the version cannot accept any input, for example because a rule requires a
   fact name that LexQ reserves. Nothing else is checked then.
 
-`witness`, in `gap` and in each conflict, is an input that shows the finding. Use it as the `facts`
-of a dry run to try it. `witnessOmitted` is `true` when an input was found but could not be included.
+`witness` is an input that shows the finding: in `gap`, one that no rule matches; in a conflict, one
+that fires both rules. Use it as the `facts` of a dry run to try it. `witnessOmitted` is `true`
+when an input was found but could not be included.
+
+To see what swapping a pair changes, clone the version, swap the two rules in the clone, and run a
+Dry Run Compare of both versions with the `witness` and with realistic inputs that fire both rules.
+The `witness` can have 0 for a fact that only the actions read, which can hide a difference. Equal
+results do not prove that the order never matters: with rounding, for example, only some amounts
+differ. For a pair in a `MAX_N` mutex group, also try an input that matches more rules of the group
+than `mutexLimit`, because the order then decides which of them fire. When other rules run between
+the two, the swap also moves both rules past them, and that alone can cause a difference. Delete
+the clone afterwards.
 
 ### Gap Outcomes
 
-| Outcome     | Meaning                                                                                                              |
-|-------------|----------------------------------------------------------------------------------------------------------------------|
-| `NO_GAP`    | Every input matches a rule                                                                                           |
-| `VALUE_GAP` | Some input matches no rule although every fact has a value its conditions can compare                                |
-| `NULL_GAP`  | Some input matches no rule, but only when a fact is null                                                             |
-| `KIND_GAP`  | Some input matches no rule, but only when a fact has a type its conditions cannot compare, such as text for a number |
-| `UNKNOWN`   | Undecided                                                                                                            |
+The expected type of a fact is the type it is registered with or, for an unregistered fact, one its
+conditions can compare.
+
+| Outcome     | Meaning                                                                                                                            |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `NO_GAP`    | Every input matches a rule                                                                                                         |
+| `VALUE_GAP` | Some input matches no rule although every fact has a value of the expected type                                                    |
+| `NULL_GAP`  | Some input with a null fact matches no rule, but every input whose facts all have a value of the expected type matches one         |
+| `KIND_GAP`  | Some input matches no rule, but only when an unregistered fact has a type its conditions cannot compare, such as text for a number |
+| `UNKNOWN`   | Undecided                                                                                                                          |
+
+Only one gap is reported, in the order `VALUE_GAP`, `NULL_GAP`, `KIND_GAP`, and its `witness` is one
+example: other inputs can match no rule too. Verify again after closing a gap.
+
+When the user wants to keep a `VALUE_GAP`, see what else matches no rule before you acknowledge it.
+Clone the version, add a rule to the clone for exactly the inputs that are meant to match no rule,
+such as amounts under 500, and verify the clone. If its `report.gap` still shows a gap, show the
+user that input too. If they want to keep that gap as well, add a rule for it to the clone and
+verify again, until the clone shows no `VALUE_GAP`. Delete the clone afterwards.
+
+This does not prove that every other input matches a rule, so tell the user that others may match
+none. A clone uses the current fact definitions, so it can accept inputs that a published version
+rejects, and the other way around. And there may be no rule for exactly the intended inputs:
+`CONTAINS`, for example, has no opposite operator. Adding one rule per example then never ends, and
+a wider rule can hide another gap.
 
 With `NULL_GAP`, `nullFields` lists each fact for which a null alone is enough. It can be empty when
 several must be null together, and incomplete when `unknownReason` is set.
+
+A `SINGLE` condition on a null fact never matches. To cover inputs with a null fact, add a last rule
+whose condition is a GROUP without children:
+`{ "type": "GROUP", "operator": "AND", "children": [] }`. It matches every input, so on its own it
+fires for every input.
+
+To have it fire only when certain other rules do not match, put it after them in the same
+`EXCLUSIVE` mutex group: only the first rule of the group that matches fires. Put only alternatives
+in that group, such as one rule per customer tier. A rule that has to fire together with them, such
+as free shipping on top of a discount, stays outside, because the group would keep it from firing
+when a tier rule matches. Make the change in a clone, and run a Dry Run Compare of both versions.
+
+The action of the last rule must not calculate with the null fact: `MUTATE_FACT` on a null fact fails
+the request with `ACT-037`. See
+[When an Input Is Null](https://docs.lexq.io/guides/policy-rules#when-an-input-is-null).
+
+Sending `null` is different from leaving the fact out. A request without it fails with `P-015` before
+any rule is evaluated.
 
 ### Rule Reach
 
@@ -512,7 +571,8 @@ For any reason but the last, verifying again may decide the result.
 ### Acknowledge a Verification
 
 To fix a finding, change the rules (in a new version if this one is published) and verify again. If
-the rules are right as they are, acknowledge the verification with a reason:
+the user decides to keep the rules as they are, acknowledge the verification with the user's
+reason:
 
 ```bash
 # Asks for confirmation on a terminal. Without one, pass --force.
@@ -521,10 +581,15 @@ lexq verify acknowledge --id <verificationId> \
 ```
 
 **The decision is the user's.** Show them each finding and undecided result first, and pass the
-reason they give. The reason, who acknowledged it, and the time stay with the verification and
-cannot be changed or removed. The deploy gate then counts the verification. Only a `COMPLETED`
-verification that ran every check and has findings or undecided results can be acknowledged
-(`AN-054`), and only once (`AN-055`).
+reason they give. The acknowledgement covers every input that matches no rule, not only the
+`witness` in the report: see [Gap Outcomes](#gap-outcomes). The reason, who acknowledged it, and the
+time stay with the verification and cannot be changed or removed. Only a `COMPLETED` verification
+that ran every check and has findings or undecided results can be acknowledged (`AN-054`), and only
+once (`AN-055`).
+
+The deploy gate then counts the verification. If it ran on a draft, it counts as long as the rules
+and the facts they read stay the same until publishing. After a change, verify again, and show the
+user the new result before you acknowledge it.
 
 ### List and Export Verifications
 
@@ -539,17 +604,21 @@ found. Only a `COMPLETED` verification can be exported.
 ## 6. Deploy Gate
 
 The deploy gate is a setting of the organization. When it is on, only a version with all of these
-can be deployed, scheduled, or used in an A/B test. Any other version is rejected with `P-071`.
+can be deployed, scheduled, or started as the test version of an A/B test. Any other version is
+rejected with `P-071`.
 
 | Requirement    | What counts                                                                                                            |
 |----------------|------------------------------------------------------------------------------------------------------------------------|
 | `DRY_RUN`      | A successful dry run of the version. A Dry Run Compare counts for both of its versions                                 |
 | `SIMULATION`   | A completed Impact Simulation with the version as `policyVersionId` (not the baseline) and at least 1 processed record |
-| `VERIFICATION` | A completed verification that ran every check and either has no findings or undecided results, or was acknowledged     |
+| `VERIFICATION` | A completed verification that ran every check. If it has findings or undecided results, it must also be acknowledged   |
 
 A run counts only for the version it ran on, not for a clone of it. One made on the draft still
-counts after publishing, unless the enabled rules changed in between, or the type or value domain of
-a fact they read.
+counts after publishing if the rules and the facts they read did not change in between. Deleting or
+moving a disabled rule can count as a change.
+
+A `HISTORICAL` simulation processes 0 records when the group has no executions to replay, so use a
+`MANUAL` or `UPLOADED` dataset before the first deployment of a group.
 
 ```bash
 # What does this version still need?
@@ -564,8 +633,9 @@ lexq deploy gate --group-id <gid> --version-id <vid>
   rules has completed. Its findings or undecided results are not acknowledged, or it did not run
   every check.
 
-The gate never blocks publish, rollback, or undeploy. An organization admin turns it on or off in
-the console: Settings → Organization (https://console.lexq.io/settings/organization).
+The gate never blocks publish, rollback, undeploy, or the return to an earlier version when the live
+version's effective period ends. An organization admin turns it on or off in the console:
+Settings → Organization (https://console.lexq.io/settings/organization).
 
 ## Agent Workflow: Validate Before Deploy
 
@@ -578,8 +648,9 @@ lexq analytics dry-run --version-id <vid> --debug --json '{
   "facts": { "paymentAmount": 150000, "customerTier": "VIP" }
 }'
 
-# 3. Check every input the version can receive. Poll until COMPLETED, then read the findings. Fix
-#    the ones that are not intended, then dry-run and verify again. Acknowledge the rest with the
+# 3. Check every input the version can receive. Poll until COMPLETED or FAILED, then read the
+#    findings. Fix the ones that are not intended, then dry-run and verify again. Before you keep a
+#    VALUE_GAP, see what else matches no rule (Gap Outcomes, above). Acknowledge the rest with the
 #    user's reason
 lexq verify start --version-id <vid>
 lexq verify status --id <verificationId>

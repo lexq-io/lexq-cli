@@ -99,8 +99,11 @@ lexq rules create --group-id $GID --version-id $VID --json '{
   "actions": [{"type":"SET_FACT","parameters":{"targetVar":"isAdult","value":true}}]
 }'
 
-# 5. Test
+# 5. Test one input, then check every input. Poll until the status is COMPLETED or FAILED
 lexq analytics dry-run --version-id $VID --debug --json '{"facts":{"age":25}}'
+VERIFICATION=$(lexq verify start --version-id $VID)
+lexq verify status --id $(echo $VERIFICATION | jq -r '.verificationId')
+# report.gap.outcome is VALUE_GAP: ages under 18 match no rule, which is intended here
 
 # 6. Deploy
 lexq deploy publish --group-id $GID --version-id $VID --memo "v1"

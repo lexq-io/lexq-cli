@@ -268,13 +268,14 @@ for (const { args, request, prints } of ASKING) {
   );
 }
 
-{
+for (const { args, request } of ASKING) {
+  const [method, path] = request.split(' ');
   const before = received.length;
-  const r = await run(['--dry-run', 'groups', 'delete', '--id', GROUP]);
+  const r = await run(['--dry-run', ...args]);
   check(
-    '--dry-run previews without asking and sends nothing',
+    `--dry-run ${args.slice(0, 3).join(' ')} previews without asking and sends nothing`,
     r.status === 0 &&
-      r.stdout.startsWith(`DELETE ${baseUrl}/policy-groups/${GROUP}\n`) &&
+      r.stdout.startsWith(`${method} ${baseUrl}/${path}\n`) &&
       received.length === before,
     `${show(r)}, sent ${JSON.stringify(received.slice(before))}`,
   );

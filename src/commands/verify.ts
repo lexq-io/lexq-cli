@@ -12,6 +12,7 @@ import { safeBlock, safeJson, safeLine } from '@/lib/safe-json';
 import {
   ACKNOWLEDGE_NOTE,
   ACKNOWLEDGE_ONCE_NOTE,
+  OTHER_GAPS_NOTE,
   REPORT_NOTES,
   RESOLVE_NOTE,
   UNDECIDED_NOTE,
@@ -202,13 +203,18 @@ export function registerVerifyCommands(program: Command): void {
     .command('acknowledge')
     .description('Record that the findings and undecided results were reviewed, with a reason')
     .requiredOption('--id <verificationId>', 'Verification ID')
-    .requiredOption('--reason <reason>', 'Why the rules are right as they are')
+    .requiredOption(
+      '--reason <reason>',
+      'The reason given by the person who decided to keep the rules as they are',
+    )
     .option('--force', 'Skip confirmation prompt')
     .addHelpText(
       'after',
       dedent`
 
         ${ACKNOWLEDGE_NOTE}
+
+        ${OTHER_GAPS_NOTE}
 
         ${ACKNOWLEDGE_ONCE_NOTE}
 
@@ -336,8 +342,8 @@ function printVerification(v: VerificationResponse): void {
 
 /**
  * Every check with what it found, so that a check without findings is seen to have run. A gap and
- * a rule pair are printed as lines, not in a table: they come with an input, which can be wider
- * than the terminal, and a table pads every row to its widest cell.
+ * a rule pair are printed as lines, not in a table: they come with an example input, which can be
+ * wider than the terminal, and a table pads every row to its widest cell.
  */
 function printReport(report: VerificationReport): void {
   if (report.inputBlock) {
@@ -360,7 +366,7 @@ function printReport(report: VerificationReport): void {
           Outcome: g.outcome,
           'Null facts': isNullGap ? nullFactsOf(g) : null,
           Undecided: isNullGap ? null : g.unknownReason,
-          Input: inputOf(g),
+          Example: inputOf(g),
         };
       }),
     ),
@@ -374,14 +380,14 @@ function printReport(report: VerificationReport): void {
         rules.map((r) => [nameOf(r.ruleId), r.unknownReason ?? '–']),
       ),
   );
-  printSection('Rule pairs whose order changes the result', report.conflicts, (pairs) =>
+  printSection('Rule pairs whose order may change the result', report.conflicts, (pairs) =>
     printFields(
       pairs.map((c) => ({
         First: nameOf(c.firstRuleId),
         Then: nameOf(c.secondRuleId),
         Facts: c.keys.join(', '),
         Undecided: c.unknownReason,
-        Input: inputOf(c),
+        Example: inputOf(c),
       })),
     ),
   );

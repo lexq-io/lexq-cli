@@ -231,8 +231,8 @@ export function paginationParams(page?: number, size?: number): Record<string, s
 
 /**
  * The longest export a tool returns, in characters. claude.ai and Claude Desktop accept a tool
- * result of up to about 150,000 characters. lexq_verify_status leaves the report out of an answer
- * longer than MAX_EXPORT_CHARS.
+ * result of up to about 150,000 characters. lexq_verify_status shortens an answer longer than
+ * MAX_EXPORT_CHARS.
  */
 export const MAX_EXPORT_CHARS = 100_000;
 

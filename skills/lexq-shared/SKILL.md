@@ -67,7 +67,8 @@ This is the typical lifecycle. **Always follow this order:**
 ```
 
 When your organization has turned on the deploy gate, step 9 is rejected with `P-071` until the version has a dry
-run, a simulation, and a verification. `lexq deploy gate` shows what is missing.
+run, a simulation, and a verification. If the verification has findings or undecided results, it must also be
+acknowledged. `lexq deploy gate` shows what is missing.
 
 ### Critical Ordering Constraints
 

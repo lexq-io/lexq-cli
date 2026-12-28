@@ -390,7 +390,8 @@ export function registerDeployCommands(program: Command): void {
       'after',
       dedent`
 
-        Shows ACTIVE versions that can be deployed. Only published versions appear here.
+        Shows the ACTIVE versions of the group. Only published versions appear here. A version that
+        the deploy gate would reject is listed too: check it with "lexq deploy gate".
       `,
     )
     .action(async (opts) => {

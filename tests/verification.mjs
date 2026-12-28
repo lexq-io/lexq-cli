@@ -10,12 +10,12 @@
 //   not run. Text that users wrote (names, fact keys, values, a reason) cannot drive the terminal
 //   or pass for a line of the view.
 // - `lexq verify list --format table` counts the findings and the undecided results together.
-// - lexq_verify_status leaves the report out of an answer longer than the export tools return, and
-//   says so in a second text block.
+// - lexq_verify_status leaves the rule pairs out of an answer longer than the export tools return, or
+//   the whole report if that is not enough, and says so in a second text block.
 //
 // It also checks the request that each verification tool and each verification command except
 // `export` sends, and those of `lexq deploy gate` and lexq_deploy_gate, and that these commands
-// print the whole answer as JSON.
+// print the whole answer as JSON. A refused request has to exit with 1, or a script goes on after it.
 //
 // The commands talk to a stub on 127.0.0.1 with an empty HOME, and the tools are called through an
 // in-memory client with a stub in place of the API. The control characters are built with
@@ -330,6 +330,8 @@ const GATE = {
 /** Every request the stub received, and the data in its last answer. */
 const received = [];
 let answered;
+/** When set, the stub refuses every request with this HTTP status and error code. */
+let refusal = null;
 const stub = createServer((req, res) => {
   const url = new URL(req.url, 'http://stub');
   const path = url.pathname.replace('/api/v1/partners/', '');
@@ -341,6 +343,12 @@ const stub = createServer((req, res) => {
       params: Object.fromEntries(url.searchParams),
       body: body === '' ? undefined : JSON.parse(body),
     });
+    if (refusal) {
+      const { status, errorCode } = refusal;
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ result: 'ERROR', data: null, meta: null, errorCode, message: 'Refused' }));
+      return;
+    }
     let data = { verificationId: VERIFICATION };
     if (path.endsWith('/deploy-gate')) data = GATE;
     else if (req.method === 'GET' && path === 'verifications') {
@@ -415,11 +423,41 @@ for (const { args, request, params = {}, body } of [
   );
 }
 
+console.log('\n  Refused requests\n');
+
+for (const { args, ...refused } of [
+  { args: ['verify', 'start', '--version-id', VERSION], status: 400, errorCode: 'P-007' },
+  { args: ['verify', 'status', '--id', VERIFICATION], status: 404, errorCode: 'AN-046' },
+  { args: ['verify', 'list'], status: 403, errorCode: 'A-002' },
+  {
+    args: ['verify', 'acknowledge', '--id', VERIFICATION, '--reason', 'On purpose', '--force'],
+    status: 400,
+    errorCode: 'AN-055',
+  },
+  { args: ['verify', 'export', '--id', VERIFICATION], status: 400, errorCode: 'AN-049' },
+  {
+    args: ['deploy', 'gate', '--group-id', GROUP, '--version-id', VERSION],
+    status: 404,
+    errorCode: 'P-002',
+  },
+]) {
+  refusal = refused;
+  const r = await lexq(...args);
+  check(
+    `${args.slice(0, 2).join(' ')} exits with 1 and prints only the error, on stderr`,
+    r.status === 1 &&
+      r.stdout === '' &&
+      isDeepStrictEqual(JSON.parse(r.stderr), { ...refused, message: 'Refused' }),
+    `status ${r.status}, stdout ${show(r.stdout)}, stderr ${show(r.stderr)}`,
+  );
+}
+refusal = null;
+
 console.log('\n  verify status --format table\n');
 
 const GAP = 'Inputs that match no rule';
 const REACH = 'Rules that no input can match';
-const CONFLICTS = 'Rule pairs whose order changes the result';
+const CONFLICTS = 'Rule pairs whose order may change the result';
 const LOSING = 'Rules that match but never fire';
 
 /** The table view of a verification: the lines above the first heading, and the text under each. */
@@ -465,7 +503,7 @@ const fields = (item) =>
   check('the findings and the undecided results are counted', head.includes('Result:       6 to review'), stdout);
   check(
     'a gap prints its outcome and the input found',
-    under[GAP] === fields({ Outcome: 'VALUE_GAP', Input: '{"amount":35,"tier":"GUEST"}' }),
+    under[GAP] === fields({ Outcome: 'VALUE_GAP', Example: '{"amount":35,"tier":"GUEST"}' }),
     stdout,
   );
   check(
@@ -483,7 +521,7 @@ const fields = (item) =>
         First: 'Weekend sale',
         Then: 'Member sale',
         Facts: 'price, label',
-        Input: '(left out)',
+        Example: '(left out)',
       }) && others.length === 0,
     stdout,
   );
@@ -506,7 +544,7 @@ const fields = (item) =>
 }
 {
   const { stdout, under } = await view('same-name');
-  const pair = (First, Then) => fields({ First, Then, Facts: 'price', Input: '{"amount":1}' });
+  const pair = (First, Then) => fields({ First, Then, Facts: 'price', Example: '{"amount":1}' });
   check(
     'rules that share a name are told apart by their IDs',
     under[CONFLICTS] ===
@@ -545,7 +583,7 @@ for (const [id, nullFacts] of [
   check(
     'a gap that needs another type is counted, and says that its input was left out',
     head.includes('Result:       2 to review') &&
-      under[GAP] === fields({ Outcome: 'KIND_GAP', Input: '(left out)' }),
+      under[GAP] === fields({ Outcome: 'KIND_GAP', Example: '(left out)' }),
     stdout,
   );
   check(
@@ -555,7 +593,7 @@ for (const [id, nullFacts] of [
         First: 'Weekend sale',
         Then: 'Member sale',
         Facts: 'price',
-        Input: '{"amount":12345678901234567890.10}',
+        Example: '{"amount":12345678901234567890.10}',
       }),
     stdout,
   );
@@ -636,7 +674,7 @@ for (const { id, reason, blocker } of [
         fields({
           Outcome: 'NULL_GAP',
           'Null facts': ESCAPED,
-          Input: `{"${ESCAPED_IN_JSON}":null,"note":"${ESCAPED_IN_JSON}"}`,
+          Example: `{"${ESCAPED_IN_JSON}":null,"note":"${ESCAPED_IN_JSON}"}`,
         }),
     show(stdout),
   );
@@ -795,25 +833,56 @@ if (!Number.isInteger(LIMIT) || LIMIT <= 0) {
 }
 const count = (n) => n.toLocaleString('en-US');
 
-/** An answer of exactly `length` characters. The padding is in the report. */
-function answerOf(length) {
-  const text = (padding) =>
-    JSON.stringify(
-      verification({
-        summary: { conflictCount: 1 },
-        report: { gap: { ...NO_GAP, witness: { note: '#'.repeat(padding) } } },
-      }),
-      null,
-      2,
-    );
-  return text(length - text(0).length);
+/** The JSON of an answer with a gap and a rule pair, each with an input of its own. */
+const answerWith = (gapNote, pairNote) =>
+  stringify(
+    verification({
+      summary: { gapOutcome: 'VALUE_GAP', conflictCount: 1 },
+      report: {
+        gap: {
+          ...NO_GAP,
+          outcome: 'VALUE_GAP',
+          witness: { amount: new LosslessNumber('12345678901234567890.10'), note: gapNote },
+        },
+        conflicts: [
+          {
+            firstRuleId: 'rule-1',
+            secondRuleId: 'rule-2',
+            keys: ['price'],
+            witness: { note: pairNote },
+            witnessOmitted: false,
+            unknownReason: null,
+          },
+        ],
+      },
+    }),
+    null,
+    2,
+  );
+
+/** What is left of an answer without its rule pairs, and without its report. */
+function withoutPairs(text) {
+  const answer = parse(text);
+  delete answer.report.conflicts;
+  return stringify(answer, null, 2);
 }
+function withoutReport(text) {
+  const answer = parse(text);
+  delete answer.report;
+  return stringify(answer, null, 2);
+}
+
+/** An answer of `length` characters, most of them in the input of its rule pair. */
+const longPair = (length) => answerWith('', '#'.repeat(length - answerWith('', '').length));
+/** An answer with `length` characters outside its rule pairs. */
+const longGap = (length) =>
+  answerWith('#'.repeat(length - withoutPairs(answerWith('', '')).length), '');
 
 const readStatus = () =>
   client.callTool({ name: 'lexq_verify_status', arguments: { verificationId: VERIFICATION } });
 
 {
-  answer = { content: [{ type: 'text', text: answerOf(LIMIT) }] };
+  answer = { content: [{ type: 'text', text: longPair(LIMIT) }] };
   const result = await readStatus();
   check(
     `an answer of ${count(LIMIT)} characters comes back whole`,
@@ -821,28 +890,50 @@ const readStatus = () =>
     show(result),
   );
 }
-{
+for (const { label, text, left, missing } of [
+  {
+    label: 'a longer one',
+    text: longPair(LIMIT + 1),
+    left: withoutPairs,
+    missing: 'list of rule pairs (report.conflicts)',
+  },
+  {
+    label: `one with ${count(LIMIT)} characters outside its rule pairs`,
+    text: longGap(LIMIT),
+    left: withoutPairs,
+    missing: 'list of rule pairs (report.conflicts)',
+  },
+  {
+    label: `one with ${count(LIMIT + 1)} characters outside its rule pairs`,
+    text: longGap(LIMIT + 1),
+    left: withoutReport,
+    missing: 'report',
+  },
+]) {
   const warning = { type: 'text', text: 'meta: {}' };
-  answer = { content: [{ type: 'text', text: answerOf(LIMIT + 1) }, warning] };
+  answer = { content: [{ type: 'text', text }, warning] };
   const result = await readStatus();
   const [first, note, ...others] = result.content;
-  const { report, ...rest } = verification({ summary: { conflictCount: 1 } });
   check(
-    'a longer one comes back without its report, and is not an error',
-    result.isError !== true && isDeepStrictEqual(JSON.parse(first.text), rest),
+    `${label} comes back without its ${missing}, and is not an error`,
+    result.isError !== true && first.text === left(text),
     show(result),
   );
   check(
-    'the next text block says that the report is missing, and where to read it',
-    note?.text.startsWith(`The report is left out: with it, this answer is ${count(LIMIT + 1)}`) &&
+    'the next text block says what is missing, and where to read it',
+    note?.text.startsWith(
+      `The ${missing} is left out: with it, this answer is ${count(text.length)} characters`,
+    ) &&
+      note.text.includes('The counts in summary cover the whole report.') &&
       note.text.includes('https://console.lexq.io') &&
-      note.text.includes(`lexq verify export --id ${VERIFICATION} --as json --output <file>`),
+      note.text.includes(`lexq verify export --id ${VERIFICATION} --as json --output <file>`) &&
+      note.text.includes('lexq_verify_export with format csv can be shorter'),
     show(note),
   );
   check('the other text blocks follow', isDeepStrictEqual(others, [warning]), show(others));
 }
 for (const [label, long] of [
-  ['an error', { content: [{ type: 'text', text: answerOf(LIMIT + 1) }], isError: true }],
+  ['an error', { content: [{ type: 'text', text: longPair(LIMIT + 1) }], isError: true }],
   [
     'an answer without a report',
     { content: [{ type: 'text', text: JSON.stringify({ report: null, note: '#'.repeat(LIMIT) }) }] },

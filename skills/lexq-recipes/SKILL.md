@@ -6,6 +6,8 @@ description: End-to-end lexq CLI workflows, ready to copy, for a tiered discount
 # LexQ CLI — Recipes
 
 > **Prerequisite:** Read `lexq-shared/SKILL.md` first. Each recipe is a complete, copy-paste workflow.
+> When your organization has turned on the deploy gate, `lexq deploy gate` shows what a version still
+> needs before it can go live.
 
 ## Recipe 1: Tiered Discount Policy
 
@@ -104,7 +106,12 @@ lexq analytics dry-run --version-id <vid> --debug --json '{"facts":{"paymentAmou
 lexq analytics dry-run --version-id <vid> --debug --json '{"facts":{"paymentAmount":200000}}'
 # Expected: mutatedFacts.paymentAmount = 180000, generatedVariables.paymentAmount__delta = -20000
 
-# 6. Deploy
+# 6. Check every input. Poll until COMPLETED or FAILED, then read the findings
+lexq verify start --version-id <vid>
+lexq verify status --id <verificationId>
+# Expected: report.gap.outcome = VALUE_GAP. Amounts under 30000 match no rule, which is intended here
+
+# 7. Deploy
 lexq deploy publish --group-id <gid> --version-id <vid> --memo "Tiered discount v1"
 lexq deploy live --group-id <gid> --version-id <vid> --memo "Go live"
 ```
@@ -192,10 +199,13 @@ lexq rules update --group-id <gid> --version-id <v2id> --id <ruleId> --json '{
   }]
 }'
 
-# 3. Validate with dry-run
+# 3. Validate with dry-run, then check every input. Poll until COMPLETED or FAILED, then read the
+#    findings
 lexq analytics dry-run --version-id <v2id> --debug --json '{
   "facts": { "paymentAmount": 100000, "customerTier": "VIP" }
 }'
+lexq verify start --version-id <v2id>
+lexq verify status --id <verificationId>
 
 # 4. Publish v2
 lexq deploy publish --group-id <gid> --version-id <v2id> --memo "15% discount test"
@@ -428,11 +438,12 @@ lexq rules create --group-id <gid> --version-id <newVid> --json '{...}'
 # 4. Dry-run test multiple scenarios
 lexq analytics dry-run --version-id <newVid> --debug --json '{"facts":{...}}'
 
-# 5. Check every input the new version can receive. Poll until COMPLETED, then read the findings.
-#    In the draft, fix the ones that are not intended, then dry-run and verify again
+# 5. Check every input the new version can receive. Poll until COMPLETED or FAILED, then read the
+#    findings. In the draft, fix the ones that are not intended, then dry-run and verify again
 lexq verify start --version-id <newVid>
 lexq verify status --id <verificationId>
-# If the user says that the remaining findings are intended, record that with their reason
+# If the user says that the remaining findings are intended, record that with their reason. Before
+# you keep a VALUE_GAP, see what else matches no rule (Gap Outcomes, lexq-simulation/SKILL.md)
 lexq verify acknowledge --id <verificationId> --reason "<their reason>" --force
 
 # 6. Run simulation against live baseline

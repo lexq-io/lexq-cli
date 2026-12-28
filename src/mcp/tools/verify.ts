@@ -21,6 +21,7 @@ import { parseJson, stringifyJson } from '@/lib/lossless-json';
 import {
   ACKNOWLEDGE_NOTE,
   ACKNOWLEDGE_ONCE_NOTE,
+  OTHER_GAPS_NOTE,
   REPORT_NOTES,
   RESOLVE_NOTE,
   UNDECIDED_NOTE,
@@ -55,14 +56,14 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
 
         ${WITNESS_NOTE} ${UNDECIDED_NOTE} ${RESOLVE_NOTE}
 
-        When the result is longer than ${formatCount(MAX_EXPORT_CHARS)} characters, the report is left out and a second text block says so. If the call fails because the result is too large, lexq_verify_list still has the status and the counts.
+        When the result is longer than ${formatCount(MAX_EXPORT_CHARS)} characters, report.conflicts is left out, or the whole report if that is not enough, and a second text block says so. If the call fails because the result is too large, lexq_verify_list still has the status and the counts.
       `,
       inputSchema: toolInput({
         verificationId: z.string().uuid().describe('Verification ID from lexq_verify_start'),
       }),
     },
     async ({ verificationId }) =>
-      leaveOutLongReport(
+      shortenLongResult(
         await callApi('GET', apiPath`verifications/${verificationId}`),
         verificationId,
       ),
@@ -91,10 +92,15 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
     'lexq_verify_acknowledge',
     {
       ...titled('Acknowledge Verification', DESTRUCTIVE),
-      description: `Acknowledge the result of a verification with a reason. ${ACKNOWLEDGE_NOTE} Use this after the user has seen each finding and undecided result and has given the reason. ${ACKNOWLEDGE_ONCE_NOTE}`,
+      description: `Acknowledge the result of a verification with a reason. ${ACKNOWLEDGE_NOTE} Use this after the user has seen each finding and undecided result and has given the reason. ${OTHER_GAPS_NOTE} ${ACKNOWLEDGE_ONCE_NOTE}`,
       inputSchema: toolInput({
         verificationId: z.string().uuid().describe('Verification ID'),
-        reason: z.string().min(1).describe('Why the rules are right as they are (required)'),
+        reason: z
+          .string()
+          .min(1)
+          .describe(
+            'The reason given by the person who decided to keep the rules as they are (required)',
+          ),
       }),
     },
     async ({ verificationId, reason }) =>
@@ -130,29 +136,33 @@ const downloadCommand = (verificationId: string, format: string) =>
   `lexq verify export --id ${verificationId} --as ${format} --output <file>`;
 
 /**
- * Leaves the report out of an answer that is longer than an export may be: a report can list
- * thousands of rule pairs, each with an input. What stays is the status, the counts, and the
- * acknowledgement. The second text block says that the report is missing, so that its absence is
- * not read as a verification without findings.
+ * Shortens an answer that is longer than an export may be. A report can list thousands of rule
+ * pairs, each with an input, so the pairs are left out first, and the whole report only when the
+ * answer is still too long. The status, the counts, and the acknowledgement always stay. The second
+ * text block says what is missing, so that its absence is not read as a verification without
+ * findings.
  */
-function leaveOutLongReport(result: McpToolResult, verificationId: string): McpToolResult {
+function shortenLongResult(result: McpToolResult, verificationId: string): McpToolResult {
   const [first, ...others] = result.content;
   if (result.isError || !first || first.text.length <= MAX_EXPORT_CHARS) return result;
 
-  const { report, ...rest } = parseJson(first.text) as Record<string, unknown>;
+  const { report, ...rest } = parseJson(first.text) as { report?: object | null };
   if (!report) return result;
 
+  const withoutPairs =
+    stringifyJson({ ...rest, report: { ...report, conflicts: undefined } }, 2) ?? '';
+  const [missing, text] =
+    withoutPairs.length <= MAX_EXPORT_CHARS
+      ? ['list of rule pairs (report.conflicts)', withoutPairs]
+      : ['report', stringifyJson(rest, 2) ?? ''];
+
   const note = [
-    `The report is left out: with it, this answer is ${formatCount(first.text.length)} characters long, and this tool returns at most ${formatCount(MAX_EXPORT_CHARS)}.`,
+    `The ${missing} is left out: with it, this answer is ${formatCount(first.text.length)} characters long, and this tool returns at most ${formatCount(MAX_EXPORT_CHARS)}.`,
     'The counts in summary cover the whole report.',
-    `To read the report, open the version in the LexQ console (${CONSOLE_URL}) or download it with \`${downloadCommand(verificationId, 'json')}\`.`,
+    `To read the whole report, open the version in the LexQ console (${CONSOLE_URL}) or download it with \`${downloadCommand(verificationId, 'json')}\`.`,
     'lexq_verify_export with format csv can be shorter, because it leaves out the inputs found, but has the same limit.',
   ].join(' ');
   return {
-    content: [
-      { type: 'text', text: stringifyJson(rest, 2) ?? '' },
-      { type: 'text', text: note },
-      ...others,
-    ],
+    content: [{ type: 'text', text }, { type: 'text', text: note }, ...others],
   };
 }

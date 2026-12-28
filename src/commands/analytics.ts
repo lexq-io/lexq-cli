@@ -270,6 +270,8 @@ export function registerAnalyticsCommands(program: Command): void {
         Dataset types: ${SimulationDatasetType.join(', ')}
         Dataset sources: ${SimulationDatasetSource.join(', ')}
         HISTORICAL from / to are yyyy-MM-dd, whole days in the organization time zone, both inclusive.
+        UPLOADED needs dataset.path, the path that "lexq analytics dataset upload" returns.
+        MANUAL needs dataset.manualData, an array with one object of facts per record.
       `,
     )
     .action(async (opts) => {

@@ -67,7 +67,7 @@ export interface VerificationReport {
     reach: Reach;
     unknownReason: UnknownReason | null;
   }>;
-  /** Only the pairs whose order changes the result, and the undecided ones. */
+  /** Only the pairs whose order may change the result, and the undecided ones. */
   conflicts: Array<{
     firstRuleId: string;
     secondRuleId: string;

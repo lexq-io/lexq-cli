@@ -199,7 +199,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('List Deployable Versions', READ_ONLY),
       description:
-        'List ACTIVE (published) versions that can be deployed for a group. Use this to find which versions are available before calling deploy live.',
+        'List the ACTIVE (published) versions of a group. Use this to find which versions are available before calling deploy live. A version that the deploy gate would reject is listed too; lexq_deploy_gate shows what it lacks.',
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),

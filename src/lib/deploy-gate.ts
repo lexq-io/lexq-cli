@@ -23,7 +23,7 @@ export const GATE_REJECTION_NOTE = `When the organization's deploy gate is on, a
 export const GATE_SCHEDULE_NOTE =
   'The gate is checked again when the schedule runs, so a schedule made before the gate was turned on can fail then with DEPLOY_ERROR.';
 
-export const GATE_NOTE = `The deploy gate is a setting of the organization. When it is on, only a version with ${checks('conjunction')} can be deployed, scheduled, or used in an A/B test. The gate never blocks publish, rollback, or undeploy.`;
+export const GATE_NOTE = `The deploy gate is a setting of the organization. When it is on, only a version with ${checks('conjunction')} can be deployed, scheduled, or started as the test version of an A/B test. The gate never blocks publish, rollback, undeploy, or the return to an earlier version when the live version's effective period ends.`;
 
 /** What each field of the deploy gate's answer says. */
 export const GATE_FIELD_NOTES = {
@@ -36,7 +36,7 @@ export const GATE_FIELD_NOTES = {
 };
 
 export const GATE_COUNTING_NOTE =
-  'A run counts only for the version it ran on, not for a clone of it. One made on the draft still counts after publishing, unless the enabled rules changed in between, or the type or value domain of a fact they read. A simulation with 0 processed records does not count. A verification with findings or undecided results counts once it is acknowledged.';
+  'A run counts only for the version it ran on, not for a clone of it. One made on the draft still counts after publishing if the rules and the facts they read did not change in between. A simulation with 0 processed records does not count, so a group without executions to replay needs a MANUAL or UPLOADED dataset. A verification with findings or undecided results counts once it is acknowledged.';
 
 /** Only an organization admin signed in to the console can change the setting; an API key cannot. */
 export const GATE_CONSOLE_NOTE = `An organization admin turns the gate on or off in the LexQ console: Settings → Organization (${CONSOLE_URL}/settings/organization).`;
