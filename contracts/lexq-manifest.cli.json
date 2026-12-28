@@ -108,6 +108,29 @@
     "ExportFormat": {
       "values": ["CSV", "JSON"]
     },
+    "VerificationStatus": {
+      "values": ["PENDING", "RUNNING", "COMPLETED", "FAILED"]
+    },
+    "GapOutcome": {
+      "values": ["NO_GAP", "VALUE_GAP", "NULL_GAP", "KIND_GAP", "UNKNOWN"]
+    },
+    "Reach": {
+      "values": ["REACHABLE", "UNREACHABLE", "UNKNOWN"]
+    },
+    "UnknownReason": {
+      "values": [
+        "CHECK_TIMEOUT",
+        "CHECK_RESOURCE_LIMIT",
+        "JOB_DEADLINE",
+        "MEMORY_LIMIT",
+        "SOLVER_INCOMPLETE",
+        "SOLVER_ERROR",
+        "CONDITION_TOO_LARGE"
+      ]
+    },
+    "DeployGateCheck": {
+      "values": ["DRY_RUN", "SIMULATION", "VERIFICATION"]
+    },
     "Role": {
       "values": ["SYSTEM_MANAGER", "ADMIN", "USER", "VIEWER", "API_CLIENT", "API_ADMIN"]
     },

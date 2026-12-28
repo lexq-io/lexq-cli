@@ -46,6 +46,7 @@ address, or an `http://` one on `localhost`, `127.0.0.1` or `[::1]`.
 | **Fact Definition** | Input schema — declares available variables and their types (STRING, NUMBER, BOOLEAN, LIST_STRING, LIST_NUMBER). | Function parameter     |
 | **Deployment**      | Promotes an ACTIVE version to live traffic. Supports rollback and scheduled arming.                              | Production release     |
 | **Dry Run**         | Tests a single input against a DRAFT or ACTIVE version without side effects.                                     | Unit test              |
+| **Verification**    | Checks every input a version can receive for gaps and for conflicts between rules.                               | Static analysis        |
 | **Simulation**      | Batch-tests a version against historical execution data. Compares with a baseline.                               | Integration test suite |
 
 ## Standard Workflow
@@ -59,18 +60,23 @@ This is the typical lifecycle. **Always follow this order:**
                                → --allowed-values / --min / --max constrain what callers may send
 4. lexq rules create           → Add rules with conditions + actions
 5. lexq analytics dry-run      → Test with sample facts (validate before publish)
-6. lexq deploy publish         → DRAFT → ACTIVE (locks the version)
-7. lexq analytics simulation   → Batch-test against historical data with a baseline (optional)
-8. lexq deploy live            → Deploy ACTIVE version to production
+6. lexq verify start           → Check every input the version can receive (validate before publish)
+7. lexq deploy publish         → DRAFT → ACTIVE (locks the version)
+8. lexq analytics simulation   → Batch-test against historical data with a baseline (optional)
+9. lexq deploy live            → Deploy ACTIVE version to production
 ```
+
+When your organization has turned on the deploy gate, step 9 is rejected with `P-071` until the version has a dry
+run, a simulation, and a verification. If the verification has findings or undecided results, it must also be
+acknowledged. `lexq deploy gate` shows what is missing.
 
 ### Critical Ordering Constraints
 
 - **Cannot create rules without a DRAFT version.** Create the version first.
-- **Cannot publish without at least one rule.** Add rules before publishing.
+- **Cannot publish without at least one enabled rule.** Add or enable a rule before publishing.
   **Cannot modify an ACTIVE version.** Clone it to create a new DRAFT if changes are needed.
 - **Cannot deploy a DRAFT version.** Must publish first (DRAFT → ACTIVE).
-- **Always run `lexq analytics dry-run` before publishing.** This is your safety net.
+- **Always run `lexq analytics dry-run` and `lexq verify start` before publishing.** This is your safety net.
 
 ## Global Options
 
@@ -95,7 +101,7 @@ else: a file that an export or `analytics dataset template` prints when there is
 `--dry-run` shows; `--help` and `--version`; and `lexq serve --mcp`, which speaks MCP on stdout.
 
 `--format` does not change a file. The commands that write one (`facts export`, `analytics simulation export`,
-`replay export`, `analytics dataset template`) choose its format with `--as csv` or `--as json`.
+`verify export`, `replay export`, `analytics dataset template`) choose its format with `--as csv` or `--as json`.
 
 ## Command Groups
 
@@ -108,8 +114,9 @@ else: a file that an export or `analytics dataset template` prints when there is
 | `rules`                 | `list`, `get`, `create`, `update`, `delete`, `reorder`, `toggle`                                                                        | Rule CRUD                       |
 | `facts`                 | `list`, `create`, `update`, `delete`, `unregistered`, `export`, `action-metadata`                                                       | Fact definition CRUD            |
 | `domain-templates`      | `list`, `preview`, `apply`                                                                                                              | Industry starter packs          |
-| `deploy`                | `publish`, `live`, `rollback`, `undeploy`, `history`, `detail`, `overview`, `deployable`, `diff`, `schedule`, `unschedule`, `schedules` | Deployment lifecycle            |
+| `deploy`                | `publish`, `live`, `rollback`, `undeploy`, `history`, `detail`, `overview`, `deployable`, `gate`, `diff`, `schedule`, `unschedule`, `schedules` | Deployment lifecycle            |
 | `analytics`             | `dry-run`, `dry-run-compare`, `requirements`, `simulation start\|status\|list\|cancel\|export`, `dataset upload\|template`              | Testing & analysis              |
+| `verify`                | `start`, `status`, `list`, `acknowledge`, `export`                                                                                      | Check every possible input      |
 | `profile`               | (root, takes `<groupId>`)                                                                                                               | Per-rule latency profile        |
 | `history`               | `list`, `get`, `stats`                                                                                                                  | Execution history               |
 | `replay`                | `decision`, `start`, `list`, `get`, `cancel`, `export`                                                                                  | Decision replay                 |
@@ -183,7 +190,7 @@ Prefixes you will encounter through the CLI:
 | `P-`   | Policy group/version  | Not found, wrong lifecycle state, already live |
 | `ACT-` | Action parameters     | Missing or invalid action parameter            |
 | `FD-`  | Fact definitions      | Duplicate key, system fact immutable, fact still referenced by rules |
-| `AN-`  | Analytics             | Dry-run or simulation failure                  |
+| `AN-`  | Analytics             | Dry-run, simulation or verification failure    |
 | `FL-`  | Failure logs          | Log not found                                  |
 | `WH-`  | Webhook subscriptions | Invalid URL, delivery failure                  |
 | `I-`   | Idempotency           | Duplicate idempotency key                      |
@@ -204,9 +211,10 @@ Prefixes you will encounter through the CLI:
    `--file path/to/body.json` as an alternative to `--json`. `analytics dataset upload` requires
    `--file` (CSV or JSON). `simulation export` and `dataset template` write output with `--output`.
 6. **Confirmation prompts.** The `delete` and `cancel` commands, `deploy rollback`, `deploy undeploy`,
-   `deploy unschedule`, `groups ab-test stop` and `domain-templates apply` ask for confirmation when stdin and
-   stderr are both terminals. Otherwise, as is usual when an agent or a script runs them, they fail at once with
-   `CLI_ERROR` unless `--force` is passed. With `--dry-run` they send nothing and do not ask.
+   `deploy unschedule`, `groups ab-test stop`, `verify acknowledge` and `domain-templates apply` ask for
+   confirmation when stdin and stderr are both terminals. Otherwise, as is usual when an agent or a script
+   runs them, they fail at once with `CLI_ERROR` unless `--force` is passed. With `--dry-run` they send
+   nothing and do not ask.
 
 ## Skill Formatting
 

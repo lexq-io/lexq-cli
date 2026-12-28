@@ -1,4 +1,5 @@
 import type {
+  DeployGateCheck,
   DeploymentScheduleStatus,
   DeploymentType,
   PolicyGroupStatus,
@@ -84,6 +85,20 @@ export interface DeploymentStatus {
   lastDeployedBy: string | null;
   lastDeployedByName: string | null;
   lastDeployedAt: string | null;
+}
+
+// ══════════════════════════════════════════
+// Response — Deploy Gate
+// ══════════════════════════════════════════
+
+export interface DeployGateStatus {
+  /** Whether the organization has turned the gate on. When `false`, `missing` blocks nothing. */
+  enabled: boolean;
+  /** The hash of the version's rules, or `null` when they cannot be published as they are. */
+  snapshotHash: string | null;
+  missing: DeployGateCheck[];
+  /** When no verification of these rules counts, the latest completed one. Otherwise `null`. */
+  unresolvedVerificationId: string | null;
 }
 
 // ══════════════════════════════════════════

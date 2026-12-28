@@ -36,14 +36,15 @@ Detailed documentation lives in the `skills/` directory. **Read the relevant ski
 | **Shared**     | `skills/lexq-shared/SKILL.md`     | Core concepts, auth, workflow, error codes. **Read first.**                              |
 | **Groups**     | `skills/lexq-groups/SKILL.md`     | Policy groups, conflict resolution, A/B testing                                          |
 | **Rules**      | `skills/lexq-rules/SKILL.md`      | Condition syntax, action types, mutex, examples                                          |
-| **Simulation** | `skills/lexq-simulation/SKILL.md` | Dry run, Impact Simulation, compare                                                      |
+| **Simulation** | `skills/lexq-simulation/SKILL.md` | Dry run, compare, Impact Simulation, verification, deploy gate                           |
 | **Execution**  | `skills/lexq-execution/SKILL.md`  | History, stats, failure logs, provenance, replay, latency profile, deployment monitoring |
 | **Recipes**    | `skills/lexq-recipes/SKILL.md`    | End-to-end workflows (copy-paste ready)                                                  |
 
 ## Agent Rules
 
 1. **Always read `lexq-shared/SKILL.md` before any task.** It contains ordering constraints you must follow.
-2. **Always dry-run before publishing.** Run `lexq analytics dry-run` to validate.
+2. **Always dry-run and verify before publishing.** Run `lexq analytics dry-run` with representative facts, and
+   `lexq verify start` to check the inputs the dry runs did not cover.
 3. **Never modify a non-DRAFT version.** Check version status first. Clone if needed.
 4. **Always check facts before creating rules.** Run `lexq facts list` to know available keys and types.
 5. **Leave `--format` at its default, `json`, and parse the output.** A command that writes a file chooses the file's format with `--as`, not `--format`.
@@ -63,10 +64,11 @@ lexq versions list|get|create|update|delete|clone
 lexq rules list|get|create|update|delete|reorder|toggle
 lexq facts list|create|update|delete|export|action-metadata|unregistered
 lexq domain-templates list|preview|apply
-lexq deploy publish|live|rollback|undeploy|history|detail|overview|deployable|diff|schedule|unschedule|schedules
+lexq deploy publish|live|rollback|undeploy|history|detail|overview|deployable|gate|diff|schedule|unschedule|schedules
 lexq analytics dry-run|dry-run-compare|requirements
 lexq analytics simulation start|status|list|cancel|export
 lexq analytics dataset upload|template
+lexq verify start|status|list|acknowledge|export
 lexq profile <groupId>
 lexq history list|get|stats
 lexq replay decision|start|list|get|cancel|export
@@ -97,8 +99,11 @@ lexq rules create --group-id $GID --version-id $VID --json '{
   "actions": [{"type":"SET_FACT","parameters":{"targetVar":"isAdult","value":true}}]
 }'
 
-# 5. Test
+# 5. Test one input, then check every input. Poll until the status is COMPLETED or FAILED
 lexq analytics dry-run --version-id $VID --debug --json '{"facts":{"age":25}}'
+VERIFICATION=$(lexq verify start --version-id $VID)
+lexq verify status --id $(echo $VERIFICATION | jq -r '.verificationId')
+# report.gap.outcome is VALUE_GAP: ages under 18 match no rule, which is intended here
 
 # 6. Deploy
 lexq deploy publish --group-id $GID --version-id $VID --memo "v1"
@@ -165,7 +170,8 @@ Every command in the inventory above has an MCP tool, except `auth login`, `auth
 | `Not authenticated`         | Run `lexq auth login`                                               |
 | `P-` error on get/update    | Verify the ID exists via the corresponding `list` command           |
 | Version is not DRAFT        | Clone it: `lexq versions clone`                                     |
-| Publish rejected, 0 rules   | Add at least one rule before publishing                             |
+| Publish rejected (`P-007`)  | Add or enable a rule: a version needs at least one enabled rule     |
+| Deploy rejected (`P-071`)   | Run `lexq deploy gate` to see what the version still lacks          |
 | `activationGroup` mismatch  | All groups in the same activationGroup must share mode and strategy |
 | `WH-` error on subscription | Webhook URL must be HTTPS and return 2xx for a POST                 |
 | Network error               | Check `lexq status` for API health                                  |

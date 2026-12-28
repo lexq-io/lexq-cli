@@ -50,7 +50,9 @@ export type CallApi = (
 
 /**
  * Reads or computes and changes nothing. Dry runs and single-decision replays are reads even
- * though they are POST requests: they save nothing and do not count toward the plan's usage.
+ * though they are POST requests: they save neither the input nor the result and do not count
+ * toward the plan's usage. A dry run does record that the version was dry-run, which the deploy
+ * gate reads.
  */
 export const READ_ONLY = {
   readOnlyHint: true,
@@ -67,8 +69,8 @@ export const ADDITIVE = {
 
 /**
  * Deletes, overwrites, or cancels something, changes live traffic, cannot be undone (publishing a
- * version, sending a test webhook), or counts toward the plan's usage (simulations and window
- * replays).
+ * version, acknowledging a verification, sending a test webhook), or counts toward the plan's
+ * usage (simulations and window replays).
  */
 export const DESTRUCTIVE = {
   readOnlyHint: false,
@@ -229,9 +231,10 @@ export function paginationParams(page?: number, size?: number): Record<string, s
 
 /**
  * The longest export a tool returns, in characters. claude.ai and Claude Desktop accept a tool
- * result of up to about 150,000 characters.
+ * result of up to about 150,000 characters. lexq_verify_status shortens an answer longer than
+ * MAX_EXPORT_CHARS.
  */
-const MAX_EXPORT_CHARS = 100_000;
+export const MAX_EXPORT_CHARS = 100_000;
 
 /** Ends the description of each tool that returns an export. */
 export const EXPORT_LIMIT_NOTE = `An export longer than ${formatCount(MAX_EXPORT_CHARS)} characters is refused.`;

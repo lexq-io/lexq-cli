@@ -22,6 +22,7 @@ import type {
 } from '@/types/groups';
 import { ConflictResolutionMode, PolicyGroupStatus } from '@/types/enums';
 import { utcMinute } from '@/lib/dates';
+import { GATE_REJECTION_NOTE } from '@/lib/deploy-gate';
 import { apiPath } from '@/lib/api-path';
 import { wholeNumber } from '@/lib/whole-number';
 
@@ -320,6 +321,8 @@ export function registerGroupCommands(program: Command): void {
     .addHelpText(
       'after',
       dedent`
+
+        ${GATE_REJECTION_NOTE} "lexq deploy gate" shows what is missing.
 
         Example:
           $ lexq groups ab-test start --group-id <gid> --version-id <vid> --traffic-rate 20

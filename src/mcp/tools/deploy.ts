@@ -6,6 +6,14 @@ import { READ_ONLY, DESTRUCTIVE, paginationParams, titled, toolInput } from './_
 import { MAX_SNAPSHOT_BYTES } from '@/types/constants';
 import { DeploymentScheduleStatus, DeploymentType } from '@/types/enums';
 import { END_DAY, START_DAY } from '@/lib/dates';
+import {
+  GATE_CONSOLE_NOTE,
+  GATE_COUNTING_NOTE,
+  GATE_FIELD_NOTES,
+  GATE_NOTE,
+  GATE_REJECTION_NOTE,
+  GATE_SCHEDULE_NOTE,
+} from '@/lib/deploy-gate';
 import { apiPath } from '@/lib/api-path';
 
 export function registerDeployTools(server: McpServer, callApi: CallApi): void {
@@ -13,7 +21,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     'lexq_deploy_publish',
     {
       ...titled('Publish Version', DESTRUCTIVE),
-      description: `Publish a DRAFT version (DRAFT → ACTIVE). Locks the version from further edits. Must have at least one rule. Undefined facts that rules only read do not block publishing; call lexq_facts_unregistered first to review them. Publishing fails if an action's targetVar is not a registered fact (ACT-032), if a MUTATE_FACT uses a registered fact that is not a NUMBER fact (ACT-035), if a SET_FACT value does not match the data type of its targetVar (ACT-036), if a value in a rule is over a value limit (P-064), or if the version's rules exceed ${MAX_SNAPSHOT_BYTES / 1024} KB (P-053). Publishing also fails if the version's effective end has already passed (P-058); move the end into the future with lexq_versions_update first.`,
+      description: `Publish a DRAFT version (DRAFT → ACTIVE). Locks the version from further edits. Must have at least one enabled rule. Undefined facts that rules only read do not block publishing; call lexq_facts_unregistered first to review them. Publishing fails if an action's targetVar is not a registered fact (ACT-032), if a MUTATE_FACT uses a registered fact that is not a NUMBER fact (ACT-035), if a SET_FACT value does not match the data type of its targetVar (ACT-036), if a value in a rule is over a value limit (P-064), or if the version's rules exceed ${MAX_SNAPSHOT_BYTES / 1024} KB (P-053). Publishing also fails if the version's effective end has already passed (P-058); move the end into the future with lexq_versions_update first.`,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID to publish'),
@@ -30,8 +38,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     'lexq_deploy_live',
     {
       ...titled('Deploy to Live', DESTRUCTIVE),
-      description:
-        'Deploy an ACTIVE (published) version to live traffic. Takes effect immediately. Versions whose effective start date has not arrived are rejected (P-037) — use lexq_deploy_schedule for those. Versions whose effective end has passed are rejected (P-058). Undefined facts do not block deployment; use lexq_facts_unregistered to review what the version references but has not defined.',
+      description: `Deploy an ACTIVE (published) version to live traffic. Takes effect immediately. Versions whose effective start date has not arrived are rejected (P-037) — use lexq_deploy_schedule for those. Versions whose effective end has passed are rejected (P-058). ${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing. Undefined facts do not block deployment; use lexq_facts_unregistered to review what the version references but has not defined.`,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID to deploy'),
@@ -93,8 +100,7 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     'lexq_deploy_schedule',
     {
       ...titled('Schedule Deployment', DESTRUCTIVE),
-      description:
-        "Schedule an ACTIVE version with a future effective start date to auto-deploy at that time (Scheduled Deployment). The time is the version's effectiveFrom, set on the DRAFT before publishing; this call takes no time of its own. One pending schedule per group; manual deploy/rollback/undeploy, starting an A/B test, or archiving the group cancels it. A scheduled deployment uses exactly the rules that were scheduled; if they do not match when it runs, it fails with HASH_MISMATCH and nothing is deployed.",
+      description: `Schedule an ACTIVE version with a future effective start date to auto-deploy at that time (Scheduled Deployment). The time is the version's effectiveFrom, set on the DRAFT before publishing; this call takes no time of its own. One pending schedule per group; manual deploy/rollback/undeploy, starting an A/B test, or archiving the group cancels it. A scheduled deployment uses exactly the rules that were scheduled; if they do not match when it runs, it fails with HASH_MISMATCH and nothing is deployed. ${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing. ${GATE_SCHEDULE_NOTE}`,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z
@@ -193,13 +199,35 @@ export function registerDeployTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('List Deployable Versions', READ_ONLY),
       description:
-        'List ACTIVE (published) versions that can be deployed for a group. Use this to find which versions are available before calling deploy live.',
+        'List the ACTIVE (published) versions of a group. Use this to find which versions are available before calling deploy live. A version that the deploy gate would reject is listed too; lexq_deploy_gate shows what it lacks.',
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
       }),
     },
     async ({ groupId }) =>
       callApi('GET', apiPath`deployments/groups/${groupId}/deployable-versions`),
+  );
+
+  server.registerTool(
+    'lexq_deploy_gate',
+    {
+      ...titled('Deploy Gate Status', READ_ONLY),
+      description: dedent`
+        Show what a version still needs to pass the organization's deploy gate. ${GATE_NOTE}
+        - enabled: ${GATE_FIELD_NOTES.enabled}
+        - snapshotHash: ${GATE_FIELD_NOTES.snapshotHash}
+        - missing: ${GATE_FIELD_NOTES.missing}
+        - unresolvedVerificationId: ${GATE_FIELD_NOTES.unresolvedVerificationId}
+
+        ${GATE_COUNTING_NOTE} ${GATE_CONSOLE_NOTE}
+      `,
+      inputSchema: toolInput({
+        groupId: z.string().uuid().describe('Policy group ID'),
+        versionId: z.string().uuid().describe('Version ID to check'),
+      }),
+    },
+    async ({ groupId, versionId }) =>
+      callApi('GET', apiPath`policy-groups/${groupId}/versions/${versionId}/deploy-gate`),
   );
 
   server.registerTool(

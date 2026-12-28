@@ -14,6 +14,7 @@ import {
   PURGE_AFTER_DAYS,
 } from '@/types/constants';
 import { apiPath } from '@/lib/api-path';
+import { GATE_REJECTION_NOTE } from '@/lib/deploy-gate';
 
 export function registerGroupTools(server: McpServer, callApi: CallApi): void {
   // ── CRUD ──
@@ -183,7 +184,8 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         'An execution request that still sends a field under the old name "context" (now ' +
         '"contexts") is rejected with C-001 (400), even when its value is empty or null. ' +
         "Starting cancels the group's pending scheduled deployment. Starting while a test is " +
-        'already running replaces its challenger and traffic rate.',
+        'already running replaces its challenger and traffic rate. ' +
+        `${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing.`,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         testVersionId: z

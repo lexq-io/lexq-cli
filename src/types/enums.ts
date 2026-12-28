@@ -136,6 +136,31 @@ export type SimulationMetricType = (typeof SimulationMetricType)[number];
 export const ExportFormat = ['CSV', 'JSON'] as const;
 export type ExportFormat = (typeof ExportFormat)[number];
 
+// ── Verification ──
+export const VerificationStatus = ['PENDING', 'RUNNING', 'COMPLETED', 'FAILED'] as const;
+export type VerificationStatus = (typeof VerificationStatus)[number];
+
+export const GapOutcome = ['NO_GAP', 'VALUE_GAP', 'NULL_GAP', 'KIND_GAP', 'UNKNOWN'] as const;
+export type GapOutcome = (typeof GapOutcome)[number];
+
+export const Reach = ['REACHABLE', 'UNREACHABLE', 'UNKNOWN'] as const;
+export type Reach = (typeof Reach)[number];
+
+export const UnknownReason = [
+  'CHECK_TIMEOUT',
+  'CHECK_RESOURCE_LIMIT',
+  'JOB_DEADLINE',
+  'MEMORY_LIMIT',
+  'SOLVER_INCOMPLETE',
+  'SOLVER_ERROR',
+  'CONDITION_TOO_LARGE',
+] as const;
+export type UnknownReason = (typeof UnknownReason)[number];
+
+// ── Deploy Gate ──
+export const DeployGateCheck = ['DRY_RUN', 'SIMULATION', 'VERIFICATION'] as const;
+export type DeployGateCheck = (typeof DeployGateCheck)[number];
+
 // ── Auth ──
 export const Role = [
   'SYSTEM_MANAGER',

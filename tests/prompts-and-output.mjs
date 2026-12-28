@@ -58,6 +58,7 @@ const FACT = '00000000-0000-4000-8000-000000000004';
 const WEBHOOK = '00000000-0000-4000-8000-000000000005';
 const SIMULATION = '00000000-0000-4000-8000-000000000006';
 const JOB = '00000000-0000-4000-8000-000000000007';
+const VERIFICATION = '00000000-0000-4000-8000-000000000008';
 
 const NO_TERMINAL =
   'This command asks for confirmation, and there is no terminal to ask on. Pass --force to run it without asking.';
@@ -66,6 +67,7 @@ const SCHEDULE = { id: 'schedule-1', policyGroupId: GROUP, versionId: VERSION, v
 const STARTED = { simulationId: SIMULATION, status: 'PENDING', progress: 0 };
 const GROUP_DETAIL = { id: GROUP, name: 'test group' };
 const APPLIED = { policyGroupId: GROUP };
+const ACKNOWLEDGED = { verificationId: VERIFICATION, acknowledgedReason: 'test' };
 const FILE = 'key,value\nage,25\n';
 
 /** What the stub returns for a request: data, a file, or a success with no data. */
@@ -77,6 +79,9 @@ function reply(method, path) {
   }
   if (method === 'POST' && path === 'domain-templates/ECOMMERCE/apply') return { data: APPLIED };
   if (method === 'POST' && path === 'analytics/simulations') return { data: STARTED };
+  if (method === 'POST' && path === `verifications/${VERIFICATION}/acknowledgement`) {
+    return { data: ACKNOWLEDGED };
+  }
   if (path.endsWith('/export') || path.endsWith('/dataset-template')) return { file: FILE };
   return {};
 }
@@ -208,6 +213,11 @@ const ASKING = [
     prints: { message: `Simulation ${SIMULATION} canceled.` },
   },
   {
+    args: ['verify', 'acknowledge', '--id', VERIFICATION, '--reason', 'test'],
+    request: `POST verifications/${VERIFICATION}/acknowledgement`,
+    prints: ACKNOWLEDGED,
+  },
+  {
     args: ['replay', 'cancel', '--id', JOB],
     request: `POST replay/jobs/${JOB}/cancel`,
     prints: { message: `Replay job ${JOB} canceled.` },
@@ -258,13 +268,14 @@ for (const { args, request, prints } of ASKING) {
   );
 }
 
-{
+for (const { args, request } of ASKING) {
+  const [method, path] = request.split(' ');
   const before = received.length;
-  const r = await run(['--dry-run', 'groups', 'delete', '--id', GROUP]);
+  const r = await run(['--dry-run', ...args]);
   check(
-    '--dry-run previews without asking and sends nothing',
+    `--dry-run ${args.slice(0, 3).join(' ')} previews without asking and sends nothing`,
     r.status === 0 &&
-      r.stdout.startsWith(`DELETE ${baseUrl}/policy-groups/${GROUP}\n`) &&
+      r.stdout.startsWith(`${method} ${baseUrl}/${path}\n`) &&
       received.length === before,
     `${show(r)}, sent ${JSON.stringify(received.slice(before))}`,
   );
@@ -324,6 +335,11 @@ const EXPORTS = [
   {
     args: ['analytics', 'simulation', 'export', '--id', SIMULATION],
     request: `GET analytics/simulations/${SIMULATION}/export`,
+    verb: 'Exported to',
+  },
+  {
+    args: ['verify', 'export', '--id', VERIFICATION],
+    request: `GET verifications/${VERIFICATION}/export`,
     verb: 'Exported to',
   },
   {

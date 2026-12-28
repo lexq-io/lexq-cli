@@ -10,6 +10,7 @@ import { registerRuleTools } from './tools/rules';
 import { registerFactTools } from './tools/facts';
 import { registerDeployTools } from './tools/deploy';
 import { registerAnalyticsTools } from './tools/analytics';
+import { registerVerifyTools } from './tools/verify';
 import { registerProfileTools } from './tools/profile';
 import { registerReplayTools } from './tools/replay';
 import { registerHistoryTools } from './tools/history';
@@ -52,6 +53,7 @@ export function registerAllTools(
   registerFactTools(server, callApi);
   registerDeployTools(server, callApi);
   registerAnalyticsTools(server, callApi);
+  registerVerifyTools(server, callApi);
   registerProfileTools(server, callApi);
   registerReplayTools(server, callApi);
   registerHistoryTools(server, callApi);
@@ -80,7 +82,7 @@ export const SERVER_INSTRUCTIONS = [
   'LexQ evaluates business rules: a policy group holds versions, a version holds rules, and rules read input facts.',
   "- Date filters (yyyy-MM-dd) are whole days in the organization's time zone, not UTC. Call lexq_whoami for tenantTimezone before working out the current date or a date range.",
   '- Before creating rules, call lexq_facts_list to see which facts exist and their types. When a rule needs a fact that is not defined, confirm its type and description with the user before calling lexq_facts_create.',
-  '- Before lexq_deploy_publish, run lexq_dry_run on the version with representative facts. A published version cannot go back to draft.',
+  '- Before lexq_deploy_publish, run lexq_dry_run on the version with representative facts, and lexq_verify_start to check the inputs the dry runs did not cover. A published version cannot go back to draft.',
   `- For anything these tools cannot do, point the user to the LexQ console at ${CONSOLE_URL}.`,
 ].join('\n');
 

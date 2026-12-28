@@ -8,6 +8,9 @@ simulation, deploy to production, and execute via REST API — all without modif
 **Core differentiators:**
 
 - Impact Simulation against real data
+- LexQ Verify: checks every input a version can receive for gaps and for conflicts between rules
+- Deploy gate: when it is on, a version needs a dry run, an Impact Simulation, and a verification before it can be
+  deployed
 - A/B testing for rule versions
 - Git-style versioning with full audit trail
 - Platform event webhooks for deployment lifecycle notifications
@@ -115,6 +118,14 @@ Publishing (DRAFT → ACTIVE) is a qualification event, not a deployment — it 
 
 `PENDING`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELED`
 
+### Verification Statuses
+
+`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`
+
+### Deploy Gate Checks
+
+`DRY_RUN`, `SIMULATION`, `VERIFICATION`
+
 ### Decision Statuses
 
 `SELECTED`, `NO_MATCH`, `BLOCKED`, `ERROR`
@@ -143,6 +154,8 @@ Publishing (DRAFT → ACTIVE) is a qualification event, not a deployment — it 
 | **Fact Definition**      | Schema declaration for a fact — its key, value type, display name, and description.                                                                            |
 | **Dry Run**              | Single-input test execution. Returns which rules matched, what actions would fire, and decision traces.                                                        |
 | **Simulation**           | Batch test replaying historical executions against a version. Compares with a baseline.                                                                        |
+| **Verification**         | A check of every input a version can receive. Finds inputs that match no rule, rules that can never fire, and rule pairs whose order may change the result.    |
+| **Deploy Gate**          | An organization setting. When it is on, a version needs a dry run, an Impact Simulation, and a verification before it can be deployed (`P-071`).                |
 | **Activation Group**     | A logical grouping of Policy Groups for cross-group conflict resolution.                                                                                       |
 | **Mutex Group**          | A logical grouping of Policy Rules within a version for intra-version conflict resolution.                                                                     |
 | **Deployment**           | The act of putting an ACTIVE version into production to receive traffic.                                                                                       |

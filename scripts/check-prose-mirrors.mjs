@@ -282,6 +282,37 @@ const ENUM_TABLES = [
     label: 'simulation statuses',
   },
   {
+    enumName: 'VerificationStatus',
+    file: 'skills/lexq-simulation/SKILL.md',
+    heading: '### Check Verification Status (Poll)',
+    label: 'verification statuses',
+  },
+  {
+    enumName: 'GapOutcome',
+    file: 'skills/lexq-simulation/SKILL.md',
+    heading: '### Gap Outcomes',
+    label: 'gap outcomes',
+  },
+  {
+    enumName: 'Reach',
+    file: 'skills/lexq-simulation/SKILL.md',
+    heading: '### Rule Reach',
+    kind: 'list',
+    label: 'rule reach values',
+  },
+  {
+    enumName: 'UnknownReason',
+    file: 'skills/lexq-simulation/SKILL.md',
+    heading: '### Undecided Results',
+    label: 'reasons for an undecided result',
+  },
+  {
+    enumName: 'DeployGateCheck',
+    file: 'skills/lexq-simulation/SKILL.md',
+    heading: '## 6. Deploy Gate',
+    label: 'deploy gate checks',
+  },
+  {
     enumName: 'PolicyGroupStatus',
     file: 'CONTEXT.md',
     heading: '### Policy Group Status',
@@ -348,6 +379,20 @@ const ENUM_TABLES = [
     heading: '### Simulation Statuses',
     kind: 'list',
     label: 'simulation statuses',
+  },
+  {
+    enumName: 'VerificationStatus',
+    file: 'CONTEXT.md',
+    heading: '### Verification Statuses',
+    kind: 'list',
+    label: 'verification statuses',
+  },
+  {
+    enumName: 'DeployGateCheck',
+    file: 'CONTEXT.md',
+    heading: '### Deploy Gate Checks',
+    kind: 'list',
+    label: 'deploy gate checks',
   },
   {
     enumName: 'DecisionStatus',
