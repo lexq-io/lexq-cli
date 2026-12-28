@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { fstatSync, writeFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import type { Command } from 'commander';
 import { apiRequest, type ApiClientOptions } from '@/lib/api-client';
@@ -129,5 +129,30 @@ export async function runExport(
   // Piped or redirected, the file is printed unescaped. On a terminal, characters that would
   // drive it, other than tabs and line endings, are printed as \u escapes.
   const text = body.endsWith('\n') ? body : body + '\n';
-  process.stdout.write(process.stdout.isTTY ? safeFile(text) : text);
+  await writeOut(process.stdout.isTTY ? safeFile(text) : text);
+}
+
+/**
+ * Write `text` to stdout and wait until it is out.
+ *
+ * A reader that has seen enough closes the pipe, as in `lexq facts export | head -1`. That is
+ * not a failure of the command. Any other failed write is.
+ *
+ * When stdout is redirected to a file, the stream that Node.js opens for it drops the rest of a
+ * write that a full disk cut short, without an error. `writeFileSync` reports it.
+ */
+async function writeOut(text: string): Promise<void> {
+  if (fstatSync(process.stdout.fd).isFile()) {
+    writeFileSync(process.stdout.fd, text, 'utf-8');
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    process.stdout.once('error', (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EPIPE') resolve();
+      else reject(error);
+    });
+    process.stdout.write(text, (error) => {
+      if (!error) resolve();
+    });
+  });
 }

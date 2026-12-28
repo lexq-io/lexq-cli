@@ -7,11 +7,13 @@
 // everything it printed. The error of a failed `lexq analytics dry-run` and the preview of a large
 // body stopped in the middle of their JSON, after 64 KB on macOS.
 //
-// This test runs the built CLI through pipes, against a stub on 127.0.0.1 with an empty HOME, and
-// checks that:
-// - both arrive whole, and the exit codes stay the same
-// - a failed command or a --dry-run preview ends when the reader of a pipe has gone, as in
-//   `lexq --dry-run … | head -1`, and prints no stack trace
+// This test runs the built CLI with its output going to pipes and files, against a stub on
+// 127.0.0.1 with an empty HOME, and checks that:
+// - both arrive whole, and so does an export; the failed command exits 1 and the other two exit 0
+// - a failed command, a --dry-run preview, or an export ends when the reader of a pipe has gone,
+//   as in `lexq facts export | head -1`, and prints no stack trace
+// - an export whose file is cut short, or that cannot be written at all, fails with an error in
+//   JSON
 //
 // Usage:
 //   pnpm build && node tests/long-output.mjs
@@ -19,7 +21,16 @@
 
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,8 +63,19 @@ if (!existsSync(CLI)) {
 /** About 1.9 MB once printed. */
 const ROWS = Array.from({ length: 20_000 }, (_, i) => ({ row: i, text: 'x'.repeat(40) }));
 
+/** About 1.3 MB. */
+const CSV = 'key,name,type\n' + 'factKey,Fact name,NUMBER\n'.repeat(50_000);
+
 const stub = createServer((req, res) => {
   req.resume();
+  if (req.url.includes('/export')) {
+    res.writeHead(200, {
+      'content-type': 'text/csv',
+      'content-disposition': 'attachment; filename="facts.csv"',
+    });
+    res.end(CSV);
+    return;
+  }
   res.writeHead(400, { 'content-type': 'application/json' });
   res.end(
     JSON.stringify({ result: 'ERROR', errorCode: 'ACT-001', message: 'no', data: { rows: ROWS } }),
@@ -68,17 +90,24 @@ writeFileSync(bodyFile, JSON.stringify({ facts: { rows: ROWS } }));
 /**
  * Runs one command with stdout and stderr as pipes. The reader of the pipe named in `closed` is
  * gone from the start, and that of the pipe named in `closes` leaves after the first part.
+ * `stdout` is an open file that takes the place of the stdout pipe. With `short`, no file can grow
+ * past 100 blocks, which is 51,200 or 102,400 bytes depending on the shell: like a full disk, the
+ * limit cuts a write short.
  */
-function lexq(args, { closed, closes } = {}) {
+function lexq(args, { closed, closes, stdout = 'pipe', short = false } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(
-      process.execPath,
-      [CLI, '--api-key', 'test-key', '--base-url', baseUrl, ...args],
-      { env: { PATH: process.env.PATH, HOME: home }, stdio: ['ignore', 'pipe', 'pipe'] },
-    );
+    const command = [
+      ...(short ? ['/bin/sh', '-c', 'ulimit -f 100; exec "$@"', 'sh'] : []),
+      ...[process.execPath, CLI, '--api-key', 'test-key', '--base-url', baseUrl, ...args],
+    ];
+    const child = spawn(command[0], command.slice(1), {
+      env: { PATH: process.env.PATH, HOME: home },
+      stdio: ['ignore', stdout, 'pipe'],
+    });
     if (closed) child[closed].destroy();
     const text = { stdout: '', stderr: '' };
     for (const name of ['stdout', 'stderr']) {
+      if (!child[name]) continue;
       child[name].setEncoding('utf-8');
       child[name].on('data', (chunk) => {
         text[name] += chunk;
@@ -104,6 +133,7 @@ const parse = (text) => {
 const VERSION = '00000000-0000-4000-8000-000000000001';
 const FAILS = ['analytics', 'dry-run', '--version-id', VERSION, '--json', '{"facts":{}}'];
 const PREVIEW = ['--dry-run', 'analytics', 'dry-run', '--version-id', VERSION, '--file', bodyFile];
+const EXPORT = ['facts', 'export', '--as', 'csv'];
 
 {
   const r = await lexq(FAILS);
@@ -149,6 +179,60 @@ const PREVIEW = ['--dry-run', 'analytics', 'dry-run', '--version-id', VERSION, '
     r.status === 0 && r.stderr === '',
     `status ${r.status} ${r.signal ?? ''}, stderr ${r.stderr.slice(0, 200)}`,
   );
+}
+{
+  const r = await lexq(EXPORT);
+  check(
+    'an export is printed whole, and the command exits 0',
+    r.status === 0 && r.stdout === CSV && r.stderr === '',
+    `status ${r.status} ${r.signal ?? ''}, ${r.stdout.length} characters on stdout`,
+  );
+}
+{
+  const r = await lexq(EXPORT, { closes: 'stdout' });
+  check(
+    'an export exits 0 and prints nothing on stderr when its reader goes away',
+    r.status === 0 && r.stderr === '',
+    `status ${r.status} ${r.signal ?? ''}, stderr ${r.stderr.slice(0, 200)}`,
+  );
+}
+
+/** Runs the export with stdout redirected to a file that already holds one line. */
+async function redirected(options) {
+  const path = join(home, 'export.csv');
+  const file = openSync(path, 'w');
+  writeSync(file, 'first line\n');
+  const r = await lexq(EXPORT, { stdout: file, ...options });
+  closeSync(file);
+  return { ...r, written: readFileSync(path, 'utf-8') };
+}
+{
+  const r = await redirected();
+  check(
+    'an export redirected to a file is written whole, after what the file holds',
+    r.status === 0 && r.stderr === '' && r.written === 'first line\n' + CSV,
+    `status ${r.status} ${r.signal ?? ''}, ${r.written.length} characters in the file`,
+  );
+}
+{
+  const r = await redirected({ short: true });
+  check(
+    'an export whose file is cut short exits 1 with an error in JSON',
+    r.status === 1 && parse(r.stderr)?.message.includes('EFBIG') && r.written.length < CSV.length,
+    `status ${r.status} ${r.signal ?? ''}, ${r.written.length} characters in the file, stderr ${r.stderr.slice(0, 200)}`,
+  );
+}
+if (existsSync('/dev/full')) {
+  const full = openSync('/dev/full', 'w');
+  const r = await lexq(EXPORT, { stdout: full });
+  closeSync(full);
+  check(
+    'an export to a device that takes nothing exits 1 with an error in JSON',
+    r.status === 1 && parse(r.stderr)?.message.includes('ENOSPC'),
+    `status ${r.status} ${r.signal ?? ''}, stderr ${r.stderr.slice(0, 200)}`,
+  );
+} else {
+  console.log('  SKIP an export to a device that takes nothing: this system has no /dev/full');
 }
 
 stub.close();
