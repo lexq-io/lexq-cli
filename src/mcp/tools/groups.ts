@@ -68,7 +68,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
           .min(1)
           .optional()
           .describe(
-            'How many policy groups sharing this activationGroup may run when mode is MAX_N; 2 when omitted. Counts groups, not rules: every rule of a winning group runs.',
+            'How many policy groups sharing this activationGroup may run when mode is MAX_N; 2 when omitted. Counts groups, not rules: every matching rule of a winning group runs, unless it loses in a mutex group.',
           ),
         activationGroup: z
           .string()

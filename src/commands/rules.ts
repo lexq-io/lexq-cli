@@ -182,6 +182,12 @@ export function registerRuleCommands(program: Command): void {
           mutexStrategy    string    HIGHEST_PRIORITY (currently the only value)
           mutexLimit       number    Max rules to fire in MAX_N mode (optional; 2 when omitted on create)
 
+          Rules with the same mutexGroup compete within a version and, in a composite call (one
+          request that runs several policy groups), across those groups. They must have the same
+          mutexMode, mutexStrategy, and mutexLimit. A mismatch fails with P-012: within a version
+          when you save the rule, and across policy groups when you deploy the version, roll back
+          to it, or start an A/B test with it.
+
           A rule with a mutexGroup and mutexMode NONE is rejected (P-067).
 
         priority is auto-assigned (appended last). Use 'lexq rules reorder' to change order.

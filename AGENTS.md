@@ -172,7 +172,7 @@ Every command in the inventory above has an MCP tool, except `auth login`, `auth
 | Version is not DRAFT        | Clone it: `lexq versions clone`                                     |
 | Publish rejected (`P-007`)  | Add or enable a rule: a version needs at least one enabled rule     |
 | Deploy rejected (`P-071`)   | Run `lexq deploy gate` to see what the version still lacks          |
-| `activationGroup` mismatch  | All groups in the same activationGroup must share mode and strategy |
+| `activationGroup` mismatch  | Set the same mode, strategy, and executionLimit as its other groups |
 | `WH-` error on subscription | Webhook URL must be HTTPS and return 2xx for a POST                 |
 | Network error               | Check `lexq status` for API health                                  |
 

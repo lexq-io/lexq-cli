@@ -157,7 +157,7 @@ Publishing (DRAFT → ACTIVE) is a qualification event, not a deployment — it 
 | **Verification**         | A check of every input a version can receive. Finds inputs that match no rule, rules that can never fire, and rule pairs whose order may change the result.    |
 | **Deploy Gate**          | An organization setting. When it is on, a version needs a dry run, an Impact Simulation, and a verification before it can be deployed (`P-071`).                |
 | **Activation Group**     | A logical grouping of Policy Groups for cross-group conflict resolution.                                                                                       |
-| **Mutex Group**          | A logical grouping of Policy Rules within a version for intra-version conflict resolution.                                                                     |
+| **Mutex Group**          | A logical grouping of Policy Rules for conflict resolution within a version, and across Policy Groups when one request runs several (a composite call).        |
 | **Deployment**           | The act of putting an ACTIVE version into production to receive traffic.                                                                                       |
 | **Rollback**             | Reverting to the previously deployed version. Creates a new deployment record.                                                                                 |
 | **Undeploy**             | Removing a group from live traffic. No version serves requests until re-deployed.                                                                              |

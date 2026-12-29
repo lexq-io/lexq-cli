@@ -402,7 +402,8 @@ lexq rules toggle --group-id <gid> --version-id <vid> --id <ruleId> --enabled fa
 
 ## Mutex (Rule-Level Conflict Resolution)
 
-Within a single version, rules can belong to a `mutexGroup` to limit how many fire.
+Rules can belong to a `mutexGroup` to limit how many fire. The limit applies within a version, and in a composite call
+(one request that runs several policy groups) it applies across those groups.
 
 | mutexMode   | Behavior                                                      |
 |-------------|---------------------------------------------------------------|
@@ -432,7 +433,11 @@ lexq rules create --group-id <gid> --version-id <vid> --json '{
 }'
 ```
 
-**Constraint:** All rules in the same `mutexGroup` must use identical `mutexMode`, `mutexStrategy`, and `mutexLimit`.
+**Constraint:** All rules in the same `mutexGroup` must use identical `mutexMode`, `mutexStrategy`, and `mutexLimit`,
+even in different policy groups. The API rejects a mismatch with `P-012`. Saving a rule checks the other rules in its
+version. Deploying a version, rolling back to it, or starting an A/B test with it checks the deployed and A/B test
+versions of other policy groups. Unless rules of different policy groups are meant to compete, give each policy group
+its own `mutexGroup` keys.
 
 **`mutexGroup` is what turns mutex on.** Sending `mutexMode` without a `mutexGroup` is silently normalized to `NONE` —
 there is no group to be exclusive within. Conversely, a rule created with a `mutexGroup` and no `mutexMode` gets
@@ -441,7 +446,8 @@ Creating a rule with a `mutexGroup` and `mutexMode: NONE`, or changing the `mute
 is rejected (`P-067`).
 
 `mutexStrategy` currently accepts only `HIGHEST_PRIORITY` — the rule with the lowest priority
-number in the group wins.
+number in the mutex group wins. In a composite call, the priority of the policy groups decides
+first, then the priority of the rules.
 
 ## Pre-Create Checklist
 
