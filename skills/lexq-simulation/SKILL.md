@@ -474,10 +474,12 @@ Verification is async. Poll until `status` is `COMPLETED` or `FAILED`.
 
 - `gap`: whether some input matches no rule. No action runs for such an input.
 - `rules`: every enabled rule, with its `reach`.
-- `conflicts`: rule pairs whose order may change the result. Some input fires both, and an action of
-  one reads a fact that the other changes, or both write different values to the same fact.
-  `keys` lists those facts, and `firstRuleId` runs first. In a mutex group the order also decides
-  which rules fire. That alone is not a finding here.
+- `conflicts`: rule pairs that can fire on the same input and whose order may change the result.
+  `keys` lists the facts that can make the order matter: a fact that both rules change, or one that
+  a rule changes and an action of the other reads. `firstRuleId` runs first. Two rules that change
+  the same fact are not always listed: without rounding, 10% off and 20% off the same price give the
+  same result in either order, so they are listed only if at least one of them rounds its result. In
+  a mutex group the order also decides which rules fire. That alone is not a finding here.
 - `alwaysLosingRules`: rules that some input matches but that never fire, because earlier rules in
   the same mutex group always win. It is `null` when the verification ran before this check was
   added; verify again then.
@@ -490,12 +492,11 @@ when an input was found but could not be included.
 
 To see what swapping a pair changes, clone the version, swap the two rules in the clone, and run a
 Dry Run Compare of both versions with the `witness` and with realistic inputs that fire both rules.
-The `witness` can have 0 for a fact that only the actions read, which can hide a difference. Equal
-results do not prove that the order never matters: with rounding, for example, only some amounts
-differ. For a pair in a `MAX_N` mutex group, also try an input that matches more rules of the group
-than `mutexLimit`, because the order then decides which of them fire. When other rules run between
-the two, the swap also moves both rules past them, and that alone can cause a difference. Delete
-the clone afterwards.
+Equal results do not prove that the order never matters: with rounding, for example, only some
+amounts differ. For a pair in a `MAX_N` mutex group, also try an input that matches more rules of
+the group than `mutexLimit`, because the order then decides which of them fire. When other rules run
+between the two, the swap also moves both rules past them, and that alone can cause a difference.
+Delete the clone afterwards.
 
 ### Gap Outcomes
 
