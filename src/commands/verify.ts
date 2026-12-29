@@ -320,7 +320,9 @@ function printVerification(v: VerificationResponse): void {
   console.log(`Status:       ${v.status}`);
   console.log(`Group:        ${safeLine(v.groupName)}`);
   console.log(`Version:      ${safeLine(v.versionName)}`);
-  if (v.errorMessage) console.log(`Error:        ${safeLine(v.errorMessage)}`);
+  if (v.errorMessage) {
+    console.log(`Error:        ${safeLine(`${v.errorCode} ${v.errorMessage}`)}`);
+  }
   if (v.summary) {
     // The count is 0 for a version that accepts no input: its rules were not checked.
     if (!v.summary.inputBlockReason) {

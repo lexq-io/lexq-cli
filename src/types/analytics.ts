@@ -104,8 +104,12 @@ export interface SimulationDetailResponse {
   metricSummary: MetricSummary | null;
   policyImpact: PolicyImpact | null;
   decisionChanges: DecisionChanges | null;
+  baselineFactIssues: BaselineFactIssues | null;
   ruleStats: RuleStat[] | null;
   sampleErrors: SimulationErrorSample[];
+  /** Why a FAILED simulation stopped. `null` in every other status, like `errorMessage`. */
+  errorCode: string | null;
+  errorMessage: string | null;
   note: string | null;
   createdAt: string;
   completedAt: string | null;
@@ -245,6 +249,17 @@ export interface EffectChangeCount {
   action: ActionDefinition;
   direction: 'ADDED' | 'REMOVED';
   recordCount: number;
+}
+
+/**
+ * The processed records in which a fact that only the baseline version reads is missing or has the
+ * wrong type, and those facts. Each such record is still compared, so the comparison may be
+ * inaccurate. `null` whenever `decisionChanges` is, and for a simulation that completed before LexQ
+ * counted these records.
+ */
+export interface BaselineFactIssues {
+  affectedRecords: number;
+  factKeys: string[];
 }
 
 export interface RuleStat {

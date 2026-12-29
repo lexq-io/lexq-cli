@@ -4,13 +4,16 @@
 // ---------------------------------------------------------------
 //
 // LexQ ignores, without an error, a query parameter that an endpoint does not read. This test
-// checks two filters:
+// checks these parameters:
 //
 // - lexq_logs_list sends its keyword as searchKeyword, the name LexQ reads and
 //   `lexq logs list --keyword` sends. A stub callApi records each request.
 // - `lexq profile --rule` refuses --cache, which LexQ does not read for a single rule, and the
 //   command still sends it for the group profile. The commands talk to a stub on 127.0.0.1
 //   with an empty HOME.
+// - lexq_dataset_template and `lexq analytics dataset template --baseline-version-id` send the
+//   baseline as baselinePolicyVersionId. Without one, they send no such parameter, and LexQ picks
+//   the baseline.
 //
 // Usage:
 //   pnpm build && node tests/query-params.mjs
@@ -22,6 +25,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { McpServer, InMemoryTransport } from '@modelcontextprotocol/server';
 import { Client } from '@modelcontextprotocol/client';
 
@@ -53,6 +57,9 @@ if (!existsSync(CLI) || !existsSync(TOOLS)) {
 
 const GROUP = '00000000-0000-4000-8000-000000000001';
 const RULE = '00000000-0000-4000-8000-000000000002';
+const VERSION = '00000000-0000-4000-8000-000000000003';
+const BASELINE = '00000000-0000-4000-8000-000000000004';
+const TEMPLATE = `analytics/groups/${GROUP}/versions/${VERSION}/dataset-template`;
 
 const show = (value) => JSON.stringify(value).slice(0, 400);
 
@@ -86,6 +93,22 @@ await Promise.all([server.connect(serverTransport), client.connect(clientTranspo
   );
 }
 
+for (const [label, args, params] of [
+  ['a baseline', { baselinePolicyVersionId: BASELINE }, { format: 'csv', baselinePolicyVersionId: BASELINE }],
+  ['no baseline', {}, { format: 'csv' }],
+]) {
+  const result = await client.callTool({
+    name: 'lexq_dataset_template',
+    arguments: { groupId: GROUP, versionId: VERSION, ...args },
+  });
+  const sent = requests.at(-1);
+  check(
+    `lexq_dataset_template with ${label}`,
+    result.isError !== true && sent.path === TEMPLATE && isDeepStrictEqual(sent.params, params),
+    show(sent),
+  );
+}
+
 await client.close();
 
 // -- Commands ----------------------------------------------------
@@ -98,8 +121,10 @@ const stub = createServer((req, res) => {
   received.push(`${req.method} ${req.url}`);
   req.resume();
   req.on('end', () => {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end('{"result":"SUCCESS","data":{}}');
+    // A template comes back as a file, everything else as an envelope.
+    const file = (req.url ?? '').includes('/dataset-template');
+    res.writeHead(200, { 'content-type': file ? 'text/csv; charset=utf-8' : 'application/json' });
+    res.end(file ? 'amount\r\n100\r\n' : '{"result":"SUCCESS","data":{}}');
   });
 });
 await new Promise((resolve) => stub.listen(0, '127.0.0.1', resolve));
@@ -166,6 +191,23 @@ await sent(
     url.pathname === `/api/v1/partners/policy-groups/${GROUP}/profile/rules/${RULE}` &&
     !url.searchParams.has('cacheState'),
 );
+
+for (const [label, args, params] of [
+  [
+    'sends --baseline-version-id as baselinePolicyVersionId',
+    ['--baseline-version-id', BASELINE],
+    { baselinePolicyVersionId: BASELINE, format: 'csv' },
+  ],
+  ['sends no baseline without the option', [], { format: 'csv' }],
+]) {
+  await sent(
+    `analytics dataset template ${label}`,
+    ['analytics', 'dataset', 'template', '--group-id', GROUP, '--version-id', VERSION, ...args],
+    (url) =>
+      url.pathname === `/api/v1/partners/${TEMPLATE}` &&
+      isDeepStrictEqual(Object.fromEntries(url.searchParams), params),
+  );
+}
 
 {
   const before = received.length;

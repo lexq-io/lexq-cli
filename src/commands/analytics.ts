@@ -310,7 +310,8 @@ export function registerAnalyticsCommands(program: Command): void {
 
         Shows progress, match rate, the metric comparison, and per-rule stats. When a
         baseline version was compared, also shows the change distribution, the policy
-        impact, and the decision changes, if the result includes them.
+        impact, and the decision changes, if the result includes them. For a simulation
+        that failed, shows the error code and the reason.
 
         Example:
           $ lexq analytics simulation status --id <simId> --format table
@@ -335,6 +336,9 @@ export function registerAnalyticsCommands(program: Command): void {
         if (format === 'table') {
           console.log(`Status:     ${data.status}`);
           console.log(`Progress:   ${data.progress}%`);
+          if (data.errorMessage) {
+            console.log(`Error:      ${safeLine(`${data.errorCode} ${data.errorMessage}`)}`);
+          }
 
           if (data.summary) {
             console.log(`\n── Summary ──`);
@@ -416,6 +420,13 @@ export function registerAnalyticsCommands(program: Command): void {
                   safeJson(e.action.parameters ?? {}),
                   formatCount(e.recordCount),
                 ]),
+              );
+            }
+            const issues = data.baselineFactIssues;
+            if (issues?.affectedRecords) {
+              const records = `${formatCount(issues.affectedRecords)} record${issues.affectedRecords === 1 ? '' : 's'}`;
+              console.log(
+                `\nIn ${records}, a fact that only the baseline version reads is missing or has the wrong type. The comparison may be inaccurate, so run the simulation again with data that has valid values for these facts: ${safeLine(issues.factKeys.join(', '))}`,
               );
             }
           }
@@ -578,7 +589,7 @@ export function registerAnalyticsCommands(program: Command): void {
 
         Commands:
           upload    Upload a CSV or JSON file as a simulation dataset
-          template  Download a dataset template based on version requirements
+          template  Download a dataset template for simulating a version
       `,
     );
 
@@ -624,25 +635,35 @@ export function registerAnalyticsCommands(program: Command): void {
   // ── template ──
   dataset
     .command('template')
-    .description('Download a dataset template based on version requirements')
+    .description('Download a dataset template for simulating a version')
     .requiredOption('--group-id <groupId>', 'Policy group ID')
     .requiredOption('--version-id <versionId>', 'Policy version ID')
+    .option(
+      '--baseline-version-id <versionId>',
+      'Baseline version ID that the simulation will name',
+    )
     .option('--as <fmt>', `Template file format: ${EXPORT_FORMATS.join(' or ')}`, 'csv')
     .option('--output <path>', 'Output file path')
     .addHelpText(
       'after',
       dedent`
 
-        Generates a template with all required fact columns pre-filled.
+        The template has an example value for each fact that the version requires and for each
+        fact that only the baseline version reads. If the simulation will name its baseline, pass
+        the same ID with --baseline-version-id. Without the option, the template uses the
+        baseline that LexQ picks for a simulation that names none.
 
         Examples:
           $ lexq analytics dataset template --group-id <gid> --version-id <vid> --output template.csv
           $ lexq analytics dataset template --group-id <gid> --version-id <vid> --as json
+          $ lexq analytics dataset template --group-id <gid> --version-id <vid> --baseline-version-id <baseline-vid>
       `,
     )
     .action(async (opts, command) => {
       try {
         const globalOpts = program.opts();
+        const params: Record<string, string> = {};
+        if (opts.baselineVersionId) params.baselinePolicyVersionId = opts.baselineVersionId;
 
         await runExport(
           apiPath`analytics/groups/${opts.groupId}/versions/${opts.versionId}/dataset-template`,
@@ -652,6 +673,7 @@ export function registerAnalyticsCommands(program: Command): void {
             baseUrl: globalOpts.baseUrl,
             dryRun: globalOpts.dryRun,
             verbose: globalOpts.verbose,
+            params,
             output: opts.output,
             printFormat: globalOpts.format,
             savedLabel: 'Template saved to',

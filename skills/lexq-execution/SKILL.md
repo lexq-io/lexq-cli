@@ -193,6 +193,9 @@ a dry run, an Impact Simulation, or a verification (`P-071`). The gate is checke
 schedule runs, so a schedule made before the gate was turned on can fail then with `DEPLOY_ERROR`.
 `lexq deploy gate` shows what is missing.
 
+A `FAILED` schedule has `failedReason` and `failureDetail`, which says why. When the deploy gate stopped
+it, `missingGateChecks` lists what the version lacked. LexQ does not retry a failed schedule.
+
 ## 4. Decision Provenance
 
 Every execution is sealed with a `traceId`. Provenance answers "why did this decision happen"

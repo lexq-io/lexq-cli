@@ -116,7 +116,8 @@ export interface VerificationResponse extends VerificationListItem {
   };
   /** `null` until the verification completes. */
   report: VerificationReport | null;
-  /** Why a FAILED verification stopped. */
+  /** Why a FAILED verification stopped. `null` in every other status, like `errorMessage`. */
+  errorCode: string | null;
   errorMessage: string | null;
   acknowledgedReason: string | null;
   acknowledgedBy: string | null;

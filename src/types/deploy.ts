@@ -147,7 +147,10 @@ export interface DeploymentSchedule {
   canceledByName: string | null;
   canceledReason: ScheduleCancelReason | null;
   failedReason: ScheduleFailureReason | null;
+  /** Why a FAILED schedule was not deployed. `null` in every other status. */
   failureDetail: string | null;
+  /** What the version lacked when the deploy gate stopped the deployment. Otherwise `null`. */
+  missingGateChecks: DeployGateCheck[] | null;
   createdAt: string;
 }
 
