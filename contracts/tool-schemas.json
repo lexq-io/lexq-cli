@@ -1121,7 +1121,7 @@
             "type": "string"
           },
           "executionLimit": {
-            "description": "How many policy groups sharing this activationGroup may run when mode is MAX_N; 2 when omitted. Counts groups, not rules: every rule of a winning group runs.",
+            "description": "How many policy groups sharing this activationGroup may run when mode is MAX_N; 2 when omitted. Counts groups, not rules: every matching rule of a winning group runs, unless it loses in a mutex group.",
             "maximum": 9007199254740991,
             "minimum": 1,
             "type": "integer"
