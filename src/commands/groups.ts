@@ -21,6 +21,7 @@ import type {
   AdjustTrafficRateRequest,
 } from '@/types/groups';
 import { ConflictResolutionMode, PolicyGroupStatus } from '@/types/enums';
+import { AB_TEST_START_NOTE } from '@/lib/ab-test';
 import { utcMinute } from '@/lib/dates';
 import { GATE_REJECTION_NOTE } from '@/lib/deploy-gate';
 import { apiPath } from '@/lib/api-path';
@@ -321,6 +322,8 @@ export function registerGroupCommands(program: Command): void {
     .addHelpText(
       'after',
       dedent`
+
+        ${AB_TEST_START_NOTE}
 
         ${GATE_REJECTION_NOTE} "lexq deploy gate" shows what is missing.
 

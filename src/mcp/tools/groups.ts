@@ -13,6 +13,7 @@ import {
   MIN_TRAFFIC_RATE,
   PURGE_AFTER_DAYS,
 } from '@/types/constants';
+import { AB_TEST_START_NOTE } from '@/lib/ab-test';
 import { apiPath } from '@/lib/api-path';
 import { GATE_REJECTION_NOTE } from '@/lib/deploy-gate';
 
@@ -183,9 +184,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         'omit it never reach the challenger and the test stays at 0%. ' +
         'An execution request that still sends a field under the old name "context" (now ' +
         '"contexts") is rejected with C-001 (400), even when its value is empty or null. ' +
-        "Starting cancels the group's pending scheduled deployment. Starting while a test is " +
-        'already running replaces its challenger and traffic rate. ' +
-        `${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing.`,
+        `${AB_TEST_START_NOTE} ${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing.`,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         testVersionId: z
