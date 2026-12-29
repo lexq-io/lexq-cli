@@ -101,7 +101,7 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
 
         Every condition is checked against the input facts before any action runs, so a condition never sees a value an action writes in the same request. The winning rules' actions then run in priority order, each on the values the actions before it left.
 
-        Rules that share a mutexGroup compete, and mutexMode and mutexLimit set how many of them win. With a mutexGroup, mutexMode defaults to EXCLUSIVE; without one, the mode is always NONE. A rule with a mutexGroup and mutexMode NONE is rejected (P-067).
+        Rules sharing a mutexGroup compete, even across policy groups in a composite call, and need equal mutex settings (else P-012: within a version on save, across groups later, e.g. on deploy). Their mutexMode (default EXCLUSIVE; NONE fails: P-067) and mutexLimit set how many win. No mutexGroup means mode NONE.
       `,
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
