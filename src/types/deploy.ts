@@ -97,7 +97,7 @@ export interface DeployGateStatus {
   /** The hash of the version's rules, or `null` when they cannot be published as they are. */
   snapshotHash: string | null;
   missing: DeployGateCheck[];
-  /** When no verification of these rules counts, the latest completed one. Otherwise `null`. */
+  /** When `VERIFICATION` is missing, the completed verification to resolve, if any, else `null`. */
   unresolvedVerificationId: string | null;
 }
 
