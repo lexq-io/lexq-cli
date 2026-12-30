@@ -193,7 +193,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     {
       ...titled('Simulation Status', READ_ONLY),
       description:
-        'Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED.',
+        'Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED. FAILED carries errorCode and errorMessage. baselineFactIssues.affectedRecords is the number of processed records in which a fact that only the baseline version reads is missing or has the wrong type. When it is above 0, the comparison may be inaccurate: run the simulation again with data that has valid values for the facts in factKeys.',
       inputSchema: toolInput({
         simulationId: z.string().uuid().describe('Simulation ID'),
       }),
@@ -320,16 +320,28 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
     {
       ...titled('Download Dataset Template', READ_ONLY),
       description:
-        'Generate a sample CSV or JSON template based on the required facts of a version. Use this to understand the expected data format before uploading a dataset.',
+        'Generate a sample CSV or JSON dataset for a simulation of a version. Use it to see the expected data format before uploading a dataset. It has an example value for each fact that the version requires and for each fact that only the baseline version reads. If the simulation will name its baseline, pass the same ID as baselinePolicyVersionId. Without it, the template uses the baseline that LexQ picks for a simulation that names none.',
       inputSchema: toolInput({
         groupId: z.string().uuid().describe('Policy group ID'),
         versionId: z.string().uuid().describe('Version ID'),
+        baselinePolicyVersionId: z
+          .string()
+          .uuid()
+          .optional()
+          .describe(
+            'Baseline version ID that the simulation will name (options.baselinePolicyVersionId of lexq_simulation_start)',
+          ),
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Template format'),
       }),
     },
-    async ({ groupId, versionId, format }) =>
-      callApi('GET', apiPath`analytics/groups/${groupId}/versions/${versionId}/dataset-template`, {
-        params: { format },
-      }),
+    async ({ groupId, versionId, baselinePolicyVersionId, format }) => {
+      const params: Record<string, string> = { format };
+      if (baselinePolicyVersionId) params.baselinePolicyVersionId = baselinePolicyVersionId;
+      return callApi(
+        'GET',
+        apiPath`analytics/groups/${groupId}/versions/${versionId}/dataset-template`,
+        { params },
+      );
+    },
   );
 }

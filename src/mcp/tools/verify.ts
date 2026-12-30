@@ -47,7 +47,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
     {
       ...titled('Get Verification Status', READ_ONLY),
       description: dedent`
-        Get the status of a verification and, once it is COMPLETED, its result. Poll until status is COMPLETED or FAILED (see errorMessage). summary has the counts and report has the details:
+        Get the status of a verification and, once it is COMPLETED, its result. Poll until status is COMPLETED or FAILED (see errorCode and errorMessage). summary has the counts and report has the details:
         - gap: ${REPORT_NOTES.gap}
         - rules: ${REPORT_NOTES.rules}
         - conflicts: ${REPORT_NOTES.conflicts}

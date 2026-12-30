@@ -10,6 +10,10 @@
 // The execution time and every count in the table that is not a metric value are written with the
 // same thousands separator in every locale.
 //
+// Below the effects, the view names the facts that only the baseline version reads and that are
+// missing or have the wrong type in some records, because the comparison may then be inaccurate. A
+// failed simulation prints its error code and the reason on one line.
+//
 // This suite drives the built CLI against a stub HTTP server. The control characters are built
 // with String.fromCharCode so this file holds none of them, and the JSON escapes in the fixtures
 // are built from a backslash so that JavaScript keeps them as text.
@@ -81,13 +85,17 @@ const detail = ({
   summary = SUMMARY,
   policyImpact = 'null',
   ruleStats = '[]',
+  status = 'COMPLETED',
+  baselineFactIssues = 'null',
+  errorCode = 'null',
+  errorMessage = 'null',
 }) => envelope(`{
   "simulationId": "sim-decisions",
   "policyGroupId": "grp-1",
   "policyGroupName": "Payouts",
   "targetVersionName": "v3",
   "baselineVersionName": ${decisionChanges === 'null' ? 'null' : '"v2"'},
-  "status": "COMPLETED",
+  "status": "${status}",
   "progress": 100,
   "summary": ${summary},
   "metricSummary": {
@@ -101,8 +109,11 @@ const detail = ({
   },
   "policyImpact": ${policyImpact},
   "decisionChanges": ${decisionChanges},
+  "baselineFactIssues": ${baselineFactIssues},
   "ruleStats": ${ruleStats},
   "sampleErrors": [],
+  "errorCode": ${errorCode},
+  "errorMessage": ${errorMessage},
   "note": null,
   "createdAt": "2026-01-05T10:00:00Z",
   "completedAt": "2026-01-05T10:04:48Z"
@@ -180,8 +191,33 @@ const LARGE_COUNTS = {
   ]`,
 };
 
+// A fact key that holds ESC [2J, and a line feed followed by a line that looks like the view's own.
+const HOSTILE_KEY = `ref${jsonEscape(0x1b)}[2J${BS}nDecisions Changed: 9`;
+const HOSTILE_REASON = `Divide${jsonEscape(0x1b)}[2J${jsonEscape(0x202e)} failed.${BS}nStatus:     COMPLETED`;
+
 const FIXTURES = {
-  'with-changes': detail({ distribution: DISTRIBUTION, decisionChanges: CHANGES }),
+  'with-changes': detail({
+    distribution: DISTRIBUTION,
+    decisionChanges: CHANGES,
+    baselineFactIssues: '{ "affectedRecords": 0, "factKeys": [] }',
+  }),
+  'one-record': detail({
+    distribution: DISTRIBUTION,
+    decisionChanges: '{ "changedRecords": 0, "effects": [] }',
+    baselineFactIssues: '{ "affectedRecords": 1, "factKeys": ["couponCode"] }',
+  }),
+  'many-records': detail({
+    distribution: DISTRIBUTION,
+    decisionChanges: CHANGES,
+    baselineFactIssues: `{ "affectedRecords": 3400, "factKeys": ["couponCode", "${HOSTILE_KEY}"] }`,
+  }),
+  failed: detail({
+    distribution: 'null',
+    decisionChanges: 'null',
+    status: 'FAILED',
+    errorCode: '"ACT-023"',
+    errorMessage: `"${HOSTILE_REASON}"`,
+  }),
   'large-counts': detail(LARGE_COUNTS),
   'no-effects': detail({
     distribution: DISTRIBUTION,
@@ -308,7 +344,55 @@ console.log(`\n  stub: ${baseUrl}\n`);
   check('no baseline: no decision changes section', !out.includes('── Decision Changes ──'), out);
 }
 
-// 5. Default JSON output carries decisionChanges with the long decimal intact.
+// 5. Records that lack a fact that only the baseline reads: how many there are, and which facts.
+{
+  const note = (records, keys) =>
+    `In ${records}, a fact that only the baseline version reads is missing or has the wrong type. ` +
+    'The comparison may be inaccurate, so run the simulation again with data that has valid values ' +
+    `for these facts: ${keys}`;
+  const lines = async (id) => (await run(id, 'table')).stdout.split('\n');
+
+  const one = await lines('one-record');
+  check('baseline facts: one record', one.includes(note('1 record', 'couponCode')), one.join('\n'));
+
+  const many = await lines('many-records');
+  const keys = `couponCode, ref${jsonEscape(0x1b)}[2J${jsonEscape(0x0a)}Decisions Changed: 9`;
+  check(
+    'baseline facts: several records, and a key that cannot drive the terminal or start a line',
+    many.includes(note('3,400 records', keys)) &&
+      many.filter((l) => l.startsWith('Decisions Changed:')).length === 1,
+    JSON.stringify(many),
+  );
+
+  // 0 records, and a simulation that has no count.
+  for (const id of ['with-changes', 'no-effects', 'no-baseline']) {
+    const none = await lines(id);
+    check(
+      `baseline facts: no note (${id})`,
+      none.includes('Status:     COMPLETED') && !none.some((l) => l.includes('baseline version reads')),
+      none.join('\n'),
+    );
+  }
+}
+
+// 6. A failed simulation: the error code and the reason, on one line.
+{
+  const out = (await run('failed', 'table')).stdout;
+  const lines = out.split('\n');
+  check(
+    'failed: the code and the reason print on one line, with their escapes',
+    lines.includes('Status:     FAILED') &&
+      lines.includes(
+        `Error:      ACT-023 Divide${jsonEscape(0x1b)}[2J${jsonEscape(0x202e)} failed.${jsonEscape(0x0a)}Status:     COMPLETED`,
+      ) &&
+      lines.filter((l) => l.startsWith('Status:')).length === 1,
+    JSON.stringify(out),
+  );
+  const completed = (await run('with-changes', 'table')).stdout;
+  check('completed: no error line', !/^Error:/m.test(completed), completed);
+}
+
+// 7. Default JSON output carries decisionChanges with the long decimal intact.
 {
   const r = await run('with-changes', 'json');
   const out = r.stdout ?? '';
@@ -317,7 +401,7 @@ console.log(`\n  stub: ${baseUrl}\n`);
   check('json: the long decimal round-trips', out.includes(LONG_OPERAND), out);
 }
 
-// 6. The execution time and every count that is not a metric value are written with the same
+// 8. The execution time and every count that is not a metric value are written with the same
 //    thousands separator whatever the machine's locale is.
 {
   const german = { ...process.env, LANG: 'de_DE.UTF-8', LC_ALL: 'de_DE.UTF-8' };

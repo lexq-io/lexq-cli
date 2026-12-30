@@ -37,6 +37,7 @@ import {
 } from '@/lib/deploy-gate';
 import { apiPath } from '@/lib/api-path';
 import { confirm } from '@/lib/prompt';
+import { safeLine } from '@/lib/safe-json';
 
 export function registerDeployCommands(program: Command): void {
   const deploy = program
@@ -589,6 +590,9 @@ export function registerDeployCommands(program: Command): void {
       'after',
       dedent`
 
+        For each schedule that failed, the table view also prints why, below the table. In JSON, the
+        same text is in failureDetail. LexQ does not retry a failed schedule.
+
         Example:
           $ lexq deploy schedules --format table
       `,
@@ -611,16 +615,16 @@ export function registerDeployCommands(program: Command): void {
         );
 
         if (format === 'table') {
+          const groupOf = (s: DeploymentSchedule) =>
+            groupLabel(s.policyGroupName, s.policyGroupArchivedAt, s.policyGroupId.substring(0, 8));
+          const versionOf = (s: DeploymentSchedule) =>
+            s.versionNo != null ? `v${s.versionNo}` : '–';
           printTable(
             ['Status', 'Group', 'Version', 'Scheduled For', 'By', 'Result'],
             data.content.map((s) => [
               s.status,
-              groupLabel(
-                s.policyGroupName,
-                s.policyGroupArchivedAt,
-                s.policyGroupId.substring(0, 8),
-              ),
-              s.versionNo != null ? `v${s.versionNo}` : '–',
+              groupOf(s),
+              versionOf(s),
               utcMinute(s.scheduledFor),
               s.scheduledByName,
               s.status === 'EXECUTED'
@@ -634,6 +638,13 @@ export function registerDeployCommands(program: Command): void {
             { truncate: 20 },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
+
+          // A reason is one or more sentences, too long for a cell.
+          const failed = data.content.filter((s) => s.failureDetail);
+          if (failed.length > 0) console.log(`\n── Failed Schedules ──`);
+          for (const s of failed) {
+            console.log(safeLine(`${groupOf(s)} ${versionOf(s)}: ${s.failureDetail}`));
+          }
         } else {
           printJson(data);
         }

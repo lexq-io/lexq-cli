@@ -60,7 +60,7 @@ export function registerReplayTools(server: McpServer, callApi: CallApi): void {
     'lexq_replay_status',
     {
       ...titled('Get Replay Job Status', READ_ONLY),
-      description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary, changedCount, changedSamples and exportedChangedCount; FAILED carries errorMessage. changedCount counts every replayed execution whose decision changed; changedSamples lists them only up to a limit, and is null when it lists none. The file from lexq_replay_export can list more, and exportedChangedCount is how many it lists. capped=true means the window had more executions than the sample cap (maxRecords), so only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
+      description: `Poll a window replay job. RUNNING shows progress 0–100; COMPLETED fills summary, changedCount, changedSamples and exportedChangedCount; FAILED carries errorCode and errorMessage. changedCount counts every replayed execution whose decision changed; changedSamples lists them only up to a limit, and is null when it lists none. The file from lexq_replay_export can list more, and exportedChangedCount is how many it lists. capped=true means the window had more executions than the sample cap (maxRecords), so only part was replayed. ${WINDOW_REPLAY_FAILED_NOTE}`,
       inputSchema: toolInput({
         jobId: z.string().uuid().describe('Replay job ID from lexq_replay_start'),
       }),

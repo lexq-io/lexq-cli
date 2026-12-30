@@ -17,6 +17,8 @@
 //                    On a terminal those characters, except tabs and line endings, are escaped;
 //                    piped or saved with --output, it is written unescaped.
 //   Metric header    A simulation's metric name prints with its escapes.
+//   Schedules        Below the table, each failed schedule has one line: the group, the version and
+//                    the reason, with their escapes.
 //   MCP              The tool text of a value shaped like a preserved number is valid JSON, and
 //                    the warning's suggested call writes each value as a JSON string.
 //
@@ -204,6 +206,51 @@ const SIMULATION = envelope({
 
 const CSV_HEADERS = { 'content-type': 'text/csv; charset=utf-8' };
 
+// The group name is longer than a cell, and the reason holds a line feed and control characters.
+const FAILED_GROUP = `Winter checkout discounts${ESC}[2J`;
+const FAILED_REASON = `The version changed.${LF}Deploy it now.${CSI_C1}31m${RLO}`;
+
+const schedule = (fields) => ({
+  id: 'sch-1',
+  policyGroupId: 'grp-schedule',
+  policyGroupName: 'Shipping fees',
+  policyGroupArchivedAt: null,
+  versionNo: 2,
+  scheduledFor: '2026-12-01T09:00:00Z',
+  scheduledByName: 'Dana',
+  executedAt: null,
+  canceledReason: null,
+  failedReason: null,
+  failureDetail: null,
+  missingGateChecks: null,
+  ...fields,
+});
+
+const page = (content) =>
+  envelope({ content, pageNo: 0, pageSize: 20, totalElements: content.length, totalPages: 1 });
+
+const OTHER_SCHEDULES = [
+  schedule({ status: 'PENDING' }),
+  schedule({ status: 'EXECUTED', executedAt: '2026-12-01T09:00:30Z' }),
+  schedule({ status: 'CANCELED', canceledReason: 'MANUAL_DEPLOY' }),
+];
+
+const SCHEDULES = [
+  schedule({
+    status: 'FAILED',
+    policyGroupName: FAILED_GROUP,
+    failedReason: 'HASH_MISMATCH',
+    failureDetail: FAILED_REASON,
+  }),
+  ...OTHER_SCHEDULES,
+  schedule({
+    status: 'FAILED',
+    versionNo: null,
+    failedReason: 'DEPLOY_ERROR',
+    failureDetail: 'A server error stopped this deployment.',
+  }),
+];
+
 const ROUTES = {
   'GET /policy-groups': { body: envelope(GROUPS) },
   'GET /policy-groups/forged': { body: FORGED_GROUP },
@@ -221,9 +268,14 @@ const ROUTES = {
 
 // ── Stub server ────────────────────────────────────────────────
 
+// `deploy schedules` always calls the same path, so a test sets what it lists.
+let schedules = [];
+
 const server = createServer((req, res) => {
   req.resume();
-  const route = ROUTES[`${req.method} ${(req.url ?? '').split('?')[0]}`];
+  const called = `${req.method} ${(req.url ?? '').split('?')[0]}`;
+  const route =
+    called === 'GET /policy-groups/schedules' ? { body: page(schedules) } : ROUTES[called];
   if (!route) {
     res.writeHead(404, { 'content-type': 'application/json' });
     res.end('{"result":"ERROR","data":null,"errorCode":"NOT_FOUND","message":"no fixture"}');
@@ -400,7 +452,31 @@ rmSync(SAVED, { recursive: true, force: true });
   );
 }
 
-// 8. MCP: the tool text of the forged value, and the unregistered-fact warning.
+// 8. Scheduled deployments: one line below the table for each one that failed, and for no other.
+{
+  schedules = SCHEDULES;
+  const r = await run(['--format', 'table', 'deploy', 'schedules']);
+  const [, below = ''] = r.stdout.split(`── Failed Schedules ──${LF}`);
+  check('schedules: exits 0', r.status === 0, `status ${r.status} — ${r.stderr.trim()}`);
+  check(
+    'schedules: each failed one prints its group, version and reason on one line',
+    isDeepStrictEqual(below.trimEnd().split(LF), [
+      `Winter checkout discounts${jsonEscape(0x1b)}[2J v2: The version changed.${jsonEscape(0x0a)}Deploy it now.${jsonEscape(0x9b)}31m${jsonEscape(0x202e)}`,
+      'Shipping fees –: A server error stopped this deployment.',
+    ]),
+    shown(r.stdout),
+  );
+
+  schedules = OTHER_SCHEDULES;
+  const none = await run(['--format', 'table', 'deploy', 'schedules']);
+  check(
+    'schedules: nothing below the table when none failed',
+    none.status === 0 && none.stdout.trimEnd().endsWith('3 total · page 1/1'),
+    shown(none.stdout),
+  );
+}
+
+// 9. MCP: the tool text of the forged value, and the unregistered-fact warning.
 {
   const { parseJson, successResult, formatUnregisteredFactWarning } = await import(
     pathToFileURL(MCP).href

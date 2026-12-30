@@ -123,6 +123,7 @@ const verification = ({ summary, report, ...fields } = {}) => ({
     checkResourceLimit: 1,
     jobTimeoutMillis: 1,
   },
+  errorCode: null,
   errorMessage: null,
   acknowledgedReason: null,
   acknowledgedBy: null,
@@ -289,6 +290,7 @@ const VERIFICATIONS = {
     status: 'FAILED',
     summary: null,
     report: null,
+    errorCode: 'C-004',
     errorMessage: HOSTILE,
   }),
   acknowledged: verification({
@@ -641,9 +643,9 @@ for (const { id, reason, blocker } of [
 {
   const { stdout, head, under } = await view('failed');
   check(
-    'a failed verification prints its error, and no result',
+    'a failed verification prints its error code and reason, and no result',
     head.includes('Status:       FAILED') &&
-      head.includes(`Error:        ${ESCAPED}`) &&
+      head.includes(`Error:        C-004 ${ESCAPED}`) &&
       resultLines(stdout).length === 0 &&
       Object.keys(under).length === 0,
     show(stdout),

@@ -291,7 +291,7 @@ inclusive.
 ### File Upload Dataset
 
 ```bash
-# 1. Download template (optional)
+# 1. Download template (optional). If step 3 will name a baseline, add --baseline-version-id <id>
 lexq analytics dataset template \
   --group-id <gid> --version-id <vid> --as csv --output template.csv
 
@@ -311,6 +311,10 @@ lexq analytics simulation start --json '{
 }'
 ```
 
+The template has an example value for each fact that the version requires and for each fact that only
+the baseline version reads. Without `--baseline-version-id`, that baseline is the version a simulation
+compares with when `baselinePolicyVersionId` is omitted.
+
 **CSV format:** Header row with fact keys, data rows with values. Types auto-detected. A cell holding a
 JSON array, such as `["gold","vip"]`, is read as a list; quote the cell, as CSV requires for a value with
 commas.
@@ -329,13 +333,13 @@ lexq analytics simulation status --id <simulationId>
 
 Simulation is async. Poll until `status` is `COMPLETED`, `FAILED` or `CANCELED`.
 
-| Status      | Meaning                                    |
-|-------------|--------------------------------------------|
-| `PENDING`   | Queued                                     |
-| `RUNNING`   | In progress (`progress` field shows 0–100) |
-| `COMPLETED` | Done — results available                   |
-| `FAILED`    | Error occurred                             |
-| `CANCELED`  | Manually canceled                          |
+| Status      | Meaning                                               |
+|-------------|-------------------------------------------------------|
+| `PENDING`   | Queued                                                |
+| `RUNNING`   | In progress (`progress` field shows 0–100)            |
+| `COMPLETED` | Done — results available                              |
+| `FAILED`    | An error occurred. See `errorCode` and `errorMessage` |
+| `CANCELED`  | Manually canceled                                     |
 
 ### List Simulations
 
@@ -420,6 +424,7 @@ lexq analytics simulation export --id <simulationId> --as csv --output results.c
       }
     ]
   },
+  "baselineFactIssues": { "affectedRecords": 0, "factKeys": [] },
   "ruleStats": [
     {
       "ruleId": "...",
@@ -438,6 +443,11 @@ the sum fell.
 the same. A record where one action replaced another counts toward the `REMOVED` entry for the old
 action and the `ADDED` entry for the new one. It is `null` without a baseline and in the other cases
 listed in [Reading Decision Changes](https://docs.lexq.io/guides/simulation#reading-decision-changes).
+
+`baselineFactIssues.affectedRecords` counts the processed records in which a fact that only the
+baseline version reads is missing or has the wrong type, and `factKeys` lists those facts. When the
+count is above 0, the comparison may be inaccurate. Run the simulation again with data that has valid
+values for those facts.
 
 ## 5. Verification
 
@@ -463,12 +473,12 @@ lexq verify status --id <verificationId>
 
 Verification is async. Poll until `status` is `COMPLETED` or `FAILED`.
 
-| Status      | Meaning                                              |
-|-------------|------------------------------------------------------|
-| `PENDING`   | Queued                                               |
-| `RUNNING`   | In progress                                          |
-| `COMPLETED` | Done. `summary` has the counts, `report` the details |
-| `FAILED`    | An error occurred. See `errorMessage`                |
+| Status      | Meaning                                               |
+|-------------|-------------------------------------------------------|
+| `PENDING`   | Queued                                                |
+| `RUNNING`   | In progress                                           |
+| `COMPLETED` | Done. `summary` has the counts, `report` the details  |
+| `FAILED`    | An error occurred. See `errorCode` and `errorMessage` |
 
 ### Reading a Verification Report
 
