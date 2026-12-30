@@ -145,7 +145,7 @@ export function registerReplayCommands(program: Command): void {
           printTable(
             ['Job', 'Version', 'Window (org time zone)', 'Status', 'Progress', 'Changed', 'At'],
             data.content.map((j) => [
-              j.jobId.substring(0, 12),
+              j.jobId,
               j.candidateVersionName ?? '–',
               `${j.fromDate}~${j.toDate}`,
               j.status,
@@ -153,7 +153,7 @@ export function registerReplayCommands(program: Command): void {
               `${j.changedCount}${j.capped ? ' (capped)' : ''}`,
               utcMinute(j.createdAt),
             ]),
-            { truncate: 24 },
+            { truncate: 24, except: 'Job' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, ADDITIVE, DESTRUCTIVE, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, ADDITIVE, DESTRUCTIVE, titled, toolInput } from './_shared';
 import {
   ConflictResolutionMode,
   ConflictResolutionStrategy,
@@ -38,7 +38,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       description:
         'Get a single policy group by ID. Its currentVersionId and currentDeploymentId are what lexq_deploy_rollback expects, and previousVersionName is the version a rollback restores.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
+        groupId: ID.describe('Policy group ID'),
       }),
     },
     async ({ groupId }) => callApi('GET', apiPath`policy-groups/${groupId}`),
@@ -98,7 +98,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       description:
         'Update a policy group. Only provided fields are updated; omitted fields remain unchanged, except that activationMode becomes EXCLUSIVE when the request adds an activationGroup to a group without one and sends no activationMode. A deleted group cannot be updated (409 P-059).',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
+        groupId: ID.describe('Policy group ID'),
         name: z.string().optional().describe('New name'),
         description: z.string().optional().describe('New description'),
         status: z
@@ -143,7 +143,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Delete Policy Group', DESTRUCTIVE),
       description: `Delete (archive) a policy group. A deployed group cannot be deleted (P-020); undeploy it first with lexq_deploy_undeploy, which also ends a running A/B test. This cannot be undone. The group no longer appears in lexq_groups_list and its name can be reused right away. Calls that change it (settings, versions, rules, starting an A/B test, publish, deploy, rollback, scheduling a deployment) return 409 P-059. If it was ever executed, deployed, or replayed, it is kept for audit; otherwise it is permanently deleted after ${PURGE_AFTER_DAYS} days.`,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
+        groupId: ID.describe('Policy group ID'),
       }),
     },
     async ({ groupId }) => callApi('DELETE', apiPath`policy-groups/${groupId}`),
@@ -157,7 +157,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         'Reorder policy groups by priority. Priority is tenant-wide and flat (1...N continuous); array index 0 = priority 1 (highest precedence). activationGroup is not affected — this only changes priority.',
       inputSchema: toolInput({
         groupIds: z
-          .array(z.string().uuid())
+          .array(ID)
           .describe('Group IDs in desired priority order (index 0 = priority 1)'),
       }),
     },
@@ -186,11 +186,10 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
         '"contexts") is rejected with C-001 (400), even when its value is empty or null. ' +
         `${AB_TEST_START_NOTE} ${GATE_REJECTION_NOTE} lexq_deploy_gate shows what is missing.`,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        testVersionId: z
-          .string()
-          .uuid()
-          .describe('Challenger version ID. Must be a published version of this group'),
+        groupId: ID.describe('Policy group ID'),
+        testVersionId: ID.describe(
+          'Challenger version ID. Must be a published version of this group',
+        ),
         trafficRate: z
           .number()
           .int()
@@ -212,7 +211,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       description:
         'Stop a running A/B test. All traffic is restored to the control (current) version.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
+        groupId: ID.describe('Policy group ID'),
       }),
     },
     async ({ groupId }) => callApi('DELETE', apiPath`policy-groups/${groupId}/ab-test`),
@@ -224,7 +223,7 @@ export function registerGroupTools(server: McpServer, callApi: CallApi): void {
       ...titled('Adjust A/B Test', DESTRUCTIVE),
       description: 'Adjust traffic rate of a running A/B test.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
+        groupId: ID.describe('Policy group ID'),
         trafficRate: z
           .number()
           .int()

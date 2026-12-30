@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, paginationParams, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, paginationParams, titled, toolInput } from './_shared';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { STATS_DEFAULT_WINDOW_DAYS, STATS_MAX_WINDOW_DAYS } from '@/types/constants';
 import { ApiExecutionStatus } from '@/types/enums';
@@ -17,8 +17,8 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
         traceId: z.string().optional().describe('Filter by trace ID'),
-        groupId: z.string().uuid().optional().describe('Filter by policy group'),
-        versionId: z.string().uuid().optional().describe('Filter by version'),
+        groupId: ID.optional().describe('Filter by policy group'),
+        versionId: ID.optional().describe('Filter by version'),
         status: z.enum(ApiExecutionStatus).optional().describe('Filter by execution status'),
         startDate: z.string().optional().describe(START_DAY),
         endDate: z.string().optional().describe(END_DAY),
@@ -43,7 +43,7 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
       description:
         'Get full execution detail including requestFacts, requestContexts, resultTraces, and decisionTraces.',
       inputSchema: toolInput({
-        traceId: z.string().uuid().describe('Trace ID from execution history'),
+        traceId: ID.describe('Trace ID from execution history'),
       }),
     },
     async ({ traceId }) => callApi('GET', apiPath`execution/history/${traceId}`),
@@ -55,7 +55,7 @@ export function registerHistoryTools(server: McpServer, callApi: CallApi): void 
       ...titled('Execution Statistics', READ_ONLY),
       description: `Get execution KPIs: total executions, success/no-match/failure counts, success rate (a percentage from 0 to 100), and average latency. Without dates the window is the last ${STATS_DEFAULT_WINDOW_DAYS} days through today, in the organization time zone. At most ${STATS_MAX_WINDOW_DAYS} days per call; a longer range is rejected with AN-039. startDate alone runs through today.`,
       inputSchema: toolInput({
-        groupId: z.string().uuid().optional().describe('Filter by policy group'),
+        groupId: ID.optional().describe('Filter by policy group'),
         startDate: z.string().optional().describe(START_DAY),
         endDate: z.string().optional().describe(END_DAY),
       }),

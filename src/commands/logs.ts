@@ -86,13 +86,13 @@ export function registerLogCommands(program: Command): void {
           printTable(
             ['ID', 'Task', 'Status', 'Error', 'Created'],
             data.content.map((l) => [
-              l.id.substring(0, 8),
+              l.id,
               l.taskType,
               l.status,
               l.errorMessage?.substring(0, 24) ?? '–',
               utcMinute(l.createdAt),
             ]),
-            { truncate: 24 },
+            { truncate: 24, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

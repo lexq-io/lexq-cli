@@ -199,7 +199,8 @@ Prefixes you will encounter through the CLI:
 
 1. **Fact keys start with a letter,** then letters, numbers, and underscores. Casing is yours to
    choose and keys are case-sensitive. These docs use `camelCase`: `paymentAmount`, `customerTier`.
-2. **IDs are UUIDs.** Always copy the full ID from list/create output — do not guess.
+2. **IDs are opaque strings.** Always copy the full ID from list/create output. Do not guess it, and
+   do not expect a certain format.
 3. **Dates come in two shapes.** A date filter (`--start-date`, `--end-date`, `--from` / `--to` on
    `replay start` and `simulation list`) takes `yyyy-MM-dd` and means a whole calendar day in the
    organization time zone, not UTC. `lexq auth whoami` shows that zone as `tenantTimezone`. An

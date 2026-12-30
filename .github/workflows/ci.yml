@@ -164,3 +164,6 @@ jobs:
 
       - name: Unknown arguments
         run: node tests/unknown-arguments.mjs
+
+      - name: IDs in arguments and tables
+        run: node tests/ids.mjs

@@ -3,6 +3,7 @@ import dedent from 'dedent';
 import { z } from 'zod';
 import type { CallApi, McpToolResult } from './_shared';
 import {
+  ID,
   ADDITIVE,
   DESTRUCTIVE,
   EXPORT_LIMIT_NOTE,
@@ -36,7 +37,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
       ...titled('Start Verification', ADDITIVE),
       description: `Start a verification of one version. ${VERIFICATION_NOTE} Takes a DRAFT or a published version and checks its enabled rules. Asynchronous: poll with lexq_verify_status. Not billed and not counted toward the plan's usage.`,
       inputSchema: toolInput({
-        versionId: z.string().uuid().describe('Version ID to verify'),
+        versionId: ID.describe('Version ID to verify'),
       }),
     },
     async ({ versionId }) => callApi('POST', 'verifications', { body: { versionId } }),
@@ -59,7 +60,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
         When the result is longer than ${formatCount(MAX_EXPORT_CHARS)} characters, report.conflicts is left out, or the whole report if that is not enough, and a second text block says so. If the call fails because the result is too large, lexq_verify_list still has the status and the counts.
       `,
       inputSchema: toolInput({
-        verificationId: z.string().uuid().describe('Verification ID from lexq_verify_start'),
+        verificationId: ID.describe('Verification ID from lexq_verify_start'),
       }),
     },
     async ({ verificationId }) =>
@@ -76,7 +77,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
       description:
         'List verifications, newest first, for all versions or for one. Each item has the status and the counts (summary), without the report. Use lexq_verify_status for the report.',
       inputSchema: toolInput({
-        versionId: z.string().uuid().optional().describe('Filter by version ID'),
+        versionId: ID.optional().describe('Filter by version ID'),
         page: z.number().int().min(0).default(0).describe('Page number'),
         size: z.number().int().min(1).max(100).default(20).describe('Page size'),
       }),
@@ -94,7 +95,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
       ...titled('Acknowledge Verification', DESTRUCTIVE),
       description: `Acknowledge the result of a verification with a reason. ${ACKNOWLEDGE_NOTE} Use this after the user has seen each finding and undecided result and has given the reason. ${OTHER_GAPS_NOTE} ${ACKNOWLEDGE_ONCE_NOTE}`,
       inputSchema: toolInput({
-        verificationId: z.string().uuid().describe('Verification ID'),
+        verificationId: ID.describe('Verification ID'),
         reason: z
           .string()
           .min(1)
@@ -115,7 +116,7 @@ export function registerVerifyTools(server: McpServer, callApi: CallApi): void {
       ...titled('Export Verification Result', READ_ONLY),
       description: `Export the result of a COMPLETED verification; one that has not completed is rejected. JSON has everything lexq_verify_status returns. CSV has a section for each part of the result, with rule names, and leaves out the inputs found (witness). Returns the file contents as text. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: toolInput({
-        verificationId: z.string().uuid().describe('Verification ID'),
+        verificationId: ID.describe('Verification ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
       }),
     },

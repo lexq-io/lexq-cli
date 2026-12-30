@@ -551,11 +551,11 @@ const fields = (item) =>
     'rules that share a name are told apart by their IDs',
     under[CONFLICTS] ===
       [
-        pair('Weekend sale', 'Sale (sale-one)'),
-        pair('Sale (sale-one)', 'Sale (sale-two)'),
+        pair('Weekend sale', 'Sale (sale-one-id)'),
+        pair('Sale (sale-one-id)', 'Sale (sale-two-id)'),
       ].join('\n\n') &&
-      lineWith(under[REACH], 'Sale (sale-six)') &&
-      lineWith(under[LOSING], 'Sale (sale-two)', 'best-sale'),
+      lineWith(under[REACH], 'Sale (sale-six-id)') &&
+      lineWith(under[LOSING], 'Sale (sale-two-id)', 'best-sale'),
     stdout,
   );
 }
@@ -687,7 +687,7 @@ console.log('\n  verify list --format table\n');
   const r = await lexq('--format', 'table', 'verify', 'list');
   const rows = r.stdout
     .split('\n')
-    .filter((line) => line.includes(VERIFICATION.slice(0, 8)))
+    .filter((line) => line.includes(VERIFICATION))
     .map((line) => line.split('│').map((cell) => cell.trim()));
   const results = rows.map((row) => row[5]);
   check(
@@ -715,7 +715,7 @@ console.log('\n  verify list --format table\n');
   check(
     'a row has its ID, group, version, status and time of creation, and the pages count from 1',
     isDeepStrictEqual(rows[1].slice(1, -1), [
-      VERIFICATION.slice(0, 8),
+      VERIFICATION,
       'Discounts',
       'v3',
       'COMPLETED',

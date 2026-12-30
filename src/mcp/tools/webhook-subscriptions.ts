@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, DESTRUCTIVE, paginationParams, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, DESTRUCTIVE, paginationParams, titled, toolInput } from './_shared';
 import { PlatformEventType, WebhookPayloadFormat } from '@/types/enums';
 import { withNotes } from '@/lib/enum-notes';
 import { apiPath } from '@/lib/api-path';
@@ -47,18 +47,14 @@ export function registerWebhookSubscriptionTools(
       ...titled('Get Webhook Subscription', READ_ONLY),
       description: 'Get webhook subscription detail by ID.',
       inputSchema: toolInput({
-        id: z.string().uuid().describe('Webhook subscription ID'),
+        id: ID.describe('Webhook subscription ID'),
       }),
     },
     async ({ id }) => callApi('GET', apiPath`webhook-subscriptions/${id}`),
   );
 
   const saveSchema = z.object({
-    id: z
-      .string()
-      .uuid()
-      .optional()
-      .describe('Subscription ID (omit to create, provide to update)'),
+    id: ID.optional().describe('Subscription ID (omit to create, provide to update)'),
     name: z.string().min(1).describe('Subscription name (unique per tenant)'),
     webhookUrl: z.string().url().describe('Webhook endpoint URL'),
     subscribedEvents: z.array(z.enum(PlatformEventType)).min(1).describe('Events to subscribe to'),
@@ -107,7 +103,7 @@ export function registerWebhookSubscriptionTools(
       ...titled('Delete Webhook Subscription', DESTRUCTIVE),
       description: 'Delete a webhook subscription by ID.',
       inputSchema: toolInput({
-        id: z.string().uuid().describe('Webhook subscription ID'),
+        id: ID.describe('Webhook subscription ID'),
       }),
     },
     async ({ id }) => callApi('DELETE', apiPath`webhook-subscriptions/${id}`),
@@ -120,7 +116,7 @@ export function registerWebhookSubscriptionTools(
       description:
         'Send a test event to verify webhook connectivity. Returns the HTTP status code and success/failure message.',
       inputSchema: toolInput({
-        id: z.string().uuid().describe('Webhook subscription ID'),
+        id: ID.describe('Webhook subscription ID'),
       }),
     },
     async ({ id }) => callApi('POST', apiPath`webhook-subscriptions/${id}/test`),

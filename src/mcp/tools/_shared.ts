@@ -127,6 +127,20 @@ export function toolInput<Shape extends z.ZodRawShape>(
   return z.preprocess(dropClientArguments, z.strictObject(shape, params));
 }
 
+/**
+ * An argument that holds an ID. An ID is an opaque string, so only its characters are checked.
+ *
+ * An empty ID is refused, since an empty optional ID counts as not sent: lexq_history_list would
+ * return the history of every group, and lexq_webhook_subscriptions_save would create a
+ * subscription instead of updating one.
+ */
+export const ID = z
+  .string()
+  .regex(
+    /^[A-Za-z0-9_-]+$/,
+    "Pass the ID exactly as LexQ returned it. It has only letters, digits, '-' and '_'.",
+  );
+
 /** The root options that `lexq serve --mcp` was started with. */
 export type ServeOptions = Pick<ApiClientOptions, 'apiKey' | 'baseUrl' | 'verbose'>;
 

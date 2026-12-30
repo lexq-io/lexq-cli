@@ -15,8 +15,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "trafficRate": {
@@ -49,14 +48,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "testVersionId": {
             "description": "Challenger version ID. Must be a published version of this group",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "trafficRate": {
@@ -90,8 +87,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -117,8 +113,7 @@
         "properties": {
           "baselinePolicyVersionId": {
             "description": "Baseline version ID that the simulation will name (options.baselinePolicyVersionId of lexq_simulation_start)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "format": {
@@ -132,14 +127,12 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -196,8 +189,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -223,8 +215,7 @@
         "properties": {
           "deploymentId": {
             "description": "Deployment ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -250,14 +241,12 @@
         "properties": {
           "baseVersionId": {
             "description": "Base version ID (typically the current live)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "targetVersionId": {
             "description": "Target version ID (the one you want to deploy)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -284,14 +273,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID to check",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -322,8 +309,7 @@
           },
           "groupId": {
             "description": "Filter by group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "page": {
@@ -368,8 +354,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "memo": {
@@ -379,8 +364,7 @@
           },
           "versionId": {
             "description": "Version ID to deploy",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -424,8 +408,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "memo": {
@@ -435,8 +418,7 @@
           },
           "versionId": {
             "description": "Version ID to publish",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -464,20 +446,17 @@
         "properties": {
           "expectedCurrentDeploymentId": {
             "description": "currentDeploymentId from your last read of the group",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "expectedCurrentVersionId": {
             "description": "currentVersionId from your last read of the group",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "memo": {
@@ -511,8 +490,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "memo": {
@@ -522,8 +500,7 @@
           },
           "versionId": {
             "description": "ACTIVE version ID with a future effective start date",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -583,8 +560,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "memo": {
@@ -616,8 +592,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -728,8 +703,7 @@
           },
           "versionId": {
             "description": "Policy version ID to test against",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -764,14 +738,12 @@
           },
           "versionIdA": {
             "description": "Baseline version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionIdB": {
             "description": "Candidate version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -897,8 +869,7 @@
         "properties": {
           "factId": {
             "description": "Fact definition ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -991,14 +962,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1029,8 +998,7 @@
           },
           "factId": {
             "description": "Fact definition ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "isPii": {
@@ -1159,8 +1127,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1186,8 +1153,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1230,8 +1196,7 @@
           "groupIds": {
             "description": "Group IDs in desired priority order (index 0 = priority 1)",
             "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "pattern": "^[A-Za-z0-9_-]+$",
               "type": "string"
             },
             "type": "array"
@@ -1289,8 +1254,7 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "name": {
@@ -1328,8 +1292,7 @@
         "properties": {
           "traceId": {
             "description": "Trace ID from execution history",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1359,8 +1322,7 @@
           },
           "groupId": {
             "description": "Filter by policy group",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "page": {
@@ -1397,8 +1359,7 @@
           },
           "versionId": {
             "description": "Filter by version",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1425,8 +1386,7 @@
           },
           "groupId": {
             "description": "Filter by policy group",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "startDate": {
@@ -1453,8 +1413,7 @@
         "properties": {
           "logId": {
             "description": "Failure log ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1605,8 +1564,7 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "to": {
@@ -1615,8 +1573,7 @@
           },
           "versionId": {
             "description": "Version to inspect (default: live version)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1646,14 +1603,12 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "ruleId": {
             "description": "Rule ID (from lexq_profile_overview)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "to": {
@@ -1662,8 +1617,7 @@
           },
           "versionId": {
             "description": "Version to inspect (default: live version)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1690,8 +1644,7 @@
         "properties": {
           "traceId": {
             "description": "Trace ID of the execution",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1717,8 +1670,7 @@
         "properties": {
           "jobId": {
             "description": "Replay job ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1744,8 +1696,7 @@
         "properties": {
           "candidateVersionId": {
             "description": "Version to re-evaluate against",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "traceId": {
@@ -1785,8 +1736,7 @@
           },
           "jobId": {
             "description": "Replay job ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1844,8 +1794,7 @@
         "properties": {
           "candidateVersionId": {
             "description": "Version to re-evaluate against",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "from": {
@@ -1887,8 +1836,7 @@
         "properties": {
           "jobId": {
             "description": "Replay job ID from lexq_replay_start",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1914,14 +1862,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1948,8 +1894,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "rule": {
@@ -1958,8 +1903,7 @@
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -1987,20 +1931,17 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "ruleId": {
             "description": "Rule ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2028,20 +1969,17 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "ruleId": {
             "description": "Rule ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2069,14 +2007,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2103,23 +2039,20 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "ruleIds": {
             "description": "Rule IDs in desired priority order",
             "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "pattern": "^[A-Za-z0-9_-]+$",
               "type": "string"
             },
             "type": "array"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2147,8 +2080,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "isEnabled": {
@@ -2157,14 +2089,12 @@
           },
           "ruleId": {
             "description": "Rule ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2193,8 +2123,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "rule": {
@@ -2203,14 +2132,12 @@
           },
           "ruleId": {
             "description": "Rule ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2239,8 +2166,7 @@
         "properties": {
           "simulationId": {
             "description": "Simulation ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2275,8 +2201,7 @@
           },
           "simulationId": {
             "description": "Simulation ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2346,7 +2271,7 @@
         "readOnlyHint": false,
         "title": "Start Simulation"
       },
-      "description": "Start an Impact Simulation against historical, uploaded, or inline data.\n\nbody is the JSON body of the LexQ API request that starts a simulation. Dataset types and\nrecord limits are documented at https://docs.lexq.io/guides/simulation.\n\nEvery record a simulation processes counts toward the plan's simulation usage, including\nrecords processed before a cancel. When the plan's limit is reached, a new simulation\ncannot start.\n\ndataset.type and dataset.source are BOTH required, and must be paired:\n  HISTORICAL → source EXECUTION_LOGS, with dataset.from / dataset.to (yyyy-MM-dd, whole days\n               in the organization time zone, both inclusive)\n  UPLOADED   → source UPLOADED_FILE,  with dataset.path (the path returned by lexq_dataset_upload)\n  MANUAL     → source REQUEST_BODY,   with dataset.manualData (array of fact records)\n\noptions.maxRecords: number (max 100000). When omitted, HISTORICAL and UPLOADED run at\n  most 1000 records and MANUAL runs every record sent.\noptions.baselinePolicyVersionId: uuid (optional). The version to compare policyVersionId with: any\n  version of its group that hasn't been deleted, drafts included. When omitted, the group's live\n  version is used; for the fallbacks, see https://docs.lexq.io/guides/simulation#choosing-the-baseline.\noptions.includeRuleStats: boolean (default false). When true, ruleStats in the lexq_simulation_status\n  result lists each rule of policyVersionId that was SELECTED in at least one record. Each entry's\n  matchedCount is the number of records in which that rule was SELECTED.\noptions.metricConfig: optional. When omitted, the metric is Matched Records, the number of\n  records in which at least one rule matched. To sum or average a fact, pass\n  { \"targetVariable\": \"<fact>\", \"aggregationType\": \"SUM\" | \"AVG\" }\n  If that fact is registered with a type other than NUMBER, the call fails with AN-051.\n\nExample (uploaded dataset):\n{\n  \"policyVersionId\": \"<uuid>\",\n  \"dataset\": { \"type\": \"UPLOADED\", \"source\": \"UPLOADED_FILE\", \"path\": \"<path from lexq_dataset_upload>\" },\n  \"options\": { \"baselinePolicyVersionId\": \"<uuid>\", \"includeRuleStats\": true, \"maxRecords\": 10000 }\n}\n\nExample (historical):\n{\n  \"policyVersionId\": \"<uuid>\",\n  \"dataset\": { \"type\": \"HISTORICAL\", \"source\": \"EXECUTION_LOGS\", \"from\": \"2026-01-01\", \"to\": \"2026-01-31\" },\n  \"options\": { \"baselinePolicyVersionId\": \"<uuid>\", \"includeRuleStats\": true }\n}",
+      "description": "Start an Impact Simulation against historical, uploaded, or inline data.\n\nbody is the JSON body of the LexQ API request that starts a simulation. Dataset types and\nrecord limits are documented at https://docs.lexq.io/guides/simulation.\n\nEvery record a simulation processes counts toward the plan's simulation usage, including\nrecords processed before a cancel. When the plan's limit is reached, a new simulation\ncannot start.\n\ndataset.type and dataset.source are BOTH required, and must be paired:\n  HISTORICAL → source EXECUTION_LOGS, with dataset.from / dataset.to (yyyy-MM-dd, whole days\n               in the organization time zone, both inclusive)\n  UPLOADED   → source UPLOADED_FILE,  with dataset.path (the path returned by lexq_dataset_upload)\n  MANUAL     → source REQUEST_BODY,   with dataset.manualData (array of fact records)\n\noptions.maxRecords: number (max 100000). When omitted, HISTORICAL and UPLOADED run at\n  most 1000 records and MANUAL runs every record sent.\noptions.baselinePolicyVersionId: ID (optional). The version to compare policyVersionId with: any\n  version of its group that hasn't been deleted, drafts included. When omitted, the group's live\n  version is used; for the fallbacks, see https://docs.lexq.io/guides/simulation#choosing-the-baseline.\noptions.includeRuleStats: boolean (default false). When true, ruleStats in the lexq_simulation_status\n  result lists each rule of policyVersionId that was SELECTED in at least one record. Each entry's\n  matchedCount is the number of records in which that rule was SELECTED.\noptions.metricConfig: optional. When omitted, the metric is Matched Records, the number of\n  records in which at least one rule matched. To sum or average a fact, pass\n  { \"targetVariable\": \"<fact>\", \"aggregationType\": \"SUM\" | \"AVG\" }\n  If that fact is registered with a type other than NUMBER, the call fails with AN-051.\n\nExample (uploaded dataset):\n{\n  \"policyVersionId\": \"<version ID>\",\n  \"dataset\": { \"type\": \"UPLOADED\", \"source\": \"UPLOADED_FILE\", \"path\": \"<path from lexq_dataset_upload>\" },\n  \"options\": { \"baselinePolicyVersionId\": \"<version ID>\", \"includeRuleStats\": true, \"maxRecords\": 10000 }\n}\n\nExample (historical):\n{\n  \"policyVersionId\": \"<version ID>\",\n  \"dataset\": { \"type\": \"HISTORICAL\", \"source\": \"EXECUTION_LOGS\", \"from\": \"2026-01-01\", \"to\": \"2026-01-31\" },\n  \"options\": { \"baselinePolicyVersionId\": \"<version ID>\", \"includeRuleStats\": true }\n}",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2378,8 +2303,7 @@
         "properties": {
           "simulationId": {
             "description": "Simulation ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2410,8 +2334,7 @@
           },
           "verificationId": {
             "description": "Verification ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2447,8 +2370,7 @@
           },
           "verificationId": {
             "description": "Verification ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2488,8 +2410,7 @@
           },
           "versionId": {
             "description": "Filter by version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2512,8 +2433,7 @@
         "properties": {
           "versionId": {
             "description": "Version ID to verify",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2539,8 +2459,7 @@
         "properties": {
           "verificationId": {
             "description": "Verification ID from lexq_verify_start",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2566,14 +2485,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Source version ID to clone",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2612,8 +2529,7 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2639,14 +2555,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2673,14 +2587,12 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2707,8 +2619,7 @@
         "properties": {
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "page": {
@@ -2768,14 +2679,12 @@
           },
           "groupId": {
             "description": "Policy group ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "versionId": {
             "description": "Version ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2802,8 +2711,7 @@
         "properties": {
           "id": {
             "description": "Webhook subscription ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2829,8 +2737,7 @@
         "properties": {
           "id": {
             "description": "Webhook subscription ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },
@@ -2888,8 +2795,7 @@
         "properties": {
           "id": {
             "description": "Subscription ID (omit to create, provide to update)",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           },
           "isActive": {
@@ -2959,8 +2865,7 @@
         "properties": {
           "id": {
             "description": "Webhook subscription ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^[A-Za-z0-9_-]+$",
             "type": "string"
           }
         },

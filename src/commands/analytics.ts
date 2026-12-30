@@ -433,8 +433,8 @@ export function registerAnalyticsCommands(program: Command): void {
 
           if (data.ruleStats?.length) {
             console.log('');
-            // No `truncate` here: it applies to every column, and cutting a metric value
-            // would print a silently shortened number. Only the rule name is capped.
+            // No `truncate` here: it can leave only one column uncut, and both numbers must print
+            // in full. Only the rule name is capped.
             printTable(
               ['Rule', 'Matched', 'Metric'],
               data.ruleStats.map((r) => [
@@ -488,7 +488,7 @@ export function registerAnalyticsCommands(program: Command): void {
           printTable(
             ['ID', 'Group', 'Target', 'Status', 'Match', 'Records', 'Created'],
             data.content.map((s) => [
-              s.simulationId.substring(0, 8),
+              s.simulationId,
               groupLabel(s.policyGroupName, s.policyGroupArchivedAt),
               s.targetVersionName ?? '–',
               s.status,
@@ -496,7 +496,7 @@ export function registerAnalyticsCommands(program: Command): void {
               String(s.totalRecords),
               utcMinute(s.createdAt),
             ]),
-            { truncate: 20 },
+            { truncate: 20, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

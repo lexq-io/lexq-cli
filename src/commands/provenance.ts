@@ -105,9 +105,9 @@ export function registerProvenanceCommands(program: Command): void {
               utcMinute(a.revealedAt),
               a.revealedByName,
               a.factKey,
-              a.traceId.substring(0, 12),
+              a.traceId,
             ]),
-            { truncate: 24 },
+            { truncate: 24, except: 'Trace' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

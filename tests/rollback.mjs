@@ -53,8 +53,8 @@ if (!existsSync(CLI) || !existsSync(TOOLS)) {
   process.exit(1);
 }
 
-// Valid RFC 9562 UUIDs. The tools validate their ids, so a malformed one is refused before
-// the handler runs, and a refusal test would then pass for the wrong reason.
+// The tools check the characters of an ID, so a malformed one is refused before the handler runs,
+// and a refusal test would then pass for the wrong reason.
 const GROUP = '11111111-1111-4111-8111-111111111111';
 const VERSION = '22222222-2222-4222-8222-222222222222';
 const DEPLOYMENT = '33333333-3333-4333-8333-333333333333';

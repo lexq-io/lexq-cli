@@ -65,6 +65,7 @@
     "test:local-server-settings": "pnpm build && node tests/local-server-settings.mjs",
     "test:global-options": "pnpm build && node tests/global-options.mjs",
     "test:unknown-arguments": "pnpm build && node tests/unknown-arguments.mjs",
+    "test:ids": "pnpm build && node tests/ids.mjs",
     "prepublishOnly": "pnpm build",
     "knip": "knip",
     "format": "prettier --write \"src/**/*.ts\"",

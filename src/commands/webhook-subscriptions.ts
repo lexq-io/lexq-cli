@@ -69,13 +69,13 @@ export function registerWebhookSubscriptionCommands(program: Command): void {
           printTable(
             ['ID', 'Name', 'Events', 'Format', 'Active'],
             data.content.map((s) => [
-              s.id.substring(0, 8),
+              s.id,
               s.name,
               s.subscribedEvents.join(', '),
               s.payloadFormat,
               s.isActive ? '✓' : '✗',
             ]),
-            { truncate: 32 },
+            { truncate: 32, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {
