@@ -74,7 +74,7 @@ export function registerVersionCommands(program: Command): void {
               v.snapshotHash ? v.snapshotHash.substring(0, 8) : '–',
               utcMinute(v.createdAt),
             ]),
-            { truncate: 24 },
+            { truncate: 24, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

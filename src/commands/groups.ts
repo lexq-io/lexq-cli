@@ -81,7 +81,7 @@ export function registerGroupCommands(program: Command): void {
               g.currentVersionName ?? '–',
               utcMinute(g.updatedAt),
             ]),
-            { truncate: 24 },
+            { truncate: 24, except: 'ID' },
           );
           console.log(`\n${data.length} total`);
         } else {

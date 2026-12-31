@@ -135,7 +135,7 @@ export function registerProfileCommands(program: Command): void {
           ['Rule', 'Phase', 'n', 'p50(ms)', 'p95(ms)', 'p99(ms)', '×base', 'Flagged'],
           data.rules.flatMap((rule) =>
             rule.phases.map((p) => [
-              rule.ruleId.substring(0, 12),
+              rule.ruleId,
               p.phase,
               String(p.stats.n),
               ms(p.stats.p50Nanos),
@@ -145,7 +145,7 @@ export function registerProfileCommands(program: Command): void {
               p.flagged ? 'YES' : '',
             ]),
           ),
-          { truncate: 24 },
+          { truncate: 24, except: 'Rule' },
         );
       } catch (error) {
         printError(error);

@@ -289,14 +289,14 @@ export function registerDeployCommands(program: Command): void {
           printTable(
             ['ID', 'Type', 'Group', 'Version', 'By', 'At'],
             data.content.map((d) => [
-              d.id.substring(0, 8),
+              d.id,
               d.deploymentType,
               groupLabel(d.policyGroupName, d.policyGroupArchivedAt),
               d.versionNo != null ? `v${d.versionNo}` : '–',
               d.deployedByName,
               utcMinute(d.deployedAt),
             ]),
-            { truncate: 20 },
+            { truncate: 20, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {
@@ -366,7 +366,7 @@ export function registerDeployCommands(program: Command): void {
           printTable(
             ['Group', 'Name', 'Status', 'Current Version', 'Last Deploy'],
             data.map((d) => [
-              d.groupId.substring(0, 8),
+              d.groupId,
               d.groupName,
               d.groupStatus,
               d.currentVersionName ?? '–',
@@ -616,7 +616,7 @@ export function registerDeployCommands(program: Command): void {
 
         if (format === 'table') {
           const groupOf = (s: DeploymentSchedule) =>
-            groupLabel(s.policyGroupName, s.policyGroupArchivedAt, s.policyGroupId.substring(0, 8));
+            groupLabel(s.policyGroupName, s.policyGroupArchivedAt);
           const versionOf = (s: DeploymentSchedule) =>
             s.versionNo != null ? `v${s.versionNo}` : '–';
           printTable(

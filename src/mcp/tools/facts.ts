@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
 import {
+  ID,
   READ_ONLY,
   ADDITIVE,
   DESTRUCTIVE,
@@ -89,7 +90,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       description:
         'Update a fact definition. The key is immutable. The type can change only while no rule references the fact; if any does, the call fails with FD-007 and reports the count. Rules in deleted groups do not count. Only the fields you send are changed. System facts (isBlocked, blockReason) accept changes to name, description, PII, and the value domain; isRequired is ignored, and their type cannot change (FD-003).',
       inputSchema: toolInput({
-        factId: z.string().uuid().describe('Fact definition ID'),
+        factId: ID.describe('Fact definition ID'),
         name: z.string().optional().describe('Display name'),
         description: z.string().optional().describe('Description. Send "" to remove it.'),
         type: z
@@ -130,7 +131,7 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       description:
         'Delete a fact definition. System facts cannot be deleted. Neither can a fact that any rule references: that call fails with FD-006 and reports the count. Rules in deleted groups do not count. Remove the references first.',
       inputSchema: toolInput({
-        factId: z.string().uuid().describe('Fact definition ID'),
+        factId: ID.describe('Fact definition ID'),
       }),
     },
     async ({ factId }) => callApi('DELETE', apiPath`schema/facts/${factId}`),
@@ -154,8 +155,8 @@ export function registerFactTools(server: McpServer, callApi: CallApi): void {
       description:
         "List facts referenced by a version's rules but not yet defined (read-only). Keys that rules only read do not block publish/deploy; a rule whose action targetVar is not a registered fact is rejected at save and publish with ACT-032. Version-wide: covers every rule in the version. Each entry carries the inferred type, suggested name, and where it is referenced (condition/action). Registering one with lexq_facts_create before the version is published makes the engine check request values for it against its type (P-060) and any value domain (P-052).",
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
       }),
     },
     async ({ groupId, versionId }) =>

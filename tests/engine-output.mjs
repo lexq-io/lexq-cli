@@ -55,7 +55,6 @@ if (!existsSync(CLI)) {
 // ── Fixtures ───────────────────────────────────────────────────
 // Written as text: an object literal would lose the very spellings under test.
 
-// RFC 9562 UUIDs, since the MCP tools validate their version and variant bits.
 const GROUP = '11111111-1111-4111-8111-111111111111';
 const OK = '22222222-2222-4222-8222-222222222222';
 const FAILS = '33333333-3333-4333-8333-333333333333';

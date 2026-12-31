@@ -3,6 +3,7 @@ import { z } from 'zod';
 import dedent from 'dedent';
 import type { CallApi } from './_shared';
 import {
+  ID,
   READ_ONLY,
   ADDITIVE,
   DESTRUCTIVE,
@@ -68,7 +69,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
         
         Example facts: {"paymentAmount": 100000, "customerTier": "VIP"}`,
       inputSchema: toolInput({
-        versionId: z.string().uuid().describe('Policy version ID to test against'),
+        versionId: ID.describe('Policy version ID to test against'),
         facts: z.string().describe('JSON string of facts object, e.g. {"paymentAmount":100000}'),
         contexts: z.string().optional().describe(CONTEXTS_ARG),
         includeDebugInfo: z
@@ -99,8 +100,8 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
           diff.mutatedDiff   — changes in mutatedFacts between A and B (key → {before, after})
           diff.generatedDiff — changes in generatedVariables between A and B`,
       inputSchema: toolInput({
-        versionIdA: z.string().uuid().describe('Baseline version ID'),
-        versionIdB: z.string().uuid().describe('Candidate version ID'),
+        versionIdA: ID.describe('Baseline version ID'),
+        versionIdB: ID.describe('Candidate version ID'),
         facts: z.string().describe('JSON string of facts object'),
         contexts: z.string().optional().describe(CONTEXTS_ARG),
       }),
@@ -121,8 +122,8 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       description:
         'Analyze which input facts a version requires. Returns required keys, types, and an example request body.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
       }),
     },
     async ({ groupId, versionId }) =>
@@ -153,7 +154,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
 
         options.maxRecords: number (max ${MAX_SIMULATION_RECORDS}). When omitted, HISTORICAL and UPLOADED run at
           most ${DEFAULT_SIMULATION_RECORDS} records and MANUAL runs every record sent.
-        options.baselinePolicyVersionId: uuid (optional). The version to compare policyVersionId with: any
+        options.baselinePolicyVersionId: ID (optional). The version to compare policyVersionId with: any
           version of its group that hasn't been deleted, drafts included. When omitted, the group's live
           version is used; for the fallbacks, see https://docs.lexq.io/guides/simulation#choosing-the-baseline.
         options.includeRuleStats: boolean (default false). When true, ruleStats in the lexq_simulation_status
@@ -166,16 +167,16 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
 
         Example (uploaded dataset):
         {
-          "policyVersionId": "<uuid>",
+          "policyVersionId": "<version ID>",
           "dataset": { "type": "UPLOADED", "source": "${UPLOADED_DATASET_SOURCE}", "path": "<path from lexq_dataset_upload>" },
-          "options": { "baselinePolicyVersionId": "<uuid>", "includeRuleStats": true, "maxRecords": 10000 }
+          "options": { "baselinePolicyVersionId": "<version ID>", "includeRuleStats": true, "maxRecords": 10000 }
         }
 
         Example (historical):
         {
-          "policyVersionId": "<uuid>",
+          "policyVersionId": "<version ID>",
           "dataset": { "type": "HISTORICAL", "source": "EXECUTION_LOGS", "from": "2026-01-01", "to": "2026-01-31" },
-          "options": { "baselinePolicyVersionId": "<uuid>", "includeRuleStats": true }
+          "options": { "baselinePolicyVersionId": "<version ID>", "includeRuleStats": true }
         }
       `,
       inputSchema: toolInput({
@@ -195,7 +196,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       description:
         'Get simulation status and results. Poll until status is COMPLETED, FAILED or CANCELED. FAILED carries errorCode and errorMessage. baselineFactIssues.affectedRecords is the number of processed records in which a fact that only the baseline version reads is missing or has the wrong type. When it is above 0, the comparison may be inaccurate: run the simulation again with data that has valid values for the facts in factKeys.',
       inputSchema: toolInput({
-        simulationId: z.string().uuid().describe('Simulation ID'),
+        simulationId: ID.describe('Simulation ID'),
       }),
     },
     async ({ simulationId }) => callApi('GET', apiPath`analytics/simulations/${simulationId}`),
@@ -229,7 +230,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       ...titled('Cancel Simulation', DESTRUCTIVE),
       description: 'Cancel a running or pending simulation.',
       inputSchema: toolInput({
-        simulationId: z.string().uuid().describe('Simulation ID'),
+        simulationId: ID.describe('Simulation ID'),
       }),
     },
     async ({ simulationId }) => callApi('DELETE', apiPath`analytics/simulations/${simulationId}`),
@@ -241,7 +242,7 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       ...titled('Export Simulation', READ_ONLY),
       description: `Export simulation results as JSON or CSV. Returns the raw data. ${EXPORT_LIMIT_NOTE}`,
       inputSchema: toolInput({
-        simulationId: z.string().uuid().describe('Simulation ID'),
+        simulationId: ID.describe('Simulation ID'),
         format: z.enum(EXPORT_FORMATS).default('json').describe('Export format'),
       }),
     },
@@ -322,15 +323,11 @@ export function registerAnalyticsTools(server: McpServer, callApi: CallApi): voi
       description:
         'Generate a sample CSV or JSON dataset for a simulation of a version. Use it to see the expected data format before uploading a dataset. It has an example value for each fact that the version requires and for each fact that only the baseline version reads. If the simulation will name its baseline, pass the same ID as baselinePolicyVersionId. Without it, the template uses the baseline that LexQ picks for a simulation that names none.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        baselinePolicyVersionId: z
-          .string()
-          .uuid()
-          .optional()
-          .describe(
-            'Baseline version ID that the simulation will name (options.baselinePolicyVersionId of lexq_simulation_start)',
-          ),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        baselinePolicyVersionId: ID.optional().describe(
+          'Baseline version ID that the simulation will name (options.baselinePolicyVersionId of lexq_simulation_start)',
+        ),
         format: z.enum(EXPORT_FORMATS).default('csv').describe('Template format'),
       }),
     },

@@ -176,7 +176,7 @@ export function registerVerifyCommands(program: Command): void {
           printTable(
             ['ID', 'Group', 'Version', 'Status', 'Result', 'Acknowledged By', 'Created'],
             data.content.map((v) => [
-              v.verificationId.substring(0, 8),
+              v.verificationId,
               v.groupName,
               v.versionName,
               v.status,
@@ -186,7 +186,7 @@ export function registerVerifyCommands(program: Command): void {
             ]),
             // Wide enough for an acknowledgement made with an API key, whose name ends with its
             // owner: `API Key lexq_us_...ab12 (Kim)`.
-            { truncate: 40 },
+            { truncate: 40, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {
@@ -402,8 +402,8 @@ function printReport(report: VerificationReport): void {
 }
 
 /**
- * Gives the name of a rule by its ID. Rules can share a name, so the start of the ID follows a name
- * that more than one rule has.
+ * Gives the name of a rule by its ID. Rules can share a name, so the ID follows a name that more
+ * than one rule has.
  */
 function ruleNames(rules: VerificationReport['rules']): (ruleId: string) => string {
   const uses = new Map<string, number>();
@@ -411,7 +411,7 @@ function ruleNames(rules: VerificationReport['rules']): (ruleId: string) => stri
   const names = new Map(
     rules.map(({ ruleId, ruleName }) => [
       ruleId,
-      uses.get(ruleName) === 1 ? ruleName : `${ruleName} (${ruleId.substring(0, 8)})`,
+      uses.get(ruleName) === 1 ? ruleName : `${ruleName} (${ruleId})`,
     ]),
   );
   return (ruleId) => names.get(ruleId) ?? ruleId;

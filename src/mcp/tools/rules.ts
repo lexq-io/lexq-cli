@@ -13,7 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import dedent from 'dedent';
 import type { CallApi } from './_shared';
-import { READ_ONLY, ADDITIVE, DESTRUCTIVE, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, ADDITIVE, DESTRUCTIVE, titled, toolInput } from './_shared';
 import { parseJson } from '@/lib/lossless-json';
 import {
   CalculationMethod,
@@ -38,8 +38,8 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       description:
         'List all rules in a version (priority ASC). Returns summary with conditionSummary and actionSummary.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
       }),
     },
     async ({ groupId, versionId }) =>
@@ -52,9 +52,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       ...titled('Get Rule Detail', READ_ONLY),
       description: 'Get full rule detail including condition tree and action definitions.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        ruleId: z.string().uuid().describe('Rule ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        ruleId: ID.describe('Rule ID'),
       }),
     },
     async ({ groupId, versionId, ruleId }) =>
@@ -104,8 +104,8 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
         Rules sharing a mutexGroup compete, even across policy groups in a composite call, and need equal mutex settings (else P-012: within a version on save, across groups later, e.g. on deploy). Their mutexMode (default EXCLUSIVE; NONE fails: P-067) and mutexLimit set how many win. No mutexGroup means mode NONE.
       `,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
         rule: z
           .string()
           .describe(
@@ -128,9 +128,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       ...titled('Update Rule', DESTRUCTIVE),
       description: `Update an existing rule in a DRAFT version. Only provided fields are changed. A new condition tree must stay within ${MAX_CONDITIONS_PER_RULE} conditions (SINGLE nodes) and ${MAX_CONDITION_DEPTH} levels of nesting below the root. Saving re-checks every action in the rule, including ones you did not change. Saving fails with P-064 if a value in the new condition tree or in any action is over the value limits that lexq_rules_create lists, with ACT-032 if an action's targetVar is not a registered fact, with ACT-035 if a MUTATE_FACT uses a registered fact that is not a NUMBER fact, and with ACT-036 if a SET_FACT value does not match the data type of its targetVar. Adding a mutexGroup to a rule without one also sets mutexMode to EXCLUSIVE unless the request sends mutexMode. Changing an existing mutexGroup to another key keeps the saved mutexMode. A request that changes the mutexGroup or mutexMode and leaves the rule with a mutexGroup and mutexMode NONE fails with P-067.`,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        ruleId: z.string().uuid().describe('Rule ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        ruleId: ID.describe('Rule ID'),
         rule: z
           .string()
           .describe(
@@ -156,9 +156,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       ...titled('Delete Rule', DESTRUCTIVE),
       description: 'Delete a rule from a DRAFT version.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        ruleId: z.string().uuid().describe('Rule ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        ruleId: ID.describe('Rule ID'),
       }),
     },
     async ({ groupId, versionId, ruleId }) =>
@@ -172,9 +172,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       description:
         'Reorder rules by specifying rule IDs in desired order. Priorities are assigned 1...N (1-based, continuous); array index 0 = priority 1 (highest precedence).',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        ruleIds: z.array(z.string().uuid()).describe('Rule IDs in desired priority order'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        ruleIds: z.array(ID).describe('Rule IDs in desired priority order'),
       }),
     },
     async ({ groupId, versionId, ruleIds }) => {
@@ -198,9 +198,9 @@ export function registerRuleTools(server: McpServer, callApi: CallApi): void {
       ...titled('Toggle Rule', DESTRUCTIVE),
       description: 'Enable or disable a rule without deleting it.',
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z.string().uuid().describe('Version ID'),
-        ruleId: z.string().uuid().describe('Rule ID'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.describe('Version ID'),
+        ruleId: ID.describe('Rule ID'),
         isEnabled: z.boolean().describe('true to enable, false to disable'),
       }),
     },

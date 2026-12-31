@@ -10,7 +10,7 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, titled, toolInput } from './_shared';
 import { PERCENTILE_MIN_N } from '@/lib/percentiles';
 import { ProfileCacheState } from '@/types/enums';
 import { apiPath } from '@/lib/api-path';
@@ -42,12 +42,8 @@ export function registerProfileTools(server: McpServer, callApi: CallApi): void 
         RELATIVE_THRESHOLD +
         ` Every percentile is accompanied by its sample count n; a percentile is withheld (null) unless n×(1−q) ≥ ${TAIL_MIN_OBS} (p50 needs n ≥ ${PERCENTILE_MIN_N.p50}, p95 n ≥ ${PERCENTILE_MIN_N.p95}, p99 n ≥ ${PERCENTILE_MIN_N.p99} — display gate, separate from the n ≥ ${MIN_SAMPLES} judgment gate). Baselines report INSUFFICIENT_COHORT when fewer than ${MIN_COHORT_SIZE} rules qualify. Rule detail comes from a ${PROFILE_SAMPLE_PERMILLE / 10}% sample of calls; TOTAL is recorded for every call. Defaults: last ${PROFILE_DEFAULT_WINDOW_HOURS}h, live version, cacheState HIT.`,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        versionId: z
-          .string()
-          .uuid()
-          .optional()
-          .describe('Version to inspect (default: live version)'),
+        groupId: ID.describe('Policy group ID'),
+        versionId: ID.optional().describe('Version to inspect (default: live version)'),
         from: z
           .string()
           .optional()
@@ -75,13 +71,9 @@ export function registerProfileTools(server: McpServer, callApi: CallApi): void 
         `Single-rule latency detail: merged phase × cacheState distributions plus a per-window time series (${LATENCY_WINDOW_MILLIS / 1000}s windows). Missing windows are genuine gaps — never interpolated. Series points carry each window's own values; percentiles in merged distributions are withheld (null) unless n×(1−q) ≥ ${TAIL_MIN_OBS} (p50 n ≥ ${PERCENTILE_MIN_N.p50}, p95 n ≥ ${PERCENTILE_MIN_N.p95}, p99 n ≥ ${PERCENTILE_MIN_N.p99}). ` +
         RELATIVE_THRESHOLD,
       inputSchema: toolInput({
-        groupId: z.string().uuid().describe('Policy group ID'),
-        ruleId: z.string().uuid().describe('Rule ID (from lexq_profile_overview)'),
-        versionId: z
-          .string()
-          .uuid()
-          .optional()
-          .describe('Version to inspect (default: live version)'),
+        groupId: ID.describe('Policy group ID'),
+        ruleId: ID.describe('Rule ID (from lexq_profile_overview)'),
+        versionId: ID.optional().describe('Version to inspect (default: live version)'),
         from: z
           .string()
           .optional()

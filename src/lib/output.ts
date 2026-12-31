@@ -32,19 +32,19 @@ export { printDone, printJson } from '@/lib/print';
  * that are not deleted, so a deleted group and a newer one can share a name. A deleted group's
  * name gets a `(deleted)` prefix. Cells are truncated at the end, so the prefix stays.
  */
-export function groupLabel(
-  name: string | null,
-  archivedAt: string | null | undefined,
-  fallback = '–',
-): string {
-  const label = name ?? fallback;
+export function groupLabel(name: string | null, archivedAt: string | null | undefined): string {
+  const label = name ?? '–';
   return archivedAt ? `(deleted) ${label}` : label;
 }
 
-export function printTable(
-  headers: string[],
+/**
+ * Prints rows as a table. `truncate` is the most characters a cell keeps, except in the column
+ * that `except` names. An ID goes there: the next command needs all of it.
+ */
+export function printTable<Header extends string>(
+  headers: Header[],
   rows: string[][],
-  options?: { truncate?: number },
+  options?: { truncate?: number; except?: NoInfer<Header> },
 ): void {
   const table = new Table({
     head: headers,
@@ -54,11 +54,14 @@ export function printTable(
 
   // A cell is escaped before it is cut, so the cut applies to the text that is printed.
   const limit = options?.truncate;
+  const whole = headers.findIndex((header) => header === options?.except);
   for (const row of rows) {
     table.push(
-      row.map((cell) => {
+      row.map((cell, column) => {
         const text = safeBlock(String(cell ?? ''));
-        return limit && text.length > limit ? text.substring(0, limit) + '…' : text;
+        return limit && column !== whole && text.length > limit
+          ? text.substring(0, limit) + '…'
+          : text;
       }),
     );
   }

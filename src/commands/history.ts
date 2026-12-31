@@ -89,7 +89,7 @@ export function registerHistoryCommands(program: Command): void {
           printTable(
             ['Trace', 'Group', 'Version', 'Status', 'Matched', 'Latency', 'At'],
             data.content.map((h) => [
-              h.traceId.substring(0, 12),
+              h.traceId,
               groupLabel(h.policyGroupName, h.policyGroupArchivedAt),
               h.policyVersionNo != null ? `v${h.policyVersionNo}` : '–',
               h.status,
@@ -97,7 +97,7 @@ export function registerHistoryCommands(program: Command): void {
               `${h.latencyMs}ms`,
               utcMinute(h.executedAt),
             ]),
-            { truncate: 20 },
+            { truncate: 20, except: 'Trace' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {

@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import type { CallApi } from './_shared';
-import { READ_ONLY, paginationParams, titled, toolInput } from './_shared';
+import { ID, READ_ONLY, paginationParams, titled, toolInput } from './_shared';
 import { END_DAY, START_DAY } from '@/lib/dates';
 import { withNotes } from '@/lib/enum-notes';
 import type { LineageUnavailableReason } from '@/types/enums';
@@ -30,7 +30,7 @@ export function registerProvenanceTools(server: McpServer, callApi: CallApi): vo
       ...titled('Get Decision Provenance', READ_ONLY),
       description: `Get the lineage of a single decision: what was decided, deterministic why per rule, input facts (PII facts are masked as •••••• with maskedKeys listing them — values are revealable only in the console, audited), the authored/published/deployed responsibility chain, and the rule snapshot fingerprint. lineage.unavailableReason is null when all three layers (authored, published, deployed) are present. Otherwise it says why one or more layers are null: ${withNotes(UNAVAILABLE_REASON_NOTES).join('; ')}.`,
       inputSchema: toolInput({
-        traceId: z.string().uuid().describe('Trace ID of the execution'),
+        traceId: ID.describe('Trace ID of the execution'),
       }),
     },
     async ({ traceId }) => callApi('GET', apiPath`provenance/${traceId}`),

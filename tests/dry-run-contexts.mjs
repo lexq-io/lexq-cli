@@ -61,7 +61,6 @@ const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 const client = new Client({ name: 'dry-run-contexts-test', version: '0.0.0' });
 await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 
-// The tools validate RFC 9562 UUIDs (version and variant bits), so these are valid v4 values.
 const VERSION_A = '3f2c8e1a-5b7d-4c9e-8f1a-2b3c4d5e6f70';
 const VERSION_B = '9a8b7c6d-1e2f-4a3b-9c4d-5e6f7a8b9c0d';
 const FACTS = '{"amount":100}';

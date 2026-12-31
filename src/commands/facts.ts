@@ -77,7 +77,7 @@ export function registerFactCommands(program: Command): void {
               f.isRequired ? '✓' : '–',
               f.isPii ? '✓' : '–',
             ]),
-            { truncate: 28 },
+            { truncate: 28, except: 'ID' },
           );
           console.log(`\n${data.totalElements} total · page ${data.pageNo + 1}/${data.totalPages}`);
         } else {
