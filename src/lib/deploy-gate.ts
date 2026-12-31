@@ -32,11 +32,11 @@ export const GATE_FIELD_NOTES = {
     "null when the draft's rules cannot be published as they are, for example because none is enabled. missing then lists everything, so fix the rules first.",
   missing: `what the version still lacks: ${withNotes(CHECK_NOTES).join(', ')}.`,
   unresolvedVerificationId:
-    'set when VERIFICATION is missing although a verification of these rules has completed. Its findings or undecided results are not acknowledged, or it did not run every check.',
+    'set when VERIFICATION is missing only because the latest completed verification of these rules has findings or undecided results that are not acknowledged, or did not run every check.',
 };
 
 export const GATE_COUNTING_NOTE =
-  'A run counts only for the version it ran on, not for a clone of it. One made on the draft still counts after publishing if the rules and the facts they read did not change in between. A simulation with 0 processed records does not count, so a group without executions to replay needs a MANUAL or UPLOADED dataset. A verification with findings or undecided results counts once it is acknowledged.';
+  'A run counts only for the version it ran on, not for a clone of it. One made on the draft still counts after publishing if the rules and the facts they read did not change in between. A simulation with 0 processed records does not count, so a group without executions to replay needs a MANUAL or UPLOADED dataset. A verification with findings or undecided results counts once it is acknowledged. When LexQ changes how it evaluates conditions, verifications from before the change no longer count, so verify the version again.';
 
 /** Only an organization admin signed in to the console can change the setting; an API key cannot. */
 export const GATE_CONSOLE_NOTE = `An organization admin turns the gate on or off in the LexQ console: Settings → Organization (${CONSOLE_URL}/settings/organization).`;

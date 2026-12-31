@@ -518,11 +518,11 @@ conditions can compare.
 | `NO_GAP`    | Every input matches a rule                                                                                                         |
 | `VALUE_GAP` | Some input matches no rule although every fact has a value of the expected type                                                    |
 | `NULL_GAP`  | Some input with a null fact matches no rule, but every input whose facts all have a value of the expected type matches one         |
-| `KIND_GAP`  | Some input matches no rule, but only when an unregistered fact has a type its conditions cannot compare, such as text for a number |
+| `KIND_GAP`  | Only in older results, so verify again: some input matched no rule because an unregistered fact did not have the expected type     |
 | `UNKNOWN`   | Undecided                                                                                                                          |
 
-Only one gap is reported, in the order `VALUE_GAP`, `NULL_GAP`, `KIND_GAP`, and its `witness` is one
-example: other inputs can match no rule too. Verify again after closing a gap.
+Only one gap is reported, `VALUE_GAP` before `NULL_GAP`, and its `witness` is one example: other
+inputs can match no rule too. Verify again after closing a gap.
 
 When the user wants to keep a `VALUE_GAP`, see what else matches no rule before you acknowledge it.
 Clone the version, add a rule to the clone for exactly the inputs that are meant to match no rule,
@@ -598,9 +598,10 @@ time stay with the verification and cannot be changed or removed. Only a `COMPLE
 that ran every check and has findings or undecided results can be acknowledged (`AN-054`), and only
 once (`AN-055`).
 
-The deploy gate then counts the verification. If it ran on a draft, it counts as long as the rules
-and the facts they read stay the same until publishing. After a change, verify again, and show the
-user the new result before you acknowledge it.
+The deploy gate then counts the verification, unless it ran before a change in how LexQ evaluates
+conditions. If it ran on a draft, it counts as long as the rules and the facts they read stay the
+same until publishing. After a change, verify again, and show the user the new result before you
+acknowledge it.
 
 ### List and Export Verifications
 
@@ -628,6 +629,9 @@ A run counts only for the version it ran on, not for a clone of it. One made on 
 counts after publishing if the rules and the facts they read did not change in between. Deleting or
 moving a disabled rule can count as a change.
 
+When LexQ changes how it evaluates conditions, verifications from before the change no longer count,
+so verify the version again.
+
 A `HISTORICAL` simulation processes 0 records when the group has no executions to replay, so use a
 `MANUAL` or `UPLOADED` dataset before the first deployment of a group.
 
@@ -640,9 +644,9 @@ lexq deploy gate --group-id <gid> --version-id <vid>
 - `snapshotHash`: `null` when the draft's rules cannot be published as they are, for example because
   none is enabled. `missing` then lists everything, so fix the rules first.
 - `missing`: what the version still lacks.
-- `unresolvedVerificationId`: set when `VERIFICATION` is missing although a verification of these
-  rules has completed. Its findings or undecided results are not acknowledged, or it did not run
-  every check.
+- `unresolvedVerificationId`: set when `VERIFICATION` is missing only because the latest completed
+  verification of these rules has findings or undecided results that are not acknowledged, or did not
+  run every check.
 
 The gate never blocks publish, rollback, undeploy, or the return to an earlier version when the live
 version's effective period ends. An organization admin turns it on or off in the console:
